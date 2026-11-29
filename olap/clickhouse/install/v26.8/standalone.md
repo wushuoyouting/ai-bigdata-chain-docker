@@ -12,7 +12,7 @@
 >
 > **读完能做什么**：一条命令起单节点、验证安装、停止与重来、处理常见启动故障。
 
-> **核对时点**：2026-11-27。macOS arm64 / Docker Desktop。本机已完成安装：镜像 26.8.40.7 拉取成功，摘要 sha256:6d462904f276。容器 clickhouse 运行中，HTTP 与命令行均验证通过。宿主 8123 与 19000 由本容器占用。宿主 9000 已被 MinIO 占用。whd-net 分配使用 .20。
+> **核对时点**：2026-11-28。macOS arm64 / Docker Desktop。本机已完成安装：镜像 26.8.40.7 拉取成功，摘要 sha256:6d462904f276。容器 clickhouse 运行中，登录账号为 admin。HTTP 与命令行均验证通过。default 账号已随账号替换移除。宿主 8123 与 19000 由本容器占用。宿主 9000 已被 MinIO 占用。whd-net 分配使用 .20。
 
 ---
 
@@ -129,6 +129,7 @@ chmod 644 /Users/wenhuadong/docker/olap/clickhouse/conf/config.d/whd.xml
 cat > /Users/wenhuadong/docker/olap/clickhouse/.env.example <<'EOF'
 CLICKHOUSE_USER=default
 CLICKHOUSE_PASSWORD=<CH_PWD>
+CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
 EOF
 chmod 644 /Users/wenhuadong/docker/olap/clickhouse/.env.example
 ```
@@ -142,14 +143,17 @@ chmod 600 /Users/wenhuadong/docker/olap/clickhouse/.env
 vi /Users/wenhuadong/docker/olap/clickhouse/.env
 ```
 
-CLICKHOUSE_USER 保持 default。把 CLICKHOUSE_PASSWORD 的占位符替换为本地口令，保存退出。.env 文件不提交仓库。
+把 CLICKHOUSE_USER 改为登录账号，把 CLICKHOUSE_PASSWORD 的占位符替换为本地口令，保存退出。.env 文件不提交仓库。
 
 | 变量 | 取值 | 作用 |
 | --- | --- | --- |
-| CLICKHOUSE_USER | default | 连接账号 |
+| CLICKHOUSE_USER | 登录账号，本机为 admin | 连接账号 |
 | CLICKHOUSE_PASSWORD | 本地口令 | 该账号的登录口令 |
+| CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT | 1 | 授予该账号用户与权限管理能力 |
 
-> 镜像入口脚本读取这两个变量。CLICKHOUSE_USER 指定账号，CLICKHOUSE_PASSWORD 给该账号设置口令。留空占位符会让服务以空口令运行。改完变量要重建容器才生效。
+> 镜像入口脚本读取这三个变量。账号不是 default 时，脚本删除 default 用户，改用新账号。access_management 取 1 后该账号能建用户与授权。留空占位符会让服务以空口令运行。改完变量要重建容器才生效。
+
+> 账号与口令改名后，default 用户随之消失，旧连接串全部失效。替换前先确认没有其他组件使用 default 账号。
 
 ### 3.5 启动容器
 
@@ -184,7 +188,7 @@ docker run -d \
 | data-standalone 挂载 | 数据片段与元数据落到宿主目录 |
 | logs-standalone 挂载 | 服务日志落到宿主目录 |
 | jars 挂载 | 驱动 jar 放宿主，容器内只读可见 |
-| --env-file | 从本地文件注入账号与口令 |
+| --env-file | 从本地文件注入账号、口令与访问管理开关 |
 
 > 宿主 9000 已由 MinIO 占用，因此原生协议映射为 19000。容器内仍监听 9000，同网络容器写 clickhouse:9000。
 

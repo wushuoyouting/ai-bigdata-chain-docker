@@ -47,7 +47,7 @@
 | 数据目录 | data-standalone/ |
 | 日志目录 | logs-standalone/ |
 | jar 目录 | jars/，容器内挂到 /opt/clickhouse/custom-jars |
-| 账号与口令 | .env 中的 CLICKHOUSE_USER 与 CLICKHOUSE_PASSWORD |
+| 账号与口令 | .env 中的 CLICKHOUSE_USER 与 CLICKHOUSE_PASSWORD，本机账号为 admin |
 
 > 镜像 26.8.40.7 已实测可拉取，摘要 sha256:6d462904f276。四类宿主持久目录全部挂载，容器删除重建不丢配置、数据、日志与 jar。
 
