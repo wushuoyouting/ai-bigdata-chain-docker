@@ -1,6 +1,6 @@
 # Iceberg 本地实践文档
 
-> 一句话结论：本目录集中存放 Iceberg 的原理、安装与操作文档。Iceberg 本体是 jar，不是服务。本机方案是现有 Flink 加 JDBC Catalog 加 MinIO，不新增容器。
+> 一句话结论：本目录集中存放 Iceberg 的原理、安装与操作文档。Iceberg 本体是 jar，不是服务。本机有两条路线：JDBC Catalog 挂进现有 Flink，不新增容器；Polaris 单容器提供 REST Catalog，供多引擎共享同一批表。
 
 > 本文解决什么：说明组件定位、文档导航、版本基线、端口与目录约定。
 >
@@ -22,6 +22,7 @@
 | 安装教程 | install/v1.10.1/standalone.md | 挂 jar 加建 JDBC Catalog | 本机搭环境 |
 | 基本使用 | 基本使用.md | Flink SQL 建表、写入、快照、增量读取、Schema 演进 | 本机 JDBC 操作 |
 | 通用操作 | 通用操作.md | Spark 配 MinIO 的 hadoop catalog、时间旅行、快照维护 | 非本机方案场景 |
+| Polaris 文档 | rest_catalog/polaris/README.md | REST Catalog 的原理、安装、接入与旧表迁移 | 多引擎共享 |
 
 ① 推荐按基本原理、安装教程、基本使用的顺序阅读。
 ② 只关心命令的读者，可直接从安装教程进入。
@@ -44,6 +45,7 @@
 | PostgreSQL | 14.20，宿主，库 iceberg_meta |
 | MinIO | RELEASE.2025-02-07T23-21-09Z |
 | Catalog 类型 | jdbc，catalog-impl 为 org.apache.iceberg.jdbc.JdbcCatalog |
+| REST Catalog | Polaris 1.9.0，元数据库 polaris_meta |
 | 形态 | 挂 jar 到现有 Flink |
 
 版本来自官方发布仓库。实际版本以本机加载结果为准。
@@ -56,6 +58,7 @@
 | Flink | 复用现有 flink 容器，不新增 IP |
 | PostgreSQL | 宿主 127.0.0.1:5432，容器内用 host.docker.internal:5432 |
 | MinIO | http://minio:9000，172.30.0.3 |
+| Polaris | 宿主 8181 与 8182，172.30.0.4 |
 | 安装目录 | install/v1.10.1/ |
 | 数据目录 | 复用 MinIO 的 object-storage/minio/data，前缀 lakehouse/iceberg |
 
@@ -67,6 +70,7 @@
 ② 基本原理册与通用操作册来自表格式专题文档。
 ③ 命令中的凭据为占位符，实际值来自本机环境变量与 .env。
 ④ 上游源码副本已停用，官方 Quickstart 的 Dockerfile 与 compose 已删除。
+⑤ 新增 Polaris REST 分册。旧 JDBC 表已用 register 迁入：s3://lakehouse/iceberg/ 前缀 15 张，s3://lakehouse/iceberg_lake_doris/ 前缀 14 张。文件均未动，另有 9 条旧记录的文件已删除，未迁。
 
 ## 六、本篇小结
 
@@ -75,3 +79,4 @@
 3. 本机方案是 JDBC Catalog，元数据落 PostgreSQL，数据落 MinIO。
 4. 安装教程按版本分目录，当前版本为 v1.10.1。
 5. 原理与通用操作按独立分册存放，按需跳读。
+6. REST Catalog 走 Polaris，旧表用 register 迁入，两套 Catalog 各自演进。

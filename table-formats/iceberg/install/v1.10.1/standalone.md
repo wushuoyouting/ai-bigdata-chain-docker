@@ -184,27 +184,27 @@ psql -h 127.0.0.1 -U root -d iceberg_meta \
 
 ### 3.6 准备连接参数
 
-JDBC Catalog 需要 PG 地址、账号、口令，以及 MinIO 地址与凭据。口令从本机环境变量读取，不写进文档。
-
-账号固定为 root。口令按本机实际值设置，只在当前 shell 生效。
+JDBC Catalog 需要 PG 地址、账号、口令，以及 MinIO 地址与凭据。凭据从两份 .env 读取，不写进文档。
 
 ```bash
-export PGUSER=root
-export PGPASSWORD='123456'
 set -a
+. /Users/wenhuadong/docker/table-formats/iceberg/.env
 . /Users/wenhuadong/docker/object-storage/minio/.env
 set +a
+
+export PGUSER="$ICEBERG_JDBC_USER"
+export PGPASSWORD="$ICEBERG_JDBC_PWD"
 echo "PG 用户=$PGUSER  PG 口令已设置=${PGPASSWORD:+yes}  MINIO_AK 已加载=${MINIO_AK:+yes}"
 ```
 
-把 &lt;PG_PWD&gt; 替换为 root 的实际口令。预期三项均显示已设置或 yes。
+预期三项均显示已设置或 yes。真实值只留在 .env，权限 600，已被 gitignore 排除。模板见 table-formats/iceberg/.env.example。
 
 | 参数 | 取值 | 来源 |
 | --- | --- | --- |
 | PG 地址 | host.docker.internal:5432 | 容器内访问宿主固定写法 |
-| PG 库 | iceberg_meta | 3.4 建库 |
-| PG 用户 | root | 固定账号，普通用户 |
-| PG 口令 | &lt;PG_PWD&gt; | 本机口令，不写进文档 |
+| PG 库 | iceberg_meta | 3.4 建库，来自 ICEBERG_JDBC_URI |
+| PG 用户 | &lt;ICEBERG_JDBC_USER&gt; | iceberg/.env |
+| PG 口令 | &lt;ICEBERG_JDBC_PWD&gt; | iceberg/.env |
 | MinIO 地址 | http://minio:9000 | 容器内网地址 |
 | MinIO 凭据 | &lt;MINIO_AK&gt; 与 &lt;MINIO_SK&gt; | minio/.env |
 
