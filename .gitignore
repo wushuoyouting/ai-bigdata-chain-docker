@@ -39,7 +39,10 @@ ai/mineru/.mineru/
 **/data-standalone/
 **/logs-standalone/
 
+integration/seatunnel/jobs/
+
 # 运行时数据文件
+
 *.dat
 *.meta
 *.index
@@ -50,6 +53,8 @@ ai/mineru/.mineru/
 olap/starrocks/**/*.0
 olap/starrocks/**/*.1
 olap/starrocks/**/*.4
+
+
 
 # 日志
 *.log
