@@ -42,8 +42,8 @@ docker ps -a --filter name=dinky \
 docker network inspect whd-net \
   --format '{{range .Containers}}{{.Name}} | {{.IPv4Address}}{{println}}{{end}}'
 
-ls -ld /Users/wenhuadong/docker/development/dinky/ \
-       /Users/wenhuadong/docker/development/dinky/customJar/ 2>/dev/null
+ls -ld $(pwd)/development/dinky/ \
+       $(pwd)/development/dinky/customJar/ 2>/dev/null
 ```
 
 | 检查项 | 期望 | 不满足时 |
@@ -93,7 +93,7 @@ docker image inspect dinkydocker/dinky-standalone-server:1.2.4-flink1.20 \
 ### 3.1 建目录
 
 ```bash
-mkdir -p /Users/wenhuadong/docker/development/dinky/customJar
+mkdir -p $(pwd)/development/dinky/customJar
 ```
 
 | 目录 | 用途 |
@@ -105,14 +105,14 @@ mkdir -p /Users/wenhuadong/docker/development/dinky/customJar
 dinky/.env 是本机参数文件。用 heredoc 新建，参数直接写在脚本里。以下是本机案例参数：账号 root，库 dinky，地址为宿主机 PG。
 
 ```bash
-cat > /Users/wenhuadong/docker/development/dinky/.env <<'EOF'
+cat > $(pwd)/development/dinky/.env <<'EOF'
 PG_USER=root
 PG_PASSWORD=<PG_PWD>
 PG_DATABASE=dinky
 PG_ADDR=host.docker.internal:5432
 EOF
 
-chmod 600 /Users/wenhuadong/docker/development/dinky/.env
+chmod 600 $(pwd)/development/dinky/.env
 ```
 
 > 口令用占位符 &lt;PG_PWD&gt;，本文不写口令原文。实际执行前把占位符换成新生成的口令。文件权限设为 600，不进 git。
@@ -122,7 +122,7 @@ chmod 600 /Users/wenhuadong/docker/development/dinky/.env
 ```bash
 
 set -a
-. /Users/wenhuadong/docker/development/dinky/.env 
+. $(pwd)/development/dinky/.env 
 set +a
 
 echo "PG_USER=$PG_USER  PG_DATABASE=$PG_DATABASE  PG_ADDR=$PG_ADDR"
@@ -155,7 +155,7 @@ sql-client 与 sql-gateway 两个 jar 供容器外 SQL CLI 使用。容器外调
 三个 jar 都从本机同 tag 的 Flink 镜像取出。宿主机源必须先是文件。
 
 ```bash
-SRC=/Users/wenhuadong/docker/development/dinky/customJar
+SRC=$(pwd)/development/dinky/customJar
 
 docker run --rm --entrypoint sh "flink:1.20.5-java11" \
   -c 'cat /opt/flink/opt/flink-s3-fs-presto-*.jar' \
@@ -191,7 +191,7 @@ docker run -d \
   -e POSTGRES_DATABASE="$PG_DATABASE" \
   -e POSTGRES_USER="$PG_USER" \
   -e POSTGRES_PASSWORD="$PG_PASSWORD" \
-  -v /Users/wenhuadong/docker/development/dinky/customJar:/opt/dinky/customJar/:ro \
+  -v $(pwd)/development/dinky/customJar:/opt/dinky/customJar/:ro \
   dinkydocker/dinky-standalone-server:1.2.4-flink1.20
 
 docker logs -f dinky --tail 100

@@ -1,6 +1,6 @@
 # MinIO 安装手册
 
-> **本文位置**：全局组件目录 /Users/wenhuadong/docker/object-storage/minio/，供本机所有项目共用；组件地图见 /Users/wenhuadong/docker/README.md。文中提到的 sql/、03-数据准备.md、data/out/ 属于项目仓库 ~/prj/asr-resume/prj/湖仓一体/，不随本目录迁移。
+> **本文位置**：全局组件目录 object-storage/minio/，供本机所有项目共用；组件地图见 README.md。文中提到的 sql/、03-数据准备.md、data/out/ 属于项目仓库 ~/prj/asr-resume/prj/湖仓一体/，不随本目录迁移。
 
 > **一句话结论**：MinIO 是整套链路的**数据起点**，一条 docker run 就能起来。它真正的难点不在启动，而在两件事：**S3 API 端口（9000）与 Console 端口（9001）别混用**，以及 **Doris 的 BE 容器必须能访问到它**——只在本机 curl 通不算数。
 
@@ -17,16 +17,16 @@
 | Docker 已启动 | docker version | 有 Server 段 |
 | 共享网络已建 | docker network ls \| grep whd-net | 存在；没有就先看 安装手册 |
 | 端口没被占 | lsof -nP -iTCP:9000 -iTCP:9001 -sTCP:LISTEN | 无输出 |
-| 卷目录已建 | mkdir -p /Users/wenhuadong/docker/object-storage/minio/data | 目录存在，且已不在任何 git 仓库内 |
+| 卷目录已建 | mkdir -p object-storage/minio/data | 目录存在，且已不在任何 git 仓库内 |
 
-> **全局目录**：本组件的配置与数据都在 /Users/wenhuadong/docker/object-storage/minio/ 下，卷路径一律写绝对路径，命令可在任意目录执行。
+> **全局目录**：本组件的配置与数据都在 object-storage/minio/ 下，卷路径一律写绝对路径，命令可在任意目录执行。
 
 ---
 
 ## 2. 独立启动命令
 
 ```bash
-mkdir -p /Users/wenhuadong/docker/object-storage/minio/data
+mkdir -p $(pwd)/object-storage/minio/data
 
 docker run -d \
   --name minio \
@@ -37,7 +37,7 @@ docker run -d \
   -p 9001:9001 \
   -e MINIO_ROOT_USER='<MINIO_AK>' \
   -e MINIO_ROOT_PASSWORD='<MINIO_SK>' \
-  -v /Users/wenhuadong/docker/object-storage/minio/data:/data \
+  -v $(pwd)/object-storage/minio/data:/data \
   minio/minio:<MINIO_TAG> \
   server /data --console-address ":9001"
 ```
@@ -69,7 +69,7 @@ docker run -d \
 
 | 路径 | 内容 |
 | --- | --- |
-| /Users/wenhuadong/docker/object-storage/minio/data/ | 容器内 /data，MinIO 全部对象数据 |
+| object-storage/minio/data/ | 容器内 /data，MinIO 全部对象数据 |
 | s3://lakehouse/ods/user_profile/ | 画像数据文件 |
 | s3://lakehouse/ods/user_event/ | 事件数据文件 |
 | s3://lakehouse/paimon/ | Paimon warehouse（Flink 写、Doris 只读回查） |
@@ -148,7 +148,7 @@ docker exec <Doris-BE容器名> sh -c 'wget -qO- http://minio:9000/minio/health/
 docker exec <Doris-BE容器名> bash -c 'echo > /dev/tcp/minio/9000 && echo OK'
 ```
 
-**判据**：能解析出 IP，且端口探测成功。若 DNS 通但连不上，多半是 BE 没接入 whd-net，回 /Users/wenhuadong/docker/scheduling/dolphinscheduler/组件手册补接。
+**判据**：能解析出 IP，且端口探测成功。若 DNS 通但连不上，多半是 BE 没接入 whd-net，回 scheduling/dolphinscheduler/组件手册补接。
 
 > 如果 BE 容器既没有 wget 也没有 bash，用的临时容器方式替代即可——它和 BE 在同一个网络，结论等价（前提是 BE 已接入该网络）。
 
@@ -156,12 +156,13 @@ docker exec <Doris-BE容器名> bash -c 'echo > /dev/tcp/minio/9000 && echo OK'
 
 ## 6. 把造数产物放进桶里
 
-造数脚本产出在本地 data/out/（03-数据准备.md），用 mc 上传：
+造数产物放在 object-storage/minio/sample-data/。目录不存在时先创建，再用 mc 上传：
 
 ```bash
+mkdir -p object-storage/minio/sample-data
 docker run --rm -it \
   --network whd-net \
-  -v /Users/wenhuadong/prj/asr-resume/prj/湖仓一体/data/out:/upload:ro \
+  -v $(pwd)/object-storage/minio/sample-data:/upload:ro \
   --entrypoint /bin/sh \
   minio/mc:<MC_TAG> -c '
     mc alias set lake http://minio:9000 "<MINIO_AK>" "<MINIO_SK>" &&
@@ -198,12 +199,12 @@ docker rm -f minio
 
 # 完全重来（连数据一起清空，谨慎）
 docker rm -f minio
-rm -rf /Users/wenhuadong/docker/object-storage/minio/data/*
-mkdir -p /Users/wenhuadong/docker/object-storage/minio/data
+rm -rf $(pwd)/object-storage/minio/data/*
+mkdir -p $(pwd)/object-storage/minio/data
 # 再执行第 2 节的 docker run + 第 4 节建桶
 ```
 
-> **重来前想清楚**：清空 /Users/wenhuadong/docker/object-storage/minio/data 会连 Paimon warehouse 一起删掉，Doris 里的 ODS 数据还在，但 sql/06_check.sql 的湖仓对账会失败，需要重跑写回作业。
+> **重来前想清楚**：清空 object-storage/minio/data 会连 Paimon warehouse 一起删掉，Doris 里的 ODS 数据还在，但 sql/06_check.sql 的湖仓对账会失败，需要重跑写回作业。
 
 ---
 
@@ -211,7 +212,7 @@ mkdir -p /Users/wenhuadong/docker/object-storage/minio/data
 
 | 现象 | 原因 | 解决 / 预防 |
 | --- | --- | --- |
-| S3 Load 报 Connection refused / UnknownHost: minio | BE 容器没接入 whd-net，或 endpoint 写了 localhost | endpoint 改 http://minio:9000；按 /Users/wenhuadong/docker/scheduling/dolphinscheduler/组件手册把 BE 接入共享网络 |
+| S3 Load 报 Connection refused / UnknownHost: minio | BE 容器没接入 whd-net，或 endpoint 写了 localhost | endpoint 改 http://minio:9000；按 scheduling/dolphinscheduler/组件手册把 BE 接入共享网络 |
 | 本机 curl localhost:9000 通，导入还是失败 | 视角错了，下载方是 BE 不是本机 | 做 BE 侧验证 |
 | 把 9001 写进 s3.endpoint | Console 口不是 S3 API | 改成 9000；9001 只给浏览器 |
 | AccessDenied / SignatureDoesNotMatch | AK/SK 写错、含特殊字符未转义，或客户端与服务端时间差太大 | 核对凭据；检查本机时间同步；密码里的 $、! 在 shell 里用单引号包住 |
@@ -220,7 +221,7 @@ mkdir -p /Users/wenhuadong/docker/object-storage/minio/data
 | MINIO_ROOT_PASSWORD 设得太短导致容器起不来 | MinIO 强制最少 8 位 | 换一个 ≥8 位的口令 |
 | Console 里找不到某菜单 | 较新的社区版精简了部分 Console 功能 | 用 mc 命令行做等价操作；或固定一个功能完整的 release tag |
 | 挂载卷后容器反复重启 | 本机目录权限 / 磁盘满 | docker logs minio 看具体报错；df -h 看剩余空间 |
-| 删了容器数据还在，以为清空了 | 数据卷还在 | 只有显式 rm -rf /Users/wenhuadong/docker/object-storage/minio/data/* 才会清数据 |
+| 删了容器数据还在，以为清空了 | 数据卷还在 | 只有显式 rm -rf object-storage/minio/data/* 才会清数据 |
 | 表头被当成一行脏数据 | 落湖 CSV 带了表头 | 造数脚本默认不带表头；sql/02_load.sql 里 max_filter_ratio 也不是用来兜这个的 |
 
 ---
@@ -235,4 +236,4 @@ mkdir -p /Users/wenhuadong/docker/object-storage/minio/data
 
 ---
 
-下一篇：/Users/wenhuadong/docker/streaming/flink/README.md
+下一篇：streaming/flink/README.md

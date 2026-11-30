@@ -1,18 +1,26 @@
 > 官方中文教程：https://doris.apache.org/zh-CN/docs/4.x/
 
-> **公共性声明**：本文是 Doris 组件唯一安装手册与事实源。文中出现的业务库名、项目名、数据源、业务账号、Catalog、作业均为项目阶段示例，安装阶段一律不执行。安装阶段只保证服务在、网络通、账号可用、数据持久化。规则冲突时以 /Users/wenhuadong/docker/code-wiki/06-配置基线与例外.md 为准。
-
 # Doris FE/BE 安装教程
 
-> **核对时点**：2026-11-27。Docker Server 29.7.2 / Compose v5.5.0 / macOS arm64。镜像固定 apache/doris:fe-4.1.5 / be-4.1.5，实测版本 doris-4.1.5-release-917b20be838（MySQL 协议报 5.7.99）。
-> **需复核的版本项**：镜像固定标签与 latest 的实际指向、FE_SERVERS / BE_ADDR 校验规则、SHOW ALL GRANTS / SET PASSWORD 语法、Paimon Catalog 属性名、物化视图语法。官方入口：https://doris.apache.org/docs/。项目选型文档写 3.0.x 基线，语法以实测版本官方文档为准。
-> **适用环境**：macOS + Docker Desktop。whd-net 为全项目唯一共享网络。本目录不进任何 git 仓库，口令只留在本机。
+> **适用系统**：macOS（Intel 与 Apple 芯片），Docker Desktop。
+> **执行位置**：命令从项目根目录执行，路径写相对形式。
+> **本文解决什么**：用一份编排文件部署 Doris FE 与 BE。
+> **适用谁**：在本机学习 OLAP 的初学者。
+> **读完能做什么**：启动集群、完成验收、保留数据重启。
 
-> **一句话结论**：用 /Users/wenhuadong/docker/olap/doris/docker-compose.whd.yml 起一套带固定 IP 的 Doris FE + BE，统一接入 whd-net；FE 172.30.0.8、BE 172.30.0.9，业务侧一律用别名 doris-fe。
+> **核对时点**：2026-11-27。Docker 29.7.2，Compose v5.5.0，macOS arm64。
+> **实测版本**：镜像固定 fe-4.1.5 与 be-4.1.5。FE 与 BE 均为 doris-4.1.5-release。
+> **协议版本**：MySQL 协议报 5.7.99。
+> **需复核项**：FE_SERVERS 校验规则、GRANT 与 SET PASSWORD 语法、Paimon Catalog 属性名。
+> **语法基线**：语法按 Doris 4.1.5 官方文档核对。
 
-> **历史说明**：旧环境用手工 docker run 加写死网段 172.20.80.0/24。网络一变，FE 退 255、BE 空等注册。本方案把 IP、网段、配置、卷与启动顺序收进一份编排。旧编排与 fe/、be/、data/ 目录停用保留，不删不覆盖。
+> **一句话结论**：用 olap/doris/docker-compose.whd.yml 部署 FE 与 BE。两者接入 whd-net。FE 用 172.30.0.8，BE 用 172.30.0.9。业务侧用别名 doris-fe 访问。
 
-> **运行台账**：装好后 FE healthy、BE Alive=true、game_db 已建，Compose 项目名为 doris，BE 自动注册成功。2026-11-21 重建 FE / BE 元数据后，root@% 与 admin@% 均为空口令，必须按 6.4、6.5 重设并回填。2026-11-27 由 doris-4.1.1-rc01 升级到 4.1.5：停机冷备份 volumes/fe/doris-meta 与 volumes/be/storage 到 volumes/backup-4.1.1-20261127/，改镜像标签后重建容器，元数据原地升级；库表、行数与 4 个 Catalog 全部保留。整体验收用 docker ps、docker network inspect 与 SHOW BACKENDS 三条命令。
+> **数据边界**：FE 元数据与 BE 数据留在 volumes/。容器重建不丢数据。口令只留在本地 .env。编排文件与教程随仓库发布，.env 与 volumes/ 不进仓库。
+
+> **历史说明**：旧环境用手工 docker run，网段写死为 172.20.80.0/24。网段变化后 FE 退 255，BE 空等注册。本方案把 IP、网段、卷与启动顺序收进编排。旧 fe/、be/、data/ 目录保留。
+
+> **运行台账**：2026-11-21 重建元数据后，root 与 admin 均为空口令。2026-11-27 升级到 4.1.5。升级前冷备份元数据与 BE 存储。升级后库表、行数与 Catalog 全部保留。口令需重设并回填数据源。
 
 ---
 
@@ -79,13 +87,13 @@ docker ps -a --filter name=doris --format '{{.Names}}\t{{.Status}}\t{{.Image}}'
 ### 2.4 编排与配置一致性自检
 
 ```bash
-F=/Users/wenhuadong/docker/olap/doris/docker-compose.whd.yml
+F=$(pwd)/olap/doris/docker-compose.whd.yml
 docker compose -f "$F" config -q
 grep -n 'FE_SERVERS\|BE_ADDR\|ipv4_address\|name:' "$F"
 grep -n 'priority_networks\|heartbeat_service_address' \
-  /Users/wenhuadong/docker/olap/doris/conf/fe.conf \
-  /Users/wenhuadong/docker/olap/doris/conf/be.conf
-bash -n /Users/wenhuadong/docker/olap/doris/conf/entry_point.sh
+  $(pwd)/olap/doris/conf/fe.conf \
+  $(pwd)/olap/doris/conf/be.conf
+bash -n $(pwd)/olap/doris/conf/entry_point.sh
 ```
 
 | 检查项 | 期望 |
@@ -108,7 +116,7 @@ bash -n /Users/wenhuadong/docker/olap/doris/conf/entry_point.sh
 | 网络 | whd-net（bridge，172.30.0.0/24，网关 .1），external: true | 所有组件 |
 | FE | 172.30.0.8，别名 doris-fe、fe1 | DS / Superset / Flink / 客户端 |
 | BE | 172.30.0.9，别名 doris-be | FE 注册链路 |
-| 其它常驻组件 | DS .2、MinIO .3，新组件从 .19 起顺延 | 见 /Users/wenhuadong/docker/code-wiki/06-配置基线与例外.md |
+| 其它常驻组件 | DS .2、MinIO .3，新组件从 .19 起顺延 | 按项目根目录 README.md 的端口约定 |
 
 > 镜像 entry_point.sh 会从 BE_ADDR 推导 PRIORITY_NETWORKS = 前三段 + ".0/24"。**网络子网、ipv4_address、两份 *.conf 的 priority_networks 四处必须同口径**——这是镜像约束，不是风格偏好。
 
@@ -150,9 +158,9 @@ bash -n /Users/wenhuadong/docker/olap/doris/conf/entry_point.sh
 ## 4. 编排配置
 
 ```
-/Users/wenhuadong/docker/olap/doris/          # 全局组件目录，不进 git
+$(pwd)/olap/doris/          # 全局组件目录，不进 git
 ├── README.md                            # 唯一安装手册（事实源）
-├── 安装教程.md                          # 本文
+├── 安装教程-mac.md                          # 本文
 ├── docker-compose.whd.yml               # 本次编排（name: doris / external whd-net）
 ├── docker-compose.yml                   # 旧编排（172.20.80.0/24），停用保留不删
 ├── conf/
@@ -201,8 +209,8 @@ docker rm -f doris-fe doris-be
 ### 5.2 建网与启动
 
 ```bash
-F=/Users/wenhuadong/docker/olap/doris/docker-compose.whd.yml
-cd /Users/wenhuadong/docker/olap/doris
+F=$(pwd)/olap/doris/docker-compose.whd.yml
+cd $(pwd)/olap/doris
 
 # 1) 共享网络只建一次；已存在就直接用，不要删了重建
 docker network inspect whd-net >/dev/null 2>&1 || \
@@ -297,10 +305,10 @@ docker exec doris-fe /usr/bin/mysql -uroot -P9030 -h127.0.0.1 \
 
 | 账号（实测） | Comment / 角色 | 全局权限 | 能力边界 | 口令状态 |
 | --- | --- | --- | --- | --- |
-| 'root'@'%' | ROOT / operator | Node_priv, Admin_priv | 加删 BE、建库建表、LOAD、建 Catalog | 重建后为空，按 6.4 重设 |
+| 'root'@'%' | ROOT / operator | Node_priv, Admin_priv | 加删 BE、建库建表、LOAD、建 Catalog | 重建后为空，需重设 |
 | 'admin'@'%' | ADMIN / admin | Admin_priv（无 Node_priv） | 库表与数据管理，不能管 FE/BE 节点 | **空，且可远程免密登录** |
 
-> 内置默认值：二者对 internal.information_schema / internal.mysql 有 Select_priv，normal 工作组有 Usage_priv。重建后两账号均 Password=No，跨容器可不带口令连接。这是待收口项：按 6.4 设 root 口令、按 6.5 设 admin 口令，再按 6.7 回填三处数据源。
+> 内置默认值：二者对 internal.information_schema / internal.mysql 有 Select_priv，normal 工作组有 Usage_priv。重建后两账号均 Password=No，跨容器可不带口令连接。这是待收口项：设 root 与 admin 口令，再回填三处数据源。
 
 > **「容器内 SELECT 1 成功」不能证明 DS / Superset / 本机客户端能连上**。这是本环境最常见的一处误判，所以必须从三个视角验证。
 
@@ -308,9 +316,9 @@ docker exec doris-fe /usr/bin/mysql -uroot -P9030 -h127.0.0.1 \
 
 ```bash
 set -a
-. /Users/wenhuadong/docker/olap/doris/.env
+. $(pwd)/olap/doris/.env
 set +a
-chmod 600 /Users/wenhuadong/docker/olap/doris/.env
+chmod 600 $(pwd)/olap/doris/.env
 
 # 1) 在 FE 容器内 loopback 通道设置；口令取自 .env 的 FE_PWD
 docker exec doris-fe /usr/bin/mysql -uroot -P9030 -h127.0.0.1 \
@@ -341,9 +349,9 @@ docker exec doris-fe /usr/bin/mysql -uroot -P9030 -h127.0.0.1 \
 ```bash
 # 本机 .env 存真实口令；本节可重复执行，重复执行时口令按 .env 刷新
 set -a
-. /Users/wenhuadong/docker/olap/doris/.env
+. $(pwd)/olap/doris/.env
 set +a
-chmod 600 /Users/wenhuadong/docker/olap/doris/.env
+chmod 600 $(pwd)/olap/doris/.env
 
 # 管理操作走 FE 容器内 loopback 免密通道，不带 -p
 # heredoc 不加引号，让 shell 展开 .env 变量；口令不要含 $ ` \ " 与单引号
@@ -391,8 +399,8 @@ docker inspect doris-fe --format '{{json .NetworkSettings.Ports}}'
 | 风险 | 处理 |
 | --- | --- |
 | 9030 对局域网开放 | 只在本机用时，把编排 - "9030:9030" 改成 - "127.0.0.1:9030:9030"，down + up -d 重建；**容器间访问仍走 doris-fe:9030，不受影响** |
-| admin@% 免密 + Admin_priv | 按 6.5 设口令或停用 |
-| 改端口映射后 | 按全局基线同步 组件手册与全局 README.md 端口表 |
+| admin@% 免密 + Admin_priv | 设口令或停用 |
+| 改端口映射后 | 同步组件手册与项目根目录 README.md 的端口表 |
 
 ### 6.7 口令回填
 
@@ -400,7 +408,7 @@ docker inspect doris-fe --format '{{json .NetworkSettings.Ports}}'
 | --- | --- |
 | 1 | ~/prj/asr-resume/prj/湖仓一体/安装手册回填表（&lt;FE_USER&gt; / &lt;FE_PWD&gt;、专用账号口令） |
 | 2 | 05-海豚调度手动编排.md 的 DS 数据源：jdbc:mysql://doris-fe:9030/game_db + 账号口令 |
-| 3 | /Users/wenhuadong/docker/bi/superset/README.md 的数据源 SQLAlchemy URI（只读账号） |
+| 3 | bi/superset/README.md 的数据源 SQLAlchemy URI（只读账号） |
 | 4 | sql/ 脚本里若有连接串（特殊字符要转义） |
 
 > 回填后统一冒烟：DS 数据源测试连接、Superset 测试连接、本机 mysql 三处都要通。改端口映射或口令后，复核 docker compose ps、SHOW BACKENDS 仍 Alive=true、game_db 仍在。真实口令只写本机回填表，不进仓库。
@@ -462,7 +470,7 @@ DROP DATABASE smoke_db;"
 ### 8.1 DS
 
 ```bash
-docker compose -f /Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/docker-compose.whd.yml up -d
+docker compose -f $(pwd)/scheduling/dolphinscheduler/conf/docker-compose.whd.yml up -d
 
 docker exec ds-standalone sh -c 'getent hosts doris-fe'
 docker exec ds-standalone bash -c 'echo > /dev/tcp/doris-fe/9030 && echo OK'
@@ -476,7 +484,6 @@ docker exec ds-standalone bash -c 'echo > /dev/tcp/doris-fe/9030 && echo OK'
 # 示意片段（不是可直接执行的命令）：各自 docker run 一律带这三个参数
   --network whd-net --network-alias <组件别名>
   --ip 172.30.0.<新常驻组件从 .19 起顺延取号并登记>
-# 完整启动命令见 minio/、flink/、superset/ 各自的 README.md
 ```
 
 | 组件 | 别名 | 谁访问 |
@@ -501,7 +508,7 @@ docker exec ds-standalone sh -c 'getent hosts doris-fe'
 ## 9. 停止、重启、重来
 
 ```bash
-F=/Users/wenhuadong/docker/olap/doris/docker-compose.whd.yml
+F=$(pwd)/olap/doris/docker-compose.whd.yml
 
 docker compose -f "$F" stop             # 数据、网络都保留
 docker compose -f "$F" start
@@ -513,10 +520,10 @@ docker compose -f "$F" up -d
 
 # 连数据一起清空（谨慎：会丢 game_db，需重跑第 6 节）
 docker compose -f "$F" down
-rm -rf /Users/wenhuadong/docker/olap/doris/volumes/fe/doris-meta/* \
-       /Users/wenhuadong/docker/olap/doris/volumes/be/storage/*
-mkdir -p /Users/wenhuadong/docker/olap/doris/volumes/fe/doris-meta \
-         /Users/wenhuadong/docker/olap/doris/volumes/be/storage
+rm -rf $(pwd)/olap/doris/volumes/fe/doris-meta/* \
+       $(pwd)/olap/doris/volumes/be/storage/*
+mkdir -p $(pwd)/olap/doris/volumes/fe/doris-meta \
+         $(pwd)/olap/doris/volumes/be/storage
 docker compose -f "$F" up -d
 ```
 
@@ -539,7 +546,7 @@ docker inspect doris-fe --format '{{index .Config.Labels "com.docker.compose.pro
 | down -v | 删具名卷 | **禁止**（准则 4.3） |
 | rm -rf volumes/... | 元数据 / 数据 | 只有明确要重置时才做，之后要重跑初始化 |
 
-> down **不会删除 whd-net**（external: true）。改了端口映射 / 静态 IP / 项目名，都要按全局基线同步 组件手册与全局 README.md。
+> down **不会删除 whd-net**（external: true）。改了端口映射 / 静态 IP / 项目名，都要同步组件手册与项目根目录 README.md。
 
 ---
 
@@ -555,9 +562,9 @@ docker inspect doris-fe --format '{{index .Config.Labels "com.docker.compose.pro
 | SHOW BACKENDS 为空 / Alive=false | 自动注册失败 | 手工 ADD BACKEND |
 | BE 日志 Health check timed out ... continuing | 修复版 entry_point.sh 只告警不退出 | 不是故障，以 SHOW BACKENDS 的 Alive 为准 |
 | docker rm 后数据没了 | 误以为数据在容器层 | 数据在 volumes/，只有 rm -rf 才真丢 |
-| 宿主 / 跨容器无口令报 Access denied | 误把 loopback 免密当全局免密 | 带 -p'&lt;FE_PWD&gt;'，按 6.3 来源判据区分 |
-| admin@% 免密可远程登录 | 内置账号未收口 + 9030 映射 0.0.0.0 | 6.5 设口令、6.6 收紧映射 |
-| SET PASSWORD ... = PASSWORD(...) 语法错 | 4.1.1 与 3.0.x 基线差异 | 改试备用写法，以实测版本官方文档为准 |
+| 宿主 / 跨容器无口令报 Access denied | 误把 loopback 免密当全局免密 | 带 -p'&lt;FE_PWD&gt;'；先确认连接来自容器内 loopback 还是跨容器 |
+| admin@% 免密可远程登录 | 内置账号未收口 + 9030 映射 0.0.0.0 | 设口令并收紧端口映射 |
+| SET PASSWORD ... = PASSWORD(...) 语法错 | 4.1.5 与 3.0.x 基线差异 | 改试备用写法，以实测版本官方文档为准 |
 | 口令含 @ / : 导致 DS 建数据源失败 | JDBC URL 未转义 | 先在 mysql 客户端验证，再回填 |
 | fenodes 连不上 | 写成 doris-fe:9030 | 用 8030 |
 | S3 Load endpoint 不可达 | 只在宿主机测了 MinIO | 下载由 **BE** 执行，从 BE 容器验证 http://minio:9000 |
@@ -565,7 +572,7 @@ docker inspect doris-fe --format '{{index .Config.Labels "com.docker.compose.pro
 | 改 name: 后 compose ps 看不到容器 | 运行中容器 label 仍是旧名 | down（旧 name）→ 改文件 → up -d |
 | FE healthy 但 BE 一直不启动 | depends_on: service_healthy 在等 FE | 看 docker compose logs fe；首次元数据初始化约 1–2 分钟 |
 | 复用旧 doris-meta 后 BE 注册冲突 | 旧元数据记着 172.20.80.3 | 用全新 volumes/；旧库保留属不推荐的历史例外 |
-| 改完 root 口令后 DS / Superset 全报鉴权错 | 只改库没回填数据源 | 四处一起回填，再按 6.7 统一冒烟 |
+| 改完 root 口令后 DS / Superset 全报鉴权错 | 只改库没回填数据源 | 四处一起回填，再逐源冒烟 |
 | DS 连不上 FE | DS 未接 whd-net，或 URL 写了 localhost | DS 由编排直接落网，URL 用 doris-fe:9030，不补接网络 |
 | 改 IP 后 FE 一直 unhealthy，日志 feType:UNKNOWN | FE 复用了记着旧 IP 的 doris-meta | 停容器后清空 volumes/fe/doris-meta/*，以新 IP 重新格式化 |
 | BE 注册后 Alive=false，FE 日志报 invalid cluster id | BE 的 volumes/be/storage/cluster_id 与 FE 不一致 | 同步清空 volumes/be/storage/* 后重启；旧 tablet 数据不可保留 |
@@ -576,7 +583,7 @@ docker inspect doris-fe --format '{{index .Config.Labels "com.docker.compose.pro
 
 ## 11. 回填表与本篇小结
 
-回填到 /Users/wenhuadong/prj/asr-resume/prj/湖仓一体/安装手册（**真实口令不要写进版本库**）：
+回填到目标项目的湖仓一体安装手册（**真实口令不要写进版本库**）：
 
 | 占位符 | 本教程默认值 |
 | --- | --- |

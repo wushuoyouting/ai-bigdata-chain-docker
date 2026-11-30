@@ -4,6 +4,8 @@
 
 # Superset 安装教程
 
+> **适用系统**：macOS（Intel 与 Apple 芯片），Docker Desktop。命令从项目根目录执行，路径用相对写法。
+
 > **执行规格（优先级从高到低）**：00-整体安装要求.md（执行规格书，**全程以它为准**）→ 配置准则.md（参数取值与红线）→ 本文（可执行步骤）→ README.md（命令全文与踩坑）。本文已按规格书裁剪为**纯公共层安装**。
 >
 > **本次边界**：只把「可登录的 BI 服务端 + MySQL 协议驱动能力」装起来，**不建任何数据源、不连任何库、不建数据集 / 图表 / 看板**。数据源 URI、SQL Lab、看板配置属于项目业务层（规格书 0.3、6.3 公共性红线；组件手册本次不执行）。
@@ -41,7 +43,7 @@
 | ④ | 容器内 import pymysql 成功 | 6.4 |
 | ⑤ | docker stop/start superset 后管理员与 SUPERSET_SECRET_KEY 仍有效 | 6.5 |
 
-**启动参数基线**（规格书 3.3 / 3.4 / 6.3）：单条 docker run、容器名与别名均 superset、**不手动指定 IP**、-p 8088:8088、SUPERSET_SECRET_KEY 固定、TALISMAN_ENABLED='False'、卷 /Users/wenhuadong/docker/bi/superset/home:/app/superset_home（默认 SQLite，**不额外起 PG**）。
+**启动参数基线**（规格书 3.3 / 3.4 / 6.3）：单条 docker run、容器名与别名均 superset、**不手动指定 IP**、-p 8088:8088、SUPERSET_SECRET_KEY 固定、TALISMAN_ENABLED='False'、卷 bi/superset/home:/app/superset_home（默认 SQLite，**不额外起 PG**）。
 
 ---
 
@@ -54,7 +56,7 @@ docker network inspect whd-net --format '{{range .Containers}}{{.Name}} | {{.IPv
 lsof -nP -iTCP:8088 -sTCP:LISTEN || echo '8088 空闲'
 docker ps -a --filter name=superset --format '{{.Names}}\t{{.Status}}'
 docker images --format '{{.Repository}}:{{.Tag}}' | grep -i superset || echo '本地无镜像'
-ls -la /Users/wenhuadong/docker/bi/superset/home/
+ls -la $(pwd)/bi/superset/home/
 ```
 
 | 检查项 | 期望 | 不满足时 |
@@ -74,10 +76,10 @@ ls -la /Users/wenhuadong/docker/bi/superset/home/
 
 ```bash
 set -a
-. /Users/wenhuadong/docker/bi/superset/.env
+. $(pwd)/bi/superset/.env
 set +a
 
-SUPERSET_HOME=/Users/wenhuadong/docker/bi/superset/home
+SUPERSET_HOME=$(pwd)/bi/superset/home
 echo "SUPERSET_TAG=$SUPERSET_TAG  SECRET_KEY已加载=${SUPERSET_SECRET_KEY:+yes}  管理员口令已加载=${SUPERSET_ADMIN_PWD:+yes}"
 ```
 
@@ -249,7 +251,7 @@ docker rm -f superset                            # **不加 -v**
 
 # 连元数据库清空（谨慎）：重跑第 3、4、5、6 节
 docker rm -f superset
-rm -rf /Users/wenhuadong/docker/bi/superset/home/*
+rm -rf $(pwd)/bi/superset/home/*
 ```
 
 | 动作 | 数据安全 |
@@ -294,4 +296,4 @@ rm -rf /Users/wenhuadong/docker/bi/superset/home/*
 2. **初始化三步不能跳**：db upgrade → create-admin → init，再确认 import pymysql（只验驱动能力，不建数据源）。
 3. **本次不建数据源、不连库、不建看板**；getent hosts doris-fe 只用于证明已接入共享网络。
 4. **验收 5 条逐项 PASS**，含 stop/start 后密钥与管理员仍有效；装完补全网互认、跑自检与公共性检查。
-5. 默认 SQLite 挂在 /Users/wenhuadong/docker/bi/superset/home/，不额外引入 PG，保持单组件独立部署边界。
+5. 默认 SQLite 挂在 bi/superset/home/，不额外引入 PG，保持单组件独立部署边界。

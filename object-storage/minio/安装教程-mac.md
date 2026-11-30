@@ -5,6 +5,8 @@
 
 # MinIO 安装
 
+> **适用系统**：macOS（Intel 与 Apple 芯片），Docker Desktop。命令从项目根目录执行，路径用相对写法。
+
 ---
 
 ## 步骤 0：装前复核（只读）
@@ -21,7 +23,7 @@ docker ps --filter name=doris-be --format '{{.Names}}\t{{.Status}}'
 | 检查项 | 期望 | 不满足时 |
 | --- | --- | --- |
 | Docker Server | 有版本输出 | 先启动 Docker Desktop |
-| whd-net | 已存在 172.30.0.0/24 | 按 doris/安装教程.md 创建；不要删了重建 |
+| whd-net | 已存在 172.30.0.0/24 | 按 doris/安装教程-mac.md 创建；不要删了重建 |
 | 9000 / 9001 | 空闲 | 冲突时只改 -p 左侧宿主端口 |
 | 同名容器 | 不存在 | 有残留按步骤 5 docker rm -f minio 清理 |
 | doris-be | Up | 否则步骤 4 的 BE 视角验证无法做 |
@@ -30,7 +32,7 @@ docker ps --filter name=doris-be --format '{{.Names}}\t{{.Status}}'
 
 ## 步骤 1：准备参数
 
-创建 /Users/wenhuadong/docker/object-storage/minio/.env（权限 600），内容：
+创建 object-storage/minio/.env（权限 600），内容：
 
 ```dotenv
 MINIO_TAG=RELEASE.2025-02-07T23-21-09Z
@@ -38,16 +40,16 @@ MINIO_AK=<随机字符串，≥8 位>
 MINIO_SK=<随机字符串，≥8 位，且与 AK 不同>
 ```
 
-> 安装与验收只需要上面 3 个变量。步骤 4 的连通性验证用 busybox / curl 临时容器，**不需要 mc 镜像**；mc 是可选客户端，见 使用教程.md。
+> 安装与验收只需要上面 3 个变量。连通性验证用 busybox / curl 临时容器，**不需要 mc 镜像**。mc 是可选客户端。
 
 加载并确认：
 
 ```bash
 set -a
-. /Users/wenhuadong/docker/object-storage/minio/.env
+. $(pwd)/object-storage/minio/.env
 set +a
-chmod 600 /Users/wenhuadong/docker/object-storage/minio/.env
-DATA=/Users/wenhuadong/docker/object-storage/minio/data
+chmod 600 $(pwd)/object-storage/minio/.env
+DATA=$(pwd)/object-storage/minio/data
 echo "MINIO_TAG=$MINIO_TAG  AK 已加载=${MINIO_AK:+yes}"
 ```
 
@@ -55,7 +57,7 @@ echo "MINIO_TAG=$MINIO_TAG  AK 已加载=${MINIO_AK:+yes}"
 | --- | --- |
 | MINIO_TAG | 固定 RELEASE.YYYY-MM-DDTHH-MM-SSZ，不用 latest |
 | MINIO_AK / MINIO_SK | 随机、≥8 位、不用默认值、不含引号与 shell 特殊字符 |
-| DATA | 写在命令里，不进 .env：/Users/wenhuadong/docker/object-storage/minio/data |
+| DATA | 写在命令里，不进 .env：object-storage/minio/data |
 
 ---
 
@@ -174,8 +176,8 @@ docker rm -f minio                              # 不加 -v
 
 # 连数据一起清空（谨慎）
 docker rm -f minio
-rm -rf /Users/wenhuadong/docker/object-storage/minio/data/*
-mkdir -p /Users/wenhuadong/docker/object-storage/minio/data
+rm -rf $(pwd)/object-storage/minio/data/*
+mkdir -p $(pwd)/object-storage/minio/data
 ```
 
 | 动作 | 数据安全 |

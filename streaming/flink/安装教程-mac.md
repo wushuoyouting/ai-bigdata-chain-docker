@@ -4,6 +4,8 @@
 
 # Flink 安装教程
 
+> **适用系统**：macOS（Intel 与 Apple 芯片），Docker Desktop。命令从项目根目录执行，路径用相对写法。
+
 > **一句话结论**：一个 flink:1.20.5-java11 容器，用镜像自带的 start-cluster.sh 起本地 JM 与 TM。对外只映射 8081。验收两条：Web UI 有 2 个槽位，SQL Client 能执行 SHOW CATALOGS。
 
 > **本文解决什么**：本机需要一套能独立运行的 Flink，用于学习和调试。本文给出单容器安装法，无需分角色起多个容器。
@@ -45,7 +47,7 @@ docker network inspect whd-net \
 docker image inspect flink:1.20.5-java11 \
   --format '{{.Os}}/{{.Architecture}}' 2>/dev/null || echo '镜像未拉取'
 
-ls -ld /Users/wenhuadong/docker/streaming/flink/checkpoints/
+ls -ld $(pwd)/streaming/flink/checkpoints/
 ```
 
 | 检查项 | 期望 | 不满足时 |
@@ -73,10 +75,10 @@ Flink 官方镜像的 entrypoint 只识别四个命令：jobmanager、taskmanage
 配置文件在 conf/config.yaml。首次启动时从镜像导出一份到宿主机。导出命令如下。
 
 ```bash
-mkdir -p /Users/wenhuadong/docker/streaming/flink/conf
+mkdir -p $(pwd)/streaming/flink/conf
 docker run --rm --entrypoint cat flink:1.20.5-java11 \
   /opt/flink/conf/config.yaml \
-  > /Users/wenhuadong/docker/streaming/flink/conf/config.yaml
+  > $(pwd)/streaming/flink/conf/config.yaml
 ```
 
 按实际环境修改 conf/config.yaml。必须设置的项见表后。随后用一条命令启动。
@@ -89,10 +91,10 @@ docker run -d \
   --ip 172.30.0.14 \
   -p 8081:8081 \
   --entrypoint bash \
-  -v /Users/wenhuadong/docker/streaming/flink/conf/config.yaml:/opt/flink/conf/config.yaml:ro \
-  -v /Users/wenhuadong/docker/streaming/flink/jars:/opt/flink/custom-jars:ro \
-  -v /Users/wenhuadong/docker/streaming/flink/sql:/opt/flink/sql:ro \
-  -v /Users/wenhuadong/docker/streaming/flink/checkpoints:/checkpoints \
+  -v $(pwd)/streaming/flink/conf/config.yaml:/opt/flink/conf/config.yaml:ro \
+  -v $(pwd)/streaming/flink/jars:/opt/flink/custom-jars:ro \
+  -v $(pwd)/streaming/flink/sql:/opt/flink/sql:ro \
+  -v $(pwd)/streaming/flink/checkpoints:/checkpoints \
   flink:1.20.5-java11 \
   -c 'for j in /opt/flink/custom-jars/*.jar; do
        n=$(basename "$j")
@@ -202,7 +204,7 @@ docker rm -f flink
 | overview 无 taskmanagers | TM 未注册 | 查日志中 jobmanager.rpc.address 是否为 localhost |
 | 宿主访问不了 8081 | 未设 rest.bind-address | 配置为 0.0.0.0，重建容器 |
 | exec format error | arm64 上用了 amd64 镜像 | docker run 加 --platform linux/amd64 |
-| SQL Client 报 No FileSystem for scheme s3 | jar 挂载缺失 | 核对 /opt/flink/lib 下 25 个 jar，按 3.2 节重建 |
+| SQL Client 报 No FileSystem for scheme s3 | jar 挂载缺失 | 核对 /opt/flink/lib 下 25 个 jar 后重建容器 |
 | 容器名冲突 | 同名容器已存在 | 先 docker rm -f flink |
 | checkpoint 目录权限错 | 挂载目录属主不对 | 确认 checkpoints/ 是目录且当前用户可写 |
 

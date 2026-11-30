@@ -4,7 +4,9 @@
 
 # DS 教程
 
-> **本文定位**：README.md 是本组件**唯一安装手册与事实源**（含实测台账、账号选型、15 条踩坑与例外登记）；本文是它的**可执行教程版**——只讲「按什么顺序敲哪些命令、每步看什么判据、不通过怎么退」，不记录历史沿革。两者冲突时以 README.md 和 /Users/wenhuadong/docker/配置准则.md 为准。
+> **适用系统**：macOS（Intel 与 Apple 芯片），Docker Desktop。命令从项目根目录执行，路径用相对写法。
+
+> **本文定位**：README.md 是本组件**唯一安装手册与事实源**（含实测台账、账号选型、15 条踩坑与例外登记）；本文是它的**可执行教程版**——只讲「按什么顺序敲哪些命令、每步看什么判据、不通过怎么退」，不记录历史沿革。两者冲突时以 README.md 和 配置准则.md 为准。
 >
 > **核对时点**：2026-11-10。Docker Server 29.7.2 / Compose v5.5.0 / macOS arm64；镜像 apache/dolphinscheduler-standalone-server:3.4.3；宿主 PostgreSQL 14.20（Homebrew）。
 > **需复核的版本项**：镜像 tag 与 arm64 可用性、SPRING_* 环境变量名、SPRING_SQL_INIT_MODE 行为、UI 路径与菜单文案。官方复核入口：<https://dolphinscheduler.apache.org/docs/>。
@@ -46,7 +48,7 @@
 先定义编排文件路径，后面所有命令都可直接复制：
 
 ```bash
-F=/Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/docker-compose.whd.yml
+F=$(pwd)/scheduling/dolphinscheduler/conf/docker-compose.whd.yml
 ```
 
 ### 2.1 Docker
@@ -140,9 +142,9 @@ grep -qx 'name: dolphinscheduler' "$F" && echo '项目名=组件名 OK'
 ## 3. 目录配置
 
 ```
-/Users/wenhuadong/docker/scheduling/dolphinscheduler/     # 全局组件目录，不进 git
+$(pwd)/scheduling/dolphinscheduler/     # 全局组件目录，不进 git
 ├── README.md                                  # 唯一安装手册（事实源）
-├── 安装教程.md                                # 本文
+├── 安装教程-mac.md                                # 本文
 ├── conf/
 │   ├── docker-compose.whd.yml                 # 编排：只有一个 ds-standalone 服务
 │   └── dolphinscheduler.env                   # 环境变量：数据源 / JVM / sql.init.mode
@@ -224,7 +226,7 @@ SQL
 
 # 2) 导入官方初始化 SQL（只在空库上做一次）
 psql -w -h 127.0.0.1 -U root -d dolphinscheduler -v ON_ERROR_STOP=1 \
-  -f /Users/wenhuadong/docker/scheduling/dolphinscheduler/sql/dolphinscheduler_postgresql.sql
+  -f $(pwd)/scheduling/dolphinscheduler/sql/dolphinscheduler_postgresql.sql
 
 # 3) 复核
 psql -w -h 127.0.0.1 -U root -d dolphinscheduler \
@@ -234,7 +236,7 @@ psql -w -h 127.0.0.1 -U root -d dolphinscheduler \
 #   期望：3.4.3 ／ 64
 
 # 4) 把 conf/dolphinscheduler.env 的 SPRING_DATASOURCE_PASSWORD 改成同一个 <DS_DB_PWD>
-grep '^SPRING_DATASOURCE_' /Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/dolphinscheduler.env
+grep '^SPRING_DATASOURCE_' $(pwd)/scheduling/dolphinscheduler/conf/dolphinscheduler.env
 ```
 
 | 边界 | 说明 |
@@ -258,7 +260,7 @@ grep '^SPRING_DATASOURCE_' /Users/wenhuadong/docker/scheduling/dolphinscheduler/
 ## 5. 启动就绪
 
 ```bash
-F=/Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/docker-compose.whd.yml
+F=$(pwd)/scheduling/dolphinscheduler/conf/docker-compose.whd.yml
 
 # 1) 语法自检
 docker compose -f "$F" config -q
@@ -359,7 +361,7 @@ psql -w -h 127.0.0.1 -U root -d dolphinscheduler \
 ## 8. 停止、重启与重来
 
 ```bash
-F=/Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/docker-compose.whd.yml
+F=$(pwd)/scheduling/dolphinscheduler/conf/docker-compose.whd.yml
 
 docker compose -f "$F" stop          # 停容器；宿主 PG 与元数据不动
 docker compose -f "$F" start
@@ -404,7 +406,7 @@ docker compose -f "$F" up -d         # 重建容器，元数据仍在宿主 PG
 
 ## 10. Flink 任务节点
 
-DS 的 Flink 节点依赖 Worker 容器内的 Flink 客户端。完整步骤见同目录 安装教程-ds执行FlinkSQL.md。本节记录与 DS 本体相关的配置。
+DS 的 Flink 节点依赖 Worker 容器内的 Flink 客户端。本节记录与 DS 本体相关的配置。FlinkSQL 节点的客户端配置另行准备。
 
 ### 10.1 编排挂载
 
@@ -412,7 +414,7 @@ conf/docker-compose.whd.yml 的 volumes 段新增两行：
 
 ```yaml
 - ../flink:/opt/flink
-- /Users/wenhuadong/docker/streaming/flink/sql:/opt/sql:ro
+- $(pwd)/streaming/flink/sql:/opt/sql:ro
 ```
 
 第一行挂载 Flink 客户端，第二行挂载 SQL 脚本目录。客户端目录位于组件根目录下，含 bin、lib、conf、plugins、opt、licenses、examples 和 java11。
@@ -473,13 +475,13 @@ docker exec ds-standalone printenv FLINK_HOME
 docker exec ds-standalone curl -s http://flink:8081/overview
 ```
 
-预期 Java 11、FLINK_HOME 为 /opt/flink、集群接口返回 JSON。完整验收表和故障速查见 安装教程-ds执行FlinkSQL.md。
+预期 Java 11、FLINK_HOME 为 /opt/flink、集群接口返回 JSON。完整验收表和故障速查见 安装教程-ds执行FlinkSQL-mac.md。
 
 ---
 
 ## 11. 回填表与本篇小结
 
-回填到 /Users/wenhuadong/prj/asr-resume/prj/湖仓一体/安装手册时**只用占位符**：
+回填到目标项目的湖仓一体安装手册时**只用占位符**：
 
 | 占位符 | 本教程默认值 |
 | --- | --- |

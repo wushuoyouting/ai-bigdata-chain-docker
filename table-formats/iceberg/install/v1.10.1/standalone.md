@@ -70,7 +70,7 @@ lsof -nP -iTCP:5432 -sTCP:LISTEN
 三个 jar 都要进 Flink 的 classpath。runtime 提供 Iceberg 连接器，aws-bundle 提供 S3FileIO 依赖，driver 提供 JDBC 连接。三个 jar 已下载到本机 jars 目录。
 
 ```bash
-JARS=/Users/wenhuadong/docker/streaming/flink/jars
+JARS=$(pwd)/streaming/flink/jars
 ls -lh "$JARS/iceberg-flink-runtime-1.20-1.10.1.jar" \
   "$JARS/iceberg-aws-bundle-1.10.1.jar" \
   "$JARS/postgresql-42.7.4.jar"
@@ -108,9 +108,9 @@ docker exec flink ls -l /opt/flink/lib | grep -E 'iceberg|aws|postgresql' || ech
 预期列出三个 jar。若未挂载，重建容器时确认命令含三行挂载：
 
 ```bash
--v /Users/wenhuadong/docker/streaming/flink/jars:/opt/flink/custom-jars:ro \
--v /Users/wenhuadong/docker/streaming/flink/conf/config.yaml:/opt/flink/conf/config.yaml:ro \
--v /Users/wenhuadong/docker/streaming/flink/checkpoints:/checkpoints
+-v $(pwd)/streaming/flink/jars:/opt/flink/custom-jars:ro \
+-v $(pwd)/streaming/flink/conf/config.yaml:/opt/flink/conf/config.yaml:ro \
+-v $(pwd)/streaming/flink/checkpoints:/checkpoints
 ```
 
 容器启动命令中的软链接循环：
@@ -188,8 +188,8 @@ JDBC Catalog 需要 PG 地址、账号、口令，以及 MinIO 地址与凭据�
 
 ```bash
 set -a
-. /Users/wenhuadong/docker/table-formats/iceberg/.env
-. /Users/wenhuadong/docker/object-storage/minio/.env
+. $(pwd)/table-formats/iceberg/.env
+. $(pwd)/object-storage/minio/.env
 set +a
 
 export PGUSER="$ICEBERG_JDBC_USER"
@@ -277,7 +277,7 @@ psql -h 127.0.0.1 -d iceberg_meta -c '\dt'
 
 ```bash
 set -a
-. /Users/wenhuadong/docker/object-storage/minio/.env
+. $(pwd)/object-storage/minio/.env
 set +a
 docker run --rm --network whd-net --platform linux/amd64 \
   -e MC_HOST_lake="http://${MINIO_AK}:${MINIO_SK}@minio:9000" \

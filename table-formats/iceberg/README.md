@@ -8,7 +8,7 @@
 >
 > 读完能做什么：找到目标文档，按版本安装，再做 SQL 练习。
 
-> 整合说明（2026-11-21）：原 /Users/wenhuadong/docker/iceberg 三册文档，与 table_format/Iceberg 的原理及通用操作文档合并于此。原目录保留作历史追溯。
+> 整合说明（2026-11-21）：原 iceberg 三册文档，与 table_format/Iceberg 的原理及通用操作文档合并于此。原目录保留作历史追溯。
 
 ---
 

@@ -21,10 +21,19 @@ scheduling/dolphinscheduler/flink/*
 !scheduling/dolphinscheduler/flink/ds-flink-env.sh
 
 # 运行时数据目录
-olap/doris/be/
-olap/doris/fe/
-olap/doris/volumes/
-olap/doris/data/
+# Doris 保留空目录占位，目录内文件不入库
+olap/doris/be/*
+!olap/doris/be/.gitkeep
+olap/doris/fe/*
+!olap/doris/fe/.gitkeep
+olap/doris/volumes/*
+!olap/doris/volumes/.gitkeep
+olap/doris/data/*
+!olap/doris/data/.gitkeep
+olap/doris/jar/*
+!olap/doris/jar/.gitkeep
+olap/doris/jdbc_drivers/*
+!olap/doris/jdbc_drivers/.gitkeep
 olap/starrocks/be/
 olap/starrocks/volumes/
 olap/starrocks/data/
@@ -67,3 +76,6 @@ olap/starrocks/**/*.4
 .env
 *.env
 docker-compose.whd.yml
+
+# Doris 编排文件是教程交付物，随仓库发布
+!olap/doris/docker-compose.whd.yml

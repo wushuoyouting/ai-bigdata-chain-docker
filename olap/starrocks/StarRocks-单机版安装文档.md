@@ -16,7 +16,7 @@
 | 项 | 值 |
 | --- | --- |
 | 组件 | StarRocks 4.1.7 allin1，单容器同时跑 FE 与 BE |
-| 目录 | /Users/wenhuadong/docker/olap/starrocks/ |
+| 目录 | olap/starrocks/ |
 | 部署方式 | 单条 docker run，不用 compose |
 | 容器名 | starrocks |
 | 网络别名 | starrocks |
@@ -61,9 +61,9 @@ lsof -nP -iTCP:19030 -iTCP:18030 -iTCP:18040 -sTCP:LISTEN
 ### 2.3 建目录
 
 ```bash
-mkdir -p /Users/wenhuadong/docker/olap/starrocks/conf \
-         /Users/wenhuadong/docker/olap/starrocks/volumes/fe/meta \
-         /Users/wenhuadong/docker/olap/starrocks/volumes/be/storage
+mkdir -p $(pwd)/olap/starrocks/conf \
+         $(pwd)/olap/starrocks/volumes/fe/meta \
+         $(pwd)/olap/starrocks/volumes/be/storage
 ```
 
 卷路径一律写绝对路径。换目录执行时不会指错位置。
@@ -157,7 +157,7 @@ docker run --rm --entrypoint /bin/bash starrocks/allin1-ubuntu:4.1.7 -c 'uname -
 ### 4.1 取出默认配置
 
 ```bash
-cd /Users/wenhuadong/docker/olap/starrocks
+cd $(pwd)/olap/starrocks
 # 建停止态容器，只为拷贝镜像原生配置
 docker create --name sr-conf-probe --platform linux/amd64 starrocks/allin1-ubuntu:4.1.7
 docker cp sr-conf-probe:/data/deploy/starrocks/fe/conf/fe.conf ./conf/fe.conf
@@ -171,7 +171,7 @@ docker rm sr-conf-probe
 ### 4.2 修改三处
 
 ```bash
-cd /Users/wenhuadong/docker/olap/starrocks
+cd $(pwd)/olap/starrocks
 sed -i '' 's/-Xmx8192m/-Xmx2048m/' conf/fe.conf
 printf 'priority_networks = 127.0.0.1/32\n' >> conf/fe.conf
 printf 'priority_networks = 127.0.0.1/32\nmem_limit = 2G\n' >> conf/be.conf
@@ -201,10 +201,10 @@ docker run -d \
   -p 18040:8040 \
   --memory=8g \
   -e GLOG_logtostderr=1 \
-  -v /Users/wenhuadong/docker/olap/starrocks/conf/fe.conf:/data/deploy/starrocks/fe/conf/fe.conf \
-  -v /Users/wenhuadong/docker/olap/starrocks/conf/be.conf:/data/deploy/starrocks/be/conf/be.conf \
-  -v /Users/wenhuadong/docker/olap/starrocks/volumes/fe/meta:/data/deploy/starrocks/fe/meta \
-  -v /Users/wenhuadong/docker/olap/starrocks/volumes/be/storage:/data/deploy/starrocks/be/storage \
+  -v $(pwd)/olap/starrocks/conf/fe.conf:/data/deploy/starrocks/fe/conf/fe.conf \
+  -v $(pwd)/olap/starrocks/conf/be.conf:/data/deploy/starrocks/be/conf/be.conf \
+  -v $(pwd)/olap/starrocks/volumes/fe/meta:/data/deploy/starrocks/fe/meta \
+  -v $(pwd)/olap/starrocks/volumes/be/storage:/data/deploy/starrocks/be/storage \
   --health-cmd /data/deploy/health_check.sh \
   --health-interval 30s \
   --health-timeout 10s \
@@ -291,7 +291,7 @@ docker exec -it starrocks mysql -h127.0.0.1 -P9030 -uroot -p
 
 ### 7.3 .env 凭据文件
 
-⑤ .env 由人工创建，路径 /Users/wenhuadong/docker/olap/starrocks/.env，内容两行：
+⑤ .env 由人工创建，路径 olap/starrocks/.env，内容两行：
 
 ```bash
 SR_ROOT_USER=root
@@ -301,9 +301,9 @@ SR_ROOT_PWD=<真实口令>
 ⑥ 权限设 600 并核对：
 
 ```bash
-chmod 600 /Users/wenhuadong/docker/olap/starrocks/.env
-ls -l /Users/wenhuadong/docker/olap/starrocks/.env
-set -a; . /Users/wenhuadong/docker/olap/starrocks/.env; set +a
+chmod 600 $(pwd)/olap/starrocks/.env
+ls -l $(pwd)/olap/starrocks/.env
+set -a; . $(pwd)/olap/starrocks/.env; set +a
 ```
 
 判据：-rw-------。
@@ -336,10 +336,10 @@ docker run -d \
   -p 18040:8040 \
   --memory=8g \
   -e GLOG_logtostderr=1 \
-  -v /Users/wenhuadong/docker/olap/starrocks/conf/fe.conf:/data/deploy/starrocks/fe/conf/fe.conf \
-  -v /Users/wenhuadong/docker/olap/starrocks/conf/be.conf:/data/deploy/starrocks/be/conf/be.conf \
-  -v /Users/wenhuadong/docker/olap/starrocks/volumes/fe/meta:/data/deploy/starrocks/fe/meta \
-  -v /Users/wenhuadong/docker/olap/starrocks/volumes/be/storage:/data/deploy/starrocks/be/storage \
+  -v $(pwd)/olap/starrocks/conf/fe.conf:/data/deploy/starrocks/fe/conf/fe.conf \
+  -v $(pwd)/olap/starrocks/conf/be.conf:/data/deploy/starrocks/be/conf/be.conf \
+  -v $(pwd)/olap/starrocks/volumes/fe/meta:/data/deploy/starrocks/fe/meta \
+  -v $(pwd)/olap/starrocks/volumes/be/storage:/data/deploy/starrocks/be/storage \
   --health-cmd /data/deploy/health_check.sh \
   --health-interval 30s \
   --health-timeout 10s \
@@ -417,8 +417,8 @@ docker rm -f starrocks
 ### 8.3 清空数据
 
 ```bash
-rm -rf /Users/wenhuadong/docker/olap/starrocks/volumes/fe/meta/* \
-       /Users/wenhuadong/docker/olap/starrocks/volumes/be/storage/*
+rm -rf $(pwd)/olap/starrocks/volumes/fe/meta/* \
+       $(pwd)/olap/starrocks/volumes/be/storage/*
 ```
 
 ⚠️ 注意：这条命令删除 FE 元数据与 BE 全部数据，且不可恢复。执行前先确认本机无需保留这些数据。

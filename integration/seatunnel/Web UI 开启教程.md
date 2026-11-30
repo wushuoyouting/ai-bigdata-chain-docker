@@ -92,7 +92,7 @@ docker run -d \
   --network-alias seatunnel \
   --ip 172.30.0.19 \
   -p 18082:8080 \
-  -v /Users/wenhuadong/docker/integration/seatunnel/jobs:/jobs \
+  -v $(pwd)/integration/seatunnel/jobs:/jobs \
   apache/seatunnel:3.1.0 \
   /opt/seatunnel/bin/seatunnel-cluster.sh
 ```

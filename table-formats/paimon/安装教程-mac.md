@@ -4,6 +4,8 @@
 
 # Paimon 安装教程
 
+> **适用系统**：macOS（Intel 与 Apple 芯片），Docker Desktop。命令从项目根目录执行，路径用相对写法。
+
 > **一句话结论**：Paimon 不是服务，没有安装包。安装 = 往 Flink 挂六个 connector jar + 建 filesystem catalog 指向 MinIO。验收两条：SHOW CATALOGS 返回 paimon_lake，写一条数据后 MinIO 出现 data 文件。
 
 > **本文解决什么**：本机已有 Flink 与 MinIO，怎么让 Flink 具备读写 Paimon 表的能力。
@@ -80,7 +82,7 @@ Paimon 写湖最小需要六份 jar。缺任一都会在建表或提交时报错
 单容器里 JobManager 与 TaskManager 共用 /opt/flink/lib，jar 挂一次即可。挂载要重建容器。
 
 ```bash
-JARS=/Users/wenhuadong/docker/streaming/flink/jars
+JARS=$(pwd)/streaming/flink/jars
 
 FLINK_PROPERTIES="jobmanager.rpc.address: localhost
 rest.address: 0.0.0.0
@@ -100,7 +102,7 @@ docker run -d \
   --ip 172.30.0.14 \
   -p 8081:8081 \
   -e FLINK_PROPERTIES="$FLINK_PROPERTIES" \
-  -v /Users/wenhuadong/docker/streaming/flink/checkpoints:/checkpoints \
+  -v $(pwd)/streaming/flink/checkpoints:/checkpoints \
   -v "$JARS/paimon-flink-1.20-1.3.1.jar:/opt/flink/lib/paimon-flink.jar:ro" \
   -v "$JARS/flink-s3-fs-hadoop-1.20.5.jar:/opt/flink/lib/flink-s3-fs-hadoop.jar:ro" \
   -v "$JARS/paimon-s3-1.3.1.jar:/opt/flink/lib/paimon-s3.jar:ro" \

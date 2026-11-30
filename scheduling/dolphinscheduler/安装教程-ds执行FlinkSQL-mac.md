@@ -1,5 +1,7 @@
 # DolphinScheduler 执行 FlinkSQL 安装教程
 
+> **适用系统**：macOS（Intel 与 Apple 芯片），Docker Desktop。命令从项目根目录执行，路径用相对写法。
+
 本文用于让 DolphinScheduler 的 Flink 任务节点提交 SQL 到现有 Flink 集群。DS 容器安装 Flink 客户端，通过 REST 连接集群。集群不新增容器，数据仍落 MinIO 或 PostgreSQL。读者照做可完成部署并跑通一个 SQL 节点。
 
 ## 一、结论
@@ -45,7 +47,7 @@ docker exec flink sh -c 'du -sh /opt/flink'
 从运行中的 flink 容器复制核心目录。不需要下载，版本自动一致。
 
 ```bash
-CLIENT=/Users/wenhuadong/docker/scheduling/dolphinscheduler/flink
+CLIENT=$(pwd)/scheduling/dolphinscheduler/flink
 rm -rf "$CLIENT"
 mkdir -p "$CLIENT"
 
@@ -67,11 +69,11 @@ ls -l "$CLIENT/bin/sql-client.sh"
 ```bash
 python3 << 'PYEOF'
 import os, glob, shutil
-dst = "/Users/wenhuadong/docker/scheduling/dolphinscheduler/flink/lib"
+dst = "$(pwd)/scheduling/dolphinscheduler/flink/lib"
 for f in glob.glob(dst + "/*"):
     if os.path.islink(f):
         os.unlink(f)
-src = "/Users/wenhuadong/docker/streaming/flink/jars"
+src = "$(pwd)/streaming/flink/jars"
 skip = {"paimon-flink-1.20-2.0.0.jar", "iceberg-flink-runtime-1.20-1.9.2.jar"}
 for f in glob.glob(src + "/*.jar"):
     name = os.path.basename(f)
@@ -98,7 +100,7 @@ DS 镜像自带 Java 8，Flink 1.20.5 需要 Java 11。从 flink 容器复制 JD
 
 ```bash
 docker cp flink:/opt/java/openjdk \
-  /Users/wenhuadong/docker/scheduling/dolphinscheduler/flink/java11
+  $(pwd)/scheduling/dolphinscheduler/flink/java11
 ```
 
 预期生成 java11 目录，约 132M。这样不影响 DS 自身的 Java 8。
@@ -108,7 +110,7 @@ docker cp flink:/opt/java/openjdk \
 SQL 脚本放在 DS 目录，供 DS 节点读取。
 
 ```bash
-mkdir -p /Users/wenhuadong/docker/scheduling/dolphinscheduler/sql
+mkdir -p $(pwd)/scheduling/dolphinscheduler/sql
 ```
 
 DS 任务节点用 init.sql 放连接参数，用 node.sql 放业务 SQL。也可把已有脚本复制过来。
@@ -120,14 +122,14 @@ DS 任务节点用 init.sql 放连接参数，用 node.sql 放业务 SQL。也�
 文件位置：
 
 ```
-/Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/docker-compose.whd.yml
+$(pwd)/scheduling/dolphinscheduler/conf/docker-compose.whd.yml
 ```
 
 在服务的 volumes 段加入两行：
 
 ```yaml
 - ../../../scheduling/dolphinscheduler/flink:/opt/flink
-- /Users/wenhuadong/docker/streaming/flink/sql:/opt/sql:ro
+- $(pwd)/streaming/flink/sql:/opt/sql:ro
 ```
 
 第一行为客户端，第二行为 SQL 脚本目录。按实际相对路径调整第一行。
@@ -172,13 +174,13 @@ docker exec ds-standalone sudo -u root -i bash -c 'echo $FLINK_HOME; which sql-c
 文件位置：
 
 ```
-/Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/dolphinscheduler.env
+$(pwd)/scheduling/dolphinscheduler/conf/dolphinscheduler.env
 ```
 
 ### 5.3 重启 DS
 
 ```bash
-cd /Users/wenhuadong/docker/scheduling/dolphinscheduler/conf
+cd $(pwd)/scheduling/dolphinscheduler/conf
 docker compose -f docker-compose.whd.yml down
 docker compose -f docker-compose.whd.yml up -d
 ```
@@ -285,16 +287,16 @@ curl -s http://localhost:8081/jobs | python3 -m json.tool
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| /bin/sql-client.sh 不存在 | FLINK_HOME 未设置 | 按 5.2 设置环境变量并重启 |
-| UnsupportedClassVersionError | DS 自带 Java 8 | 按 4.3 复制 Java 11，设 JAVA_HOME |
+| /bin/sql-client.sh 不存在 | FLINK_HOME 未设置 | 在 DS 容器设置 FLINK_HOME 环境变量并重启 |
+| UnsupportedClassVersionError | DS 自带 Java 8 | 复制 Java 11 到容器，设置 JAVA_HOME |
 | Unable to load region | login shell 缺 AWS_REGION | ds-flink-env.sh 加 export AWS_REGION |
 | config.sh arithmetic syntax error | PATH 写成宿主机值 | PATH 用容器内固定路径 |
 | 连接 localhost:8081 失败 | rest.address 写错 | 改为 flink |
-| No FileSystem for scheme s3 | 缺 s3 jar | 按 4.2 复制 connector |
-| ClassNotFoundException SdkException | 缺 aws-bundle | 按 4.2 复制 connector |
+| No FileSystem for scheme s3 | 缺 s3 jar | 复制 connector jar 到容器 |
+| ClassNotFoundException SdkException | 缺 aws-bundle | 复制 connector jar 到容器 |
 | 类冲突 | 多版本 runtime 共存 | 排除旧版 jar |
 | 作业在 8081 看不到 | 缺 execution.target=remote | 初始化 SQL 加三行 SET |
-| 容器重启后配置丢失 | 未写入 compose | 按 5.1 持久化挂载 |
+| 容器重启后配置丢失 | 未写入 compose | 把挂载写进编排文件 |
 
 ## 九、本篇小结
 

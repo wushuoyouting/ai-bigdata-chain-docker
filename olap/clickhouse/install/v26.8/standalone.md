@@ -62,12 +62,12 @@ docker manifest inspect clickhouse/clickhouse-server:26.8.40.7 \
 ### 3.1 建运行目录
 
 ```bash
-mkdir -p /Users/wenhuadong/docker/olap/clickhouse/conf/config.d
-mkdir -p /Users/wenhuadong/docker/olap/clickhouse/data-standalone
-mkdir -p /Users/wenhuadong/docker/olap/clickhouse/logs-standalone
-mkdir -p /Users/wenhuadong/docker/olap/clickhouse/jars
-chmod 777 /Users/wenhuadong/docker/olap/clickhouse/data-standalone
-chmod 777 /Users/wenhuadong/docker/olap/clickhouse/logs-standalone
+mkdir -p $(pwd)/olap/clickhouse/conf/config.d
+mkdir -p $(pwd)/olap/clickhouse/data-standalone
+mkdir -p $(pwd)/olap/clickhouse/logs-standalone
+mkdir -p $(pwd)/olap/clickhouse/jars
+chmod 777 $(pwd)/olap/clickhouse/data-standalone
+chmod 777 $(pwd)/olap/clickhouse/logs-standalone
 ```
 
 预期输出为空。四个目录创建完成，两个运行目录授予容器进程写权限。
@@ -89,7 +89,7 @@ docker pull clickhouse/clickhouse-server:26.8.40.7
 把单文件配置写到宿主 conf 目录。该文件覆盖镜像默认配置，不改动镜像内部文件。
 
 ```bash
-cat > /Users/wenhuadong/docker/olap/clickhouse/conf/config.d/whd.xml <<'EOF'
+cat > $(pwd)/olap/clickhouse/conf/config.d/whd.xml <<'EOF'
 <clickhouse>
     <listen_host>0.0.0.0</listen_host>
     <logger>
@@ -103,7 +103,7 @@ cat > /Users/wenhuadong/docker/olap/clickhouse/conf/config.d/whd.xml <<'EOF'
     <keep_alive_timeout>3</keep_alive_timeout>
 </clickhouse>
 EOF
-chmod 644 /Users/wenhuadong/docker/olap/clickhouse/conf/config.d/whd.xml
+chmod 644 $(pwd)/olap/clickhouse/conf/config.d/whd.xml
 ```
 
 预期输出为空。配置文件落盘，权限为 644。
@@ -126,21 +126,21 @@ chmod 644 /Users/wenhuadong/docker/olap/clickhouse/conf/config.d/whd.xml
 先写模板。模板提交仓库，只含占位符。
 
 ```bash
-cat > /Users/wenhuadong/docker/olap/clickhouse/.env.example <<'EOF'
+cat > $(pwd)/olap/clickhouse/.env.example <<'EOF'
 CLICKHOUSE_USER=default
 CLICKHOUSE_PASSWORD=<CH_PWD>
 CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
 EOF
-chmod 644 /Users/wenhuadong/docker/olap/clickhouse/.env.example
+chmod 644 $(pwd)/olap/clickhouse/.env.example
 ```
 
 再生成本地口令文件，并编辑占位符。
 
 ```bash
-cp /Users/wenhuadong/docker/olap/clickhouse/.env.example \
-  /Users/wenhuadong/docker/olap/clickhouse/.env
-chmod 600 /Users/wenhuadong/docker/olap/clickhouse/.env
-vi /Users/wenhuadong/docker/olap/clickhouse/.env
+cp $(pwd)/olap/clickhouse/.env.example \
+  $(pwd)/olap/clickhouse/.env
+chmod 600 $(pwd)/olap/clickhouse/.env
+vi $(pwd)/olap/clickhouse/.env
 ```
 
 把 CLICKHOUSE_USER 改为登录账号，把 CLICKHOUSE_PASSWORD 的占位符替换为本地口令，保存退出。.env 文件不提交仓库。
@@ -167,11 +167,11 @@ docker run -d \
   --ulimit nofile=262144:262144 \
   -p 8123:8123 \
   -p 19000:9000 \
-  -v /Users/wenhuadong/docker/olap/clickhouse/conf/config.d/whd.xml:/etc/clickhouse-server/config.d/whd.xml:ro \
-  -v /Users/wenhuadong/docker/olap/clickhouse/data-standalone:/var/lib/clickhouse \
-  -v /Users/wenhuadong/docker/olap/clickhouse/logs-standalone:/var/log/clickhouse-server \
-  -v /Users/wenhuadong/docker/olap/clickhouse/jars:/opt/clickhouse/custom-jars:ro \
-  --env-file /Users/wenhuadong/docker/olap/clickhouse/.env \
+  -v $(pwd)/olap/clickhouse/conf/config.d/whd.xml:/etc/clickhouse-server/config.d/whd.xml:ro \
+  -v $(pwd)/olap/clickhouse/data-standalone:/var/lib/clickhouse \
+  -v $(pwd)/olap/clickhouse/logs-standalone:/var/log/clickhouse-server \
+  -v $(pwd)/olap/clickhouse/jars:/opt/clickhouse/custom-jars:ro \
+  --env-file $(pwd)/olap/clickhouse/.env \
   clickhouse/clickhouse-server:26.8.40.7
 ```
 
@@ -213,7 +213,7 @@ done
 
 ```bash
 set -a
-. /Users/wenhuadong/docker/olap/clickhouse/.env
+. $(pwd)/olap/clickhouse/.env
 set +a
 
 docker exec -i -e CLICKHOUSE_PASSWORD="$CLICKHOUSE_PASSWORD" clickhouse \

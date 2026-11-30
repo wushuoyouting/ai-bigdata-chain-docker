@@ -4,6 +4,8 @@
 
 # MinerU 安装教程
 
+> **适用系统**：macOS（Intel 与 Apple 芯片），Docker Desktop。命令从项目根目录执行，路径用相对写法。
+
 > **一句话结论**：用 uv 建 Python 3.12 虚拟环境，装 mineru 4.x，完成 HTML 冒烟转换，再验 PDF 转换与 WebUI。系统 Python 3.10 不参与。
 
 > **本文解决什么**：本机没有 MinerU，如何装好并确认可用。
@@ -14,7 +16,7 @@
 
 > **核对时点**：2026-11-19。macOS 27.2.1，arm64，系统 Python 3.10.14，uv 已装。
 >
-> **本机实测**：uv 路径为 /Users/wenhuadong/.local/bin/uv。whd-net 网络存在。MinerU 尚未安装。可用磁盘 91Gi。
+> **本机实测**：uv 路径为 ~/.local/bin/uv。whd-net 网络存在。MinerU 尚未安装。可用磁盘 91Gi。
 
 ---
 
@@ -27,7 +29,7 @@ python3 --version
 
 lsof -nP -iTCP:7860 -sTCP:LISTEN || echo '7860 空闲'
 
-ls -ld /Users/wenhuadong/docker/ai/mineru
+ls -ld $(pwd)/ai/mineru
 ```
 
 | 检查项 | 期望 | 不满足时 |
@@ -44,7 +46,7 @@ ls -ld /Users/wenhuadong/docker/ai/mineru
 ## 二、创建虚拟环境
 
 ```bash
-cd /Users/wenhuadong/docker/ai/mineru
+cd $(pwd)/ai/mineru
 
 uv venv .mineru --python 3.12
 
@@ -93,7 +95,7 @@ command -v mineru-kit
 **前提**：虚拟环境已激活，mineru-kit 可用。
 
 ```bash
-cd /Users/wenhuadong/docker/ai/mineru
+cd $(pwd)/ai/mineru
 
 python -c "from pathlib import Path; Path('report.html').write_text('<h1>MinerU</h1><p>First conversion.</p>', encoding='utf-8')"
 
@@ -168,7 +170,7 @@ docker build -t mineru:4 -f docker/global/Dockerfile .
 ```
 
 ```bash
-本组件在 whd-net 的静态地址为 172.30.0.18。compose 内各服务按静态段从 .18 起顺延取号。重建容器须保留原 IP。依据：code-wiki/06 的 IP 分配表。
+本组件在 whd-net 的静态地址为 172.30.0.18。compose 内各服务按静态段从 .18 起顺延取号。重建容器须保留原 IP。IP 按项目根目录 README.md 的端口与 IP 约定分配。
 
 docker compose -f docker/compose.yaml --profile webui up -d
 
@@ -193,7 +195,7 @@ docker compose -f docker/compose.yaml --profile api up -d
 
 deactivate
 
-cd /Users/wenhuadong/docker/ai/mineru
+cd $(pwd)/ai/mineru
 rm -rf .mineru
 uv venv .mineru --python 3.12
 source .mineru/bin/activate

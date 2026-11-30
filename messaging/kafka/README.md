@@ -24,7 +24,7 @@
 | Compose | v5.5.0 及以上 | docker compose version |
 | 共享网络 | whd-net 存在，子网 172.30.0.0/24 | docker network inspect whd-net |
 | 宿主端口 | 9092 未被监听 | lsof -nP -iTCP:9092 -sTCP:LISTEN |
-| 数据目录 | /Users/wenhuadong/docker/messaging/kafka/data 为空 | ls -la /Users/wenhuadong/docker/messaging/kafka/data |
+| 数据目录 | messaging/kafka/data 为空 | ls -la messaging/kafka/data |
 | 编排语法 | docker compose config 无报错 | 见下方命令块 |
 
 ```bash
@@ -32,8 +32,8 @@ docker version --format '{{.Server.Version}}'
 docker compose version
 docker network inspect whd-net --format '{{.Name}} {{range .IPAM.Config}}{{.Subnet}}{{end}}'
 lsof -nP -iTCP:9092 -iTCP:9093 -sTCP:LISTEN
-ls -la /Users/wenhuadong/docker/messaging/kafka/data
-docker compose -f /Users/wenhuadong/docker/messaging/kafka/docker-compose.whd.yml config -q
+ls -la $(pwd)/messaging/kafka/data
+docker compose -f $(pwd)/messaging/kafka/docker-compose.whd.yml config -q
 ```
 
 ### 1.2 镜像与架构核对
@@ -112,8 +112,8 @@ conf/ 当前为空。镜像配置全部由编排的 environment 注入。后续�
 ③ 等待健康检查转为 healthy。
 
 ```bash
-docker compose -f /Users/wenhuadong/docker/messaging/kafka/docker-compose.whd.yml up -d
-docker compose -f /Users/wenhuadong/docker/messaging/kafka/docker-compose.whd.yml ps
+docker compose -f $(pwd)/messaging/kafka/docker-compose.whd.yml up -d
+docker compose -f $(pwd)/messaging/kafka/docker-compose.whd.yml ps
 docker inspect kafka --format '{{.State.Health.Status}}'
 ```
 
@@ -221,7 +221,7 @@ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:90
 
 ```bash
 # 视角 1 / 2：容器状态与本机客户端
-docker compose -f /Users/wenhuadong/docker/messaging/kafka/docker-compose.whd.yml ps
+docker compose -f $(pwd)/messaging/kafka/docker-compose.whd.yml ps
 docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
 
 # 视角 3：同网络临时容器，复用同一镜像，不引入新镜像
@@ -263,8 +263,8 @@ docker exec kafka /opt/kafka/bin/kafka-topics.sh \
 ### 5.1 停止与启动
 
 ```bash
-docker compose -f /Users/wenhuadong/docker/messaging/kafka/docker-compose.whd.yml stop
-docker compose -f /Users/wenhuadong/docker/messaging/kafka/docker-compose.whd.yml start
+docker compose -f $(pwd)/messaging/kafka/docker-compose.whd.yml stop
+docker compose -f $(pwd)/messaging/kafka/docker-compose.whd.yml start
 ```
 
 ### 5.2 重建容器
@@ -272,8 +272,8 @@ docker compose -f /Users/wenhuadong/docker/messaging/kafka/docker-compose.whd.ym
 ⚠️ 注意（设备·数据）：down 不加 -v。bind mount 数据卷保留，KRaft 集群 ID 不变。
 
 ```bash
-docker compose -f /Users/wenhuadong/docker/messaging/kafka/docker-compose.whd.yml down
-docker compose -f /Users/wenhuadong/docker/messaging/kafka/docker-compose.whd.yml up -d
+docker compose -f $(pwd)/messaging/kafka/docker-compose.whd.yml down
+docker compose -f $(pwd)/messaging/kafka/docker-compose.whd.yml up -d
 ```
 
 ### 5.3 清空数据
@@ -281,8 +281,8 @@ docker compose -f /Users/wenhuadong/docker/messaging/kafka/docker-compose.whd.ym
 ⚠️ 注意（设备·数据）：此操作删除全部消息与 KRaft 元数据。集群 ID 重新生成。执行前确认无项目在用。
 
 ```bash
-docker compose -f /Users/wenhuadong/docker/messaging/kafka/docker-compose.whd.yml down
-rm -rf /Users/wenhuadong/docker/messaging/kafka/data/*
+docker compose -f $(pwd)/messaging/kafka/docker-compose.whd.yml down
+rm -rf $(pwd)/messaging/kafka/data/*
 ```
 
 
@@ -317,7 +317,7 @@ rm -rf /Users/wenhuadong/docker/messaging/kafka/data/*
 | 网络别名 | kafka | 全局基线 |
 | 宿主端口 | 9092 | 全局基线 |
 | 容器内部端口 | 29092 / 9093，不映射宿主 | 编排 environment |
-| 数据卷 | /Users/wenhuadong/docker/messaging/kafka/data | 编排 volumes |
+| 数据卷 | messaging/kafka/data | 编排 volumes |
 | 账号口令 | 无，PLAINTEXT 无鉴权 | 不设；不暴露到公网 |
 
 ---

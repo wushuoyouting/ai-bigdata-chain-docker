@@ -71,7 +71,7 @@ psql -h 127.0.0.1 -U root -d postgres -c 'select current_user, version();' | hea
 
 ```bash
 set -a
-. /Users/wenhuadong/docker/table-formats/iceberg/.env
+. $(pwd)/table-formats/iceberg/.env
 set +a
 echo "Polaris 账号已加载=${POLARIS_CLIENT_ID:+yes}  PG 口令已加载=${POLARIS_DB_PWD:+yes}"
 ```
@@ -106,7 +106,7 @@ bootstrap 创建 Polaris 的表与 root Principal。每个 realm 只做一次，
 
 ```bash
 set -a
-. /Users/wenhuadong/docker/table-formats/iceberg/.env
+. $(pwd)/table-formats/iceberg/.env
 set +a
 echo "AK 已加载=${POLARIS_CLIENT_ID:+yes}  PG 口令已加载=${POLARIS_DB_PWD:+yes}"
 ```
@@ -148,7 +148,7 @@ Polaris 访问 MinIO 需要 AWS 区域与凭据。先加载 MinIO 凭据，再�
 
 ```bash
 set -a
-. /Users/wenhuadong/docker/object-storage/minio/.env
+. $(pwd)/object-storage/minio/.env
 set +a
 
 docker run -d \

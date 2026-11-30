@@ -4,6 +4,8 @@
 
 # SeaTunnel 安装教程
 
+> **适用系统**：macOS（Intel 与 Apple 芯片），Docker Desktop。命令从项目根目录执行，路径用相对写法。
+
 > **一句话结论**：一个 apache/seatunnel:3.1.0 容器，用镜像自带的 seatunnel-cluster.sh 起单节点 master_and_worker。宿主前端端口映射 18081，容器内 HTTP 端口 8080。验收两条：REST API 能查集群信息，FakeSource 作业能跑通并打印数据。
 
 > **本文解决什么**：本机需要一套能独立运行的数据集成引擎。本文给出单容器安装法，无需分 master 与 worker 起多个容器。
@@ -45,7 +47,7 @@ docker network inspect whd-net \
 docker image inspect apache/seatunnel:3.1.0 \
   --format '{{.Os}}/{{.Architecture}}' 2>/dev/null || echo '镜像未拉取'
 
-mkdir -p /Users/wenhuadong/docker/integration/seatunnel/jobs && echo 'jobs 目录就绪'
+mkdir -p $(pwd)/integration/seatunnel/jobs && echo 'jobs 目录就绪'
 ```
 
 | 检查项 | 期望 | 不满足时 |
@@ -77,7 +79,7 @@ docker run -d \
   --network-alias seatunnel \
   --ip 172.30.0.19 \
   -p 18081:8080 \
-  -v /Users/wenhuadong/docker/integration/seatunnel/jobs:/jobs \
+  -v $(pwd)/integration/seatunnel/jobs:/jobs \
   apache/seatunnel:3.1.0 \
   /opt/seatunnel/bin/seatunnel-cluster.sh
 ```

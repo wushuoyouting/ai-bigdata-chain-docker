@@ -92,7 +92,7 @@ docker network inspect whd-net >/dev/null 2>&1 || \
 | --- | --- |
 | README.md | 组件定位、基线、端口与目录 |
 | 基本原理.md | 为什么这样设计 |
-| 安装教程.md | 怎么装、怎么验收 |
+| 安装教程-mac.md | 怎么装、怎么验收 |
 | 基本使用.md | 装完后怎么操作 |
 | 外部对接.md | 与其他组件怎么联动 |
 
@@ -115,6 +115,8 @@ clickhouse/
 ### 6.1 目录命名
 
 项目内文件夹名统一小写英文。禁止大写字母与中文目录名。版本号用 v 加数字，如 v4.1。形态名用 standalone、pseudo-cluster、cluster。文件名与目录名保持一致规则。
+
+安装教程文件名以 -mac 结尾。正文写明 macOS 与 Docker Desktop。这类教程记录本机安装流程，不冒充 Linux 或生产部署手册。
 
 ### 6.2 安装教程结构
 
@@ -142,10 +144,12 @@ clickhouse/
 | 上游源码副本 | table-formats/iceberg/iceberg、scheduling/dolphinscheduler/flink |
 | 运行时数据 | olap/doris/volumes、messaging/kafka/data |
 | 日志 | 所有 .log 文件 |
-| 大依赖包与凭据 | 所有 .jar、.env、docker-compose.whd.yml |
+| 大依赖包与凭据 | 所有 .jar、.env、非 Doris 的 docker-compose.whd.yml |
 | 本机运维档案 | code-wiki |
 
 真实 .env 排除，.env.example 提交。code-wiki 只保留本地，不参与开源。组件文档以各组件目录为准。
+
+Doris 的 be/、fe/、data/、volumes/、jar/、jdbc_drivers/ 六个目录随仓库保留。各目录用 .gitkeep 占位，目录内数据文件与 jar 一律排除。olap/doris/docker-compose.whd.yml 是教程交付物，随仓库发布。
 
 ### 6.4 写作基线
 
@@ -158,6 +162,14 @@ clickhouse/
 一个任务对应一个提交。提交信息带模块前缀，说明改动原因。文档与它对应的配置改动放在同一提交。不同模块的改动不混在一个提交里。
 
 上游发行版副本与运行时数据只在本地保留。提交前用 git status 核对暂存范围，确认没有把排除内容带进仓库。
+
+### 6.6 路径约定
+
+所有命令从项目根目录执行。读者克隆仓库后执行 cd bigdata-docker-stack，再复制教程命令。
+
+文档正文只写仓库相对路径。Docker 命令里的宿主路径写 $(pwd)/加相对路径，保证复制后能直接执行。禁止写 /Users/ 开头的个人路径。仓库外的路径写成占位符或 ~ 开头。
+
+文件名引用写实际文件名。安装教程引用写带 -mac 后缀的文件名。跨章节与跨文档的位置引用改写成读者当前需要的内容。
 
 ## 七、形态定义
 

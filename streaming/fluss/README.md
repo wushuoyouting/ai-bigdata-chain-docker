@@ -22,7 +22,7 @@
 | 已有 Flink | 1.20.5，容器方式运行 |
 | 已有对象存储 | MinIO，监听 9000 与 9001 |
 | 已有分析引擎 | Superset，监听 8088 |
-| 目标目录 | /Users/wenhuadong/docker/streaming/fluss |
+| 目标目录 | streaming/fluss |
 
 ## 端口分配
 

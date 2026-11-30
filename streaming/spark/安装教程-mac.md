@@ -4,6 +4,8 @@
 
 # Spark 安装教程
 
+> **适用系统**：macOS（Intel 与 Apple 芯片），Docker Desktop。命令从项目根目录执行，路径用相对写法。
+
 > **一句话结论**：一个 apache/spark 容器，用镜像自带的 sbin 脚本起 Master、Worker 与 History Server。对外只映射 18083 与 18084 两个端口。验收三条：Master UI 有 1 个存活 Worker，SQL 返回结果，History Server 能打开。
 
 > **本文解决什么**：本机需要一套独立 Spark 做 SQL 练习与作业提交。本文给出单容器安装法，不用分角色起多个容器。
@@ -52,7 +54,7 @@ docker network inspect whd-net \
 docker image inspect apache/spark:3.5.10 \
   --format '{{.Os}}/{{.Architecture}}' 2>/dev/null || echo '镜像未拉取'
 
-ls -ld /Users/wenhuadong/docker/streaming/spark/{conf,jars,events,warehouse} 2>/dev/null
+ls -ld $(pwd)/streaming/spark/{conf,jars,events,warehouse} 2>/dev/null
 ```
 
 | 检查项 | 期望 | 不满足时 |
@@ -95,9 +97,9 @@ docker pull apache/spark:3.5.8
 ### 3.2 创建挂载目录
 
 ```bash
-mkdir -p /Users/wenhuadong/docker/streaming/spark/{conf,jars,events,warehouse}
-chmod 777 /Users/wenhuadong/docker/streaming/spark/events \
-          /Users/wenhuadong/docker/streaming/spark/warehouse
+mkdir -p $(pwd)/streaming/spark/{conf,jars,events,warehouse}
+chmod 777 $(pwd)/streaming/spark/events \
+          $(pwd)/streaming/spark/warehouse
 ```
 
 预期输出：命令无回显，四个目录存在。
@@ -116,7 +118,7 @@ chmod 777 /Users/wenhuadong/docker/streaming/spark/events \
 配置从宿主挂载进容器。容器重建后配置不丢。
 
 ```bash
-cat > /Users/wenhuadong/docker/streaming/spark/conf/spark-defaults.conf <<'EOF'
+cat > $(pwd)/streaming/spark/conf/spark-defaults.conf <<'EOF'
 spark.master                     spark://spark:7077
 
 spark.eventLog.enabled           true
@@ -173,10 +175,10 @@ docker run -d \
   -p 18084:18080 \
   -e SPARK_DAEMON_MEMORY=512m \
   --entrypoint bash \
-  -v /Users/wenhuadong/docker/streaming/spark/conf/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro \
-  -v /Users/wenhuadong/docker/streaming/spark/jars:/opt/spark/custom-jars:ro \
-  -v /Users/wenhuadong/docker/streaming/spark/events:/opt/spark/events \
-  -v /Users/wenhuadong/docker/streaming/spark/warehouse:/opt/spark/warehouse \
+  -v $(pwd)/streaming/spark/conf/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro \
+  -v $(pwd)/streaming/spark/jars:/opt/spark/custom-jars:ro \
+  -v $(pwd)/streaming/spark/events:/opt/spark/events \
+  -v $(pwd)/streaming/spark/warehouse:/opt/spark/warehouse \
   apache/spark:3.5.10 \
   -c 'for j in /opt/spark/custom-jars/*.jar; do
         [ -e "$j" ] || continue
@@ -243,7 +245,7 @@ docker exec spark bash -c 'jps -l | grep -E "Master|Worker|HistoryServer"'
 ### 4.2 事件目录
 
 ```bash
-ls -l /Users/wenhuadong/docker/streaming/spark/events
+ls -l $(pwd)/streaming/spark/events
 ```
 
 预期输出：首次启动为空。执行过一次应用后出现 application 开头的目录或事件文件。
@@ -277,7 +279,7 @@ docker logs spark --tail 50
 | ③ | Worker 已注册 | curl -fsS http://localhost:18083/json/ | aliveworkers 为 1，状态 ALIVE |
 | ④ | SQL 能执行 | docker exec spark /opt/spark/bin/spark-sql --master spark://spark:7077 -e 'SELECT 1 AS ok;' | 输出一行 ok 为 1 |
 | ⑤ | 历史服务可用 | curl -fsS -o /dev/null -w '%{http_code}' http://localhost:18084/ | 返回 200 |
-| ⑥ | 事件已落盘 | ls /Users/wenhuadong/docker/streaming/spark/events | 执行过 ④ 之后出现 app 开头条目 |
+| ⑥ | 事件已落盘 | ls streaming/spark/events | 执行过 ④ 之后出现 app 开头条目 |
 
 ---
 

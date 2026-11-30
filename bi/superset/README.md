@@ -1,6 +1,6 @@
 # Superset 安装手册
 
-> **本文位置**：全局组件目录 /Users/wenhuadong/docker/bi/superset/，供本机所有项目共用；组件地图见 /Users/wenhuadong/docker/README.md。文中提到的 sql/、04-实操手册.md、06-Superset看板配置.md 属于项目仓库 ~/prj/asr-resume/prj/湖仓一体/，不随本目录迁移。
+> **本文位置**：全局组件目录 bi/superset/，供本机所有项目共用；组件地图见 README.md。文中提到的 sql/、04-实操手册.md、06-Superset看板配置.md 属于项目仓库 ~/prj/asr-resume/prj/湖仓一体/，不随本目录迁移。
 
 > **一句话结论**：Superset 是**最后一个装、最不必常驻**的组件，一条 docker run 起来，初始化管理员后，用 **MySQL 协议连 Doris FE** 就能查 ADS 表。它不需要额外服务端组件，但有三个必做动作：**设 SUPERSET_SECRET_KEY、初始化管理员、确认容器内装了 MySQL 驱动**。
 
@@ -19,7 +19,7 @@
 | ADS 表已产出 | sql/04_ads.sql 已执行 | 04-实操手册.md 的阶段产物；**没跑也能先装 Superset**，只是连上后暂时没表可查 |
 | 端口未占用 | lsof -nP -iTCP:8088 -sTCP:LISTEN | 无输出，8088 空闲 |
 
-> **全局目录**：本组件的配置与数据都在 /Users/wenhuadong/docker/bi/superset/ 下，卷路径一律写绝对路径，命令可在任意目录执行。
+> **全局目录**：本组件的配置与数据都在 bi/superset/ 下，卷路径一律写绝对路径，命令可在任意目录执行。
 
 ---
 
@@ -51,7 +51,7 @@ docker image inspect apache/superset:<SUPERSET_TAG> \
 ## 3. 独立启动命令
 
 ```bash
-mkdir -p /Users/wenhuadong/docker/bi/superset/home
+mkdir -p $(pwd)/bi/superset/home
 
 docker run -d \
   --name superset \
@@ -61,7 +61,7 @@ docker run -d \
   -p 8088:8088 \
   -e SUPERSET_SECRET_KEY='<SUPERSET_SECRET_KEY>' \
   -e TALISMAN_ENABLED='False' \
-  -v /Users/wenhuadong/docker/bi/superset/home:/app/superset_home \
+  -v $(pwd)/bi/superset/home:/app/superset_home \
   apache/superset:<SUPERSET_TAG>
 ```
 
@@ -95,7 +95,7 @@ openssl rand -base64 42
 
 | 目录 | 内容 |
 | --- | --- |
-| /Users/wenhuadong/docker/bi/superset/home/ | SQLite 元数据库、配置、上传文件；不在任何 git 仓库内 |
+| bi/superset/home/ | SQLite 元数据库、配置、上传文件；不在任何 git 仓库内 |
 
 ---
 
@@ -183,7 +183,7 @@ docker restart superset
 
  能看到 ADS_MV_* 四张表即说明整条链路打通（前提是 sql/04_ads.sql 已执行）。
 
-> **端口判据**：容器之间访问用的是「容器内部端口」。如果你在 /Users/wenhuadong/docker/scheduling/dolphinscheduler/README.md 里把 FE 的 9030 映射成了宿主机 9031，这里仍写容器内部的 9030，而不是 9031。
+> **端口判据**：容器之间访问用的是「容器内部端口」。如果你在 scheduling/dolphinscheduler/README.md 里把 FE 的 9030 映射成了宿主机 9031，这里仍写容器内部的 9030，而不是 9031。
 
 ---
 
@@ -215,7 +215,7 @@ docker rm -f superset
 
 # 完全重来（连元数据库清空，谨慎）
 docker rm -f superset
-rm -rf /Users/wenhuadong/docker/bi/superset/home/*
+rm -rf $(pwd)/bi/superset/home/*
 # 再执行第 3、5、6 节全部步骤
 ```
 
@@ -230,7 +230,7 @@ rm -rf /Users/wenhuadong/docker/bi/superset/home/*
 | exec format error / 容器立刻退出 | arm64 上拉了 amd64 专属镜像 | 选 -arm tag 或 DOCKER_DEFAULT_PLATFORM=linux/amd64 |
 | 启动后浏览器自动跳 HTTPS、页面打不开 | Talisman 强制安全头 | 设 TALISMAN_ENABLED='False'（版本相关，有些版本用 SUPERSET_CONFIG 覆盖） |
 | 每次重启都要重新登录、数据源凭据失效 | 没设 SUPERSET_SECRET_KEY，随机密钥每次变 | 固定一个长随机串并持久化到启动命令 |
-| TEST CONNECTION 报 Can't connect to MySQL server on 'doris-fe' | 别名没生效 / FE 没接入共享网络 / 端口写错 | getent hosts doris-fe；回 /Users/wenhuadong/docker/scheduling/dolphinscheduler/组件手册补接；端口用**容器内部** 9030 |
+| TEST CONNECTION 报 Can't connect to MySQL server on 'doris-fe' | 别名没生效 / FE 没接入共享网络 / 端口写错 | getent hosts doris-fe；回 scheduling/dolphinscheduler/组件手册补接；端口用**容器内部** 9030 |
 | 把 &lt;FE_QUERY_PORT&gt; 写成宿主机映射端口 | 容器内访问不走宿主机映射 | 用 docker inspect 查容器内部端口 |
 | No module named pymysql | 镜像未带 PyMySQL | 容器内 pip install PyMySQL 后重启；或改用镜像自带的 mysqlclient 对应 mysql:// URI |
 | 数据源能存、TEST CONNECTION 能过，但**建数据集 500 Fatal error：No module named 'MySQLdb'** | Superset 的 db_engine_specs/mysql.py 在类型探测 get_datatype 里**硬 import MySQLdb**，与所用驱动（pymysql）无关；本机 slim 镜像里 mysqlclient 因无 apt 网络 + 缺编译依赖（default-libmysqlclient-dev/gcc）装不上，不能直接 pip install mysqlclient | 在挂载卷用户站点放一个极简 MySQLdb.py shim，只暴露 constants.FIELD_TYPE（用 pymysql.constants.FIELD_TYPE 填充），路径 /app/superset_home/.local/lib/python3.10/site-packages/MySQLdb.py，随卷持久化；stop/start 不丢，但 docker rm 容器会丢（卷在则保留）。shim 内容：<br>import sys, types; import pymysql.constants as _pcc;<br>constants = types.ModuleType('MySQLdb.constants');<br>class FIELD_TYPE: pass;<br>for k in dir(_pcc.FIELD_TYPE):<br> if not k.startswith('_'): setattr(FIELD_TYPE, k, getattr(_pcc.FIELD_TYPE, k));<br>constants.FIELD_TYPE = FIELD_TYPE; sys.modules['MySQLdb.constants'] = constants |
@@ -240,7 +240,7 @@ rm -rf /Users/wenhuadong/docker/bi/superset/home/*
 | superset fab create-admin 报 No such command | 新版本命令入口变了 | 换 flask fab create-admin，参数不变 |
 | 初始化很久没反应、CPU 高 | amd64 模拟 + 首次 db upgrade | 等几分钟看日志，别急着 docker rm |
 | 能连上但 SHOW TABLES 是空的 | sql/ 脚本还没跑或库名不对 | 先跑 04-实操手册.md；确认 URI 里的库是 game_db |
-| 挂载卷后权限报错 | 本机目录属主与容器内用户不一致 | docker logs superset 看具体路径；必要时 chmod -R 777 /Users/wenhuadong/docker/bi/superset/home（仅本机学习环境） |
+| 挂载卷后权限报错 | 本机目录属主与容器内用户不一致 | docker logs superset 看具体路径；必要时 chmod -R 777 bi/superset/home（仅本机学习环境） |
 | 16G 机器上 Superset 一起，Doris BE 被杀 | 内存吃满 | 按 安装手册分时启动，看板配完就 docker stop superset |
 
 ---
@@ -250,9 +250,9 @@ rm -rf /Users/wenhuadong/docker/bi/superset/home/*
 1. Superset 一条 docker run 起来，三件事必做：固定 SUPERSET_SECRET_KEY、db upgrade + create-admin + init、确认容器内有 MySQL 驱动。
 2. 数据源 URI 用 mysql+pymysql://...@doris-fe:&lt;容器内部端口&gt;/game_db，**别名 + 容器内部端口**是容器内访问的正确写法。
 3. arm64 上先查镜像架构，原生 -arm 优先，否则用 amd64 模拟并接受启动变慢。
-4. 默认 SQLite 元数据库挂在 /Users/wenhuadong/docker/bi/superset/home/，不额外引入 PG，保持「单组件独立部署」边界。
+4. 默认 SQLite 元数据库挂在 bi/superset/home/，不额外引入 PG，保持「单组件独立部署」边界。
 5. 它是最吃内存、最不必常驻的一个，看板配完停掉，别挤掉 Doris BE。
 
 ---
 
-回到全局组件地图：/Users/wenhuadong/docker/README.md；继续实操：04-实操手册.md
+回到全局组件地图：README.md；继续实操：04-实操手册.md

@@ -1,6 +1,6 @@
 # DS 安装手册
 
-> **本文位置**：全局组件目录 /Users/wenhuadong/docker/scheduling/dolphinscheduler/，供本机所有项目共用。组件地图 /Users/wenhuadong/docker/README.md ｜ 强制规则 /Users/wenhuadong/docker/配置准则.md ｜ 项目侧索引 ~/prj/asr-resume/prj/湖仓一体/deploy/00-已有环境核对.md ｜ 安装总览 ~/prj/asr-resume/prj/湖仓一体/02-安装手册.md。
+> **本文位置**：全局组件目录 scheduling/dolphinscheduler/，供本机所有项目共用。组件地图 README.md ｜ 强制规则 配置准则.md ｜ 项目侧索引 ~/prj/asr-resume/prj/湖仓一体/deploy/00-已有环境核对.md ｜ 安装总览 ~/prj/asr-resume/prj/湖仓一体/02-安装手册.md。
 >
 > **本文按「装一遍要读的顺序」编排**：方案与现状 → 安装前核查 → 红线与账号选型 → 编排与目录 → 账号与库准备 → 启动 → 验证 → 停止重来 → 回填与小结 → **踩坑（最后一节）**。照启动至验证各步做即可完成安装；排障看最后一节踩坑。
 
@@ -102,7 +102,7 @@ docker run --rm --network whd-net postgres:16-alpine \
 docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep dolphinscheduler
 lsof -nP -iTCP:12345 -iTCP:25333 -iTCP:5432 -sTCP:LISTEN
 docker network inspect whd-net --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'
-docker compose -f /Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/docker-compose.whd.yml config -q
+docker compose -f $(pwd)/scheduling/dolphinscheduler/conf/docker-compose.whd.yml config -q
 ```
 
 | 检查项 | 期望 / 实测 |
@@ -155,7 +155,7 @@ pg_hba.conf 是 trust，经 host.docker.internal 进来的连接显示为 127.0.
 ## 4. 编排文件与目录
 
 ```
-/Users/wenhuadong/docker/scheduling/dolphinscheduler/     # 全局组件目录，不进任何 git 仓库
+$(pwd)/scheduling/dolphinscheduler/     # 全局组件目录，不进任何 git 仓库
 ├── README.md                                  # 本文，唯一安装手册
 ├── conf/
 │   ├── docker-compose.whd.yml                 # 编排文件（只有一个 ds-standalone 服务）
@@ -166,7 +166,7 @@ pg_hba.conf 是 trust，经 host.docker.internal 进来的连接显示为 127.0.
 └── volumes/postgres/                          # 上一轮容器化 PG 的废弃数据，保留不删，本方案不用
 ```
 
-> **编排文件与配置都在 conf/**：执行一律 docker compose -f /Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/docker-compose.whd.yml ...。Compose 以 **conf/** 为基准解析相对路径，所以 env_file: ./dolphinscheduler.env 指向 conf/dolphinscheduler.env，卷必须写 ../volumes/ds/... 才回到组件根的 volumes/。**改配置只改 conf/dolphinscheduler.env**（数据源账号/口令、JVM、SPRING_SQL_INIT_MODE 等全在里面），改完 up -d 生效；不要在组件根目录再放第二份编排文件，否则相对路径基准会变、两处口径分叉。
+> **编排文件与配置都在 conf/**：执行一律 docker compose -f scheduling/dolphinscheduler/conf/docker-compose.whd.yml ...。Compose 以 **conf/** 为基准解析相对路径，所以 env_file: ./dolphinscheduler.env 指向 conf/dolphinscheduler.env，卷必须写 ../volumes/ds/... 才回到组件根的 volumes/。**改配置只改 conf/dolphinscheduler.env**（数据源账号/口令、JVM、SPRING_SQL_INIT_MODE 等全在里面），改完 up -d 生效；不要在组件根目录再放第二份编排文件，否则相对路径基准会变、两处口径分叉。
 
 | 参数 | 值 | 为什么 |
 | --- | --- | --- |
@@ -269,13 +269,13 @@ docker network inspect whd-net --format '{{range .IPAM.Config}}{{.Subnet}}{{end}
 #   期望：172.30.0.0/24
 
 # 2) 语法自检
-docker compose -f /Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/docker-compose.whd.yml config -q
+docker compose -f $(pwd)/scheduling/dolphinscheduler/conf/docker-compose.whd.yml config -q
 
 # 3) 起容器
-docker compose -f /Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/docker-compose.whd.yml up -d
+docker compose -f $(pwd)/scheduling/dolphinscheduler/conf/docker-compose.whd.yml up -d
 
 # 4) 看状态与日志
-docker compose -f /Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/docker-compose.whd.yml ps
+docker compose -f $(pwd)/scheduling/dolphinscheduler/conf/docker-compose.whd.yml ps
 docker logs -f --tail 100 ds-standalone
 ```
 
@@ -339,7 +339,7 @@ docker inspect ds-standalone \
 ## 8. 停止与重来
 
 ```bash
-F=/Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/docker-compose.whd.yml
+F=$(pwd)/scheduling/dolphinscheduler/conf/docker-compose.whd.yml
 
 docker compose -f "$F" stop          # 停容器，宿主 PG 与元数据不动
 docker compose -f "$F" start
@@ -359,7 +359,7 @@ docker compose -f "$F" up -d
 
 > 本节位于**不进 git 的本机全局目录**，故记录真实值；项目仓库侧的索引页与回填表一律使用 &lt;DS_DB_PWD&gt; 等占位符，**禁止把真值写进任何 git 仓库**。
 
-回填到 /Users/wenhuadong/prj/asr-resume/prj/湖仓一体/安装手册（**真实口令不写进版本库**）：
+回填到目标项目的湖仓一体安装手册（**真实口令不写进版本库**）：
 
 | 占位符 | 本手册值 | 实际值 |
 | --- | --- | --- |
