@@ -144,16 +144,16 @@ clickhouse/
 | 上游源码副本 | table-formats/iceberg/iceberg、scheduling/dolphinscheduler/flink |
 | 运行时数据 | olap/doris/volumes、messaging/kafka/data |
 | 日志 | 所有 .log 文件 |
-| 大依赖包与凭据 | 所有 .jar、.env、非 Doris 的 docker-compose.whd.yml |
+| 大依赖包与本地配置 | 所有 .jar、非 Doris 的 docker-compose.whd.yml |
 | 本机运维档案 | code-wiki |
 
-真实 .env 排除，.env.example 提交。code-wiki 只保留本地，不参与开源。组件文档以各组件目录为准。
+所有 .env 与 .env.example 随仓库发布。本项目是个人电脑 Docker 学习环境，口令值用于本机容器。文档正文仍用占位符，真实值不写进 .md。code-wiki 只保留本地，不参与开源。组件文档以各组件目录为准。
 
 Doris 的 be/、fe/、data/、volumes/、jar/、jdbc_drivers/ 六个目录随仓库保留。各目录用 .gitkeep 占位，目录内数据文件与 jar 一律排除。olap/doris/docker-compose.whd.yml 是教程交付物，随仓库发布。
 
 ### 6.4 写作基线
 
-中文内容遵守统一写作规范。代码块外不使用行内反引号。代码块外尖括号占位符转为 HTML 实体。标题单行，宽度小于十五个汉字。句长不超过三十字。一句只写一件事。同物全程同词。不写跨章节或跨文档的位置引用。口令一律用占位符，真值不进仓库。
+中文内容遵守统一写作规范。代码块外不使用行内反引号。代码块外尖括号占位符转为 HTML 实体。标题单行，宽度小于十五个汉字。句长不超过三十字。一句只写一件事。同物全程同词。不写跨章节或跨文档的位置引用。文档正文的口令一律用占位符。个人学习项目的 .env 随仓库发布。
 
 ### 6.5 提交约定
 

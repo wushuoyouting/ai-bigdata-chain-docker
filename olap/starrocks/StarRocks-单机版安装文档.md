@@ -308,7 +308,7 @@ set -a; . $(pwd)/olap/starrocks/.env; set +a
 
 判据：-rw-------。
 
-⚠️ 注意：真实口令只写 .env。文档只用 &lt;SR_ROOT_PWD&gt; 占位符。口令不进文档、不进日志、不进任何 git 仓库。
+⚠️ 注意：真实口令只写 .env。文档只用 &lt;SR_ROOT_PWD&gt; 占位符。口令不进文档与日志。本项目 .env 随仓库发布。
 
 💡 提示：SR_ROOT_USER 供远程连接写法引用，如 Superset 数据源与 Stream Load。容器启动不读该变量。director 的 my.cnf 写死 user=root。账号当前固定为 root。
 

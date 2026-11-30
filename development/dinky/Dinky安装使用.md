@@ -60,7 +60,7 @@ ls -ld $(pwd)/development/dinky/ \
 
 > **分时启动**：16G 机器上 Doris BE 优先。验证 Dinky 期间 Superset 保持运行即可，不再同时起 StarRocks。
 >
-> **口令占位**：本文所有口令均写占位符。实际口令由本机 dinky/.env 提供，该文件 chmod 600、不进 git。Dinky 连接 PG 使用 root 账号，口令由本机生成，不写入本文。
+> **口令占位**：本文所有口令均写占位符。实际口令由本机 dinky/.env 提供，该文件 chmod 600、随仓库发布。Dinky 连接 PG 使用 root 账号，口令由本机生成，不写入本文。
 
 ### 2.1 拉取镜像并核对架构
 

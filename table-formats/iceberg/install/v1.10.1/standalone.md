@@ -197,7 +197,7 @@ export PGPASSWORD="$ICEBERG_JDBC_PWD"
 echo "PG 用户=$PGUSER  PG 口令已设置=${PGPASSWORD:+yes}  MINIO_AK 已加载=${MINIO_AK:+yes}"
 ```
 
-预期三项均显示已设置或 yes。真实值只留在 .env，权限 600，已被 gitignore 排除。模板见 table-formats/iceberg/.env.example。
+预期三项均显示已设置或 yes。真实值写在 .env，权限设为 600。本项目把所有 .env 发布到仓库。模板见 table-formats/iceberg/.env.example。
 
 | 参数 | 取值 | 来源 |
 | --- | --- | --- |

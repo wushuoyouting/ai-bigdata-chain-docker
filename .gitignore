@@ -72,9 +72,8 @@ olap/starrocks/**/*.4
 # 大体积依赖包
 *.jar
 
-# 凭据与本地配置
-.env
-*.env
+# 本地配置
+# 本项目是个人电脑学习环境，所有 .env 随仓库发布
 docker-compose.whd.yml
 
 # Doris 编排文件是教程交付物，随仓库发布

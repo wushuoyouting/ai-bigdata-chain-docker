@@ -170,7 +170,7 @@ $(pwd)/scheduling/dolphinscheduler/     # 全局组件目录，不进任何 git 
 
 | 参数 | 值 | 为什么 |
 | --- | --- | --- |
-| env_file: ./dolphinscheduler.env | conf/dolphinscheduler.env | 环境变量集中成一份配置，编排文件只管结构；含真实口令，不进 git |
+| env_file: ./dolphinscheduler.env | conf/dolphinscheduler.env | 环境变量集中成一份配置，编排文件只管结构；含真实口令，随仓库发布 |
 | name: dolphinscheduler | **Compose 项目名 = 组件名** | 公共组件命名规则（全局基线） |
 | ipv4_address | 172.30.0.2 | **固定 IP**：自动分配曾漂到 172.30.0.8，占住 Doris FE 的静态 IP 导致 FE 起不来；固定后 FE .8 / BE .9 / DS .2 互不冲突 |
 | container_name / 别名 | ds-standalone | 全局基线已登记 |

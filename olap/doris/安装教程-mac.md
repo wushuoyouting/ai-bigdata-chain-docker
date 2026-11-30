@@ -16,7 +16,7 @@
 
 > **一句话结论**：用 olap/doris/docker-compose.whd.yml 部署 FE 与 BE。两者接入 whd-net。FE 用 172.30.0.8，BE 用 172.30.0.9。业务侧用别名 doris-fe 访问。
 
-> **数据边界**：FE 元数据与 BE 数据留在 volumes/。容器重建不丢数据。口令只留在本地 .env。编排文件与教程随仓库发布，.env 与 volumes/ 不进仓库。
+> **数据边界**：FE 元数据与 BE 数据留在 volumes/。容器重建不丢数据。口令写在本地 .env。编排文件、教程与 .env 随仓库发布，volumes/ 不进仓库。
 
 > **历史说明**：旧环境用手工 docker run，网段写死为 172.20.80.0/24。网段变化后 FE 退 255，BE 空等注册。本方案把 IP、网段、卷与启动顺序收进编排。旧 fe/、be/、data/ 目录保留。
 

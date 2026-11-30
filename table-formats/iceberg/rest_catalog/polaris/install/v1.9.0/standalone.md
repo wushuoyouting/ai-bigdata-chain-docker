@@ -78,7 +78,7 @@ echo "Polaris 账号已加载=${POLARIS_CLIENT_ID:+yes}  PG 口令已加载=${PO
 
 预期两项均为 yes。后续命令都依赖当前 shell 的这些变量。
 
-> .env 模板见 table-formats/iceberg/.env.example。真实 .env 权限设为 600，已被 gitignore 排除，不进仓库。
+> .env 模板见 table-formats/iceberg/.env.example。真实 .env 权限设为 600，随仓库发布。
 
 ### 3.2 建库与 schema
 
@@ -113,7 +113,7 @@ echo "AK 已加载=${POLARIS_CLIENT_ID:+yes}  PG 口令已加载=${POLARIS_DB_PW
 
 预期两项均为 yes。POLARIS_CLIENT_SECRET 是本安装为 root Principal 指定的密钥，与 PG 口令分开。
 
-> .env 模板见 table-formats/iceberg/.env.example。真实 .env 权限设为 600，已被 gitignore 排除。
+> .env 模板见 table-formats/iceberg/.env.example。真实 .env 权限设为 600，随仓库发布。
 
 执行 bootstrap。
 
