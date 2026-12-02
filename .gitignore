@@ -38,6 +38,7 @@ olap/starrocks/be/
 olap/starrocks/volumes/
 olap/starrocks/data/
 messaging/kafka/data/
+vector/milvus/volumes/
 scheduling/dolphinscheduler/volumes/
 object-storage/minio/data/
 bi/superset/home/

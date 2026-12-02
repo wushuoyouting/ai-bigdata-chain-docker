@@ -65,11 +65,12 @@ docker network inspect whd-net >/dev/null 2>&1 || \
 | 数据集成 | integration | [seatunnel](integration/seatunnel) |
 | 数据开发 | development | [dinky](development/dinky) |
 | 湖仓表格式 | table-formats | [paimon](table-formats/paimon)、[iceberg](table-formats/iceberg)、[hudi](table-formats/hudi)、[delta](table-formats/delta) |
+| 向量检索 | vector | [milvus](vector/milvus)、[pgvector](vector/pgvector) |
 | 调度编排 | scheduling | [dolphinscheduler](scheduling/dolphinscheduler) |
 | 智能工具 | ai | [mineru](ai/mineru) |
 | 选型参考 | references | [stable-combinations](references/stable-combinations) |
 
-garage、seaweedfs 的教程待补。hudi 与 delta 的教程待补。读者按目录内实际文件学习。
+garage、seaweedfs 的教程待补。hudi 与 delta 的教程待补。pgvector 为宿主 PostgreSQL 复用形态，不启动容器。读者按目录内实际文件学习。
 
 ## 四、学习路径
 
@@ -84,6 +85,8 @@ garage、seaweedfs 的教程待补。hudi 与 delta 的教程待补。读者按�
 | ⑤ | ClickHouse | 列存与 MergeTree |
 | ⑥ | Paimon | 湖表读写与合并 |
 | ⑦ | Spark | 批处理与 Spark SQL |
+| ⑧ | pgvector | 建表与相似度查询 |
+| ⑨ | Milvus | 集合管理与向量检索 |
 
 每步先读基本原理，再按安装教程部署，最后用基本使用练习。
 
@@ -145,7 +148,7 @@ clickhouse/
 | 系统与工具目录 | .DS_Store、.codebuddy、.mimosa |
 | Python 虚拟环境 | ai/mineru/.mineru |
 | 上游源码副本 | table-formats/iceberg/iceberg、scheduling/dolphinscheduler/flink |
-| 运行时数据 | olap/doris/volumes、messaging/kafka/data |
+| 运行时数据 | olap/doris/volumes、messaging/kafka/data、vector/milvus/volumes |
 | 日志 | 所有 .log 文件 |
 | 大依赖包与本地配置 | 所有 .jar、非 Doris 的 docker-compose.whd.yml |
 | 本机运维档案 | code-wiki |
