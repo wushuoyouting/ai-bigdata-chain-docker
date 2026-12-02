@@ -1,3 +1,5 @@
+> **如果本仓库对你有帮助，点 [Star](https://github.com/wushuoyouting/bigdata-docker-stack/stargazers)、点 [Watch](https://github.com/wushuoyouting/bigdata-docker-stack/watchers)、提 [Issue](https://github.com/wushuoyouting/bigdata-docker-stack/issues) 支持本项目。**
+
 # 大数据容器栈
 
 > **一句话定位**：本仓库用 Docker 部署大数据组件。面向个人电脑学习与验证。
