@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 时代数据架构框架 · 双路径闭环 + 载体决策 + 向量模式</title>
 <style>
   :root{
@@ -23,6 +24,32 @@
   .stack-label{
     font-size:9px;letter-spacing:1.4px;color:var(--muted);
     text-transform:uppercase;margin-bottom:6px;padding-left:2px;
+  }
+
+  /* ========== 定位判断 ========== */
+  .positioning{
+    background:var(--panel);border:1px solid rgba(240,107,138,.3);
+    border-radius:10px;padding:15px 16px 12px;margin-bottom:14px;position:relative;
+  }
+  .positioning:before{
+    content:"定位判断 · 向量化是必要条件，不是充分条件";position:absolute;top:-8px;left:16px;
+    font-size:9px;letter-spacing:1.3px;color:var(--rose);
+    background:var(--bg);padding:0 7px;
+  }
+  .pos-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media(max-width:760px){.pos-grid{grid-template-columns:1fr}}
+  .pos-item{font-size:10px;color:var(--muted);line-height:1.7}
+  .pos-item b{color:var(--text)}
+
+  /* ========== 调研落位 ========== */
+  .landing{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:10px;padding:15px 16px 12px;margin-bottom:14px;position:relative;
+  }
+  .landing:before{
+    content:"调研落位 · 向量检索调研结论与框架的映射";position:absolute;top:-8px;left:16px;
+    font-size:9px;letter-spacing:1.3px;color:var(--accent2);
+    background:var(--bg);padding:0 7px;
   }
 
   /* ========== 共享应用层 ========== */
@@ -263,9 +290,27 @@
 
   <div class="title">AI 时代数据架构框架 · 双路径闭环 + 载体决策 + 向量模式</div>
   <div class="subtitle">
-    结构自上而下：<b>共享消费端（应用/语义/本体）→ 语料载体决策矩阵 → 向量存储模式选择 → 双路径闭环</b>。
+    结构自上而下：<b>定位判断 → 共享消费端（应用/语义/本体）→ 语料载体决策矩阵 → 向量存储模式选择 → 双路径闭环 → 调研落位</b>。
     语料来源是异构的，载体必须按场景分配；向量存储模式的选择取决于写入频率、SLA 与治理边界，而非“先进与否”。
     两条路径结构同构，差异收敛到各自的<b>向量化扩展段</b>。
+  </div>
+
+  <!-- ===== 定位判断 ===== -->
+  <div class="positioning">
+    <div class="pos-grid">
+      <div class="pos-item">
+        <b>① 向量化必要不充分</b><br>
+        embedding 召回解决语义相近。专有名词精确命中须全文检索通道，多跳关系须图查询通道，纯向量撑不起企业级语义层。
+      </div>
+      <div class="pos-item">
+        <b>② 口径是另一半</b><br>
+        客单价含不含退款这类口径不携带语义，向量召回不到，须由语义层统一维护，BI 与 Agent 从同一处取。
+      </div>
+      <div class="pos-item">
+        <b>③ 三通道缺一不可</b><br>
+        AI 理解业务 = 口径召回 + 语义召回 + 关系补足。向量检索调研回答的是语义召回通道的载体选型。
+      </div>
+    </div>
   </div>
 
   <!-- ===== 共享应用层 ===== -->
@@ -616,11 +661,55 @@
 
   </div>
 
+  <!-- ===== 调研落位 ===== -->
+  <div class="landing">
+    <div class="matrix-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>调研结论</th>
+            <th>落到框架的位置</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="scene">pgvector：业务库向量扩展，宿主 PostgreSQL 复用</td>
+            <td class="basis">路径 A 与 B 的业务表语料场景</td>
+          </tr>
+          <tr>
+            <td class="scene">Doris 与 StarRocks 向量列与 BM25</td>
+            <td class="basis">数仓语料场景与专有名词场景</td>
+          </tr>
+          <tr>
+            <td class="scene">Milvus 原生集合：交互检索默认</td>
+            <td class="basis">文档切片管道与低延迟场景</td>
+          </tr>
+          <tr>
+            <td class="scene">External Collections：零拷贝索引湖上数据</td>
+            <td class="basis">成本敏感冷语料与治理敏感场景</td>
+          </tr>
+          <tr>
+            <td class="scene">对象存储向量桶：S3 Vectors 等秒级延迟</td>
+            <td class="basis">秒级成本敏感的非交互式路径</td>
+          </tr>
+          <tr>
+            <td class="scene">混合检索须在检索层融合 BM25 与向量</td>
+            <td class="basis">共享语义层的混合检索编排</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="footnote">
     <b>三条判断收束：</b>①语料场景决定载体——业务表就近复用、数仓语料就近分析型引擎、文档切片走独立管道、精确词与关系链必须多通道；
     ②向量存储模式由写入频率、SLA、治理边界共同决定——原生集合把成本放在副本与双套治理，External 把成本放在冷路径延迟与缓存工程；
     ③两条路径结构同构、差异收敛——路径 A 外挂扩展、路径 B 内建统一，<b>同一条路径内混合使用两种向量模式，比用一种模式覆盖所有语料更符合工程现实</b>。
     最终在语义层汇合：指标口径与 embedding 召回必须在同一个执行管道里融合，而不是应用层拼两套系统的结果。
+    <br><br>
+    <b>实测锚点：</b>本仓库 Milvus standalone 复用 object-storage 的 MinIO 容器。原生集合模式下段文件写 milvus 桶，
+    External 模式下 Milvus 直接读湖上开放格式，两条模式共用同一个对象存储底座。pgvector 与 Milvus 验证向量通道，
+    Doris 与 Paimon 验证湖上分析，MinIO 验证统一对象存储底座。
   </div>
 
 </div>
