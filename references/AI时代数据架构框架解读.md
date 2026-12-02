@@ -61,16 +61,16 @@ flowchart TB
 图 3-1 路径 A 架构与数据流
 
 ```mermaid
-flowchart TB
-    SL["共享语义层<br/>口径召回 · 语义召回 · 混合检索编排"]
-    V1["结构化 embedding<br/>StarRocks / Doris / ClickHouse 向量列<br/>标量过滤与 ANN 同条 SQL"]
-    V2["非结构化 embedding<br/>Milvus 原生集合承接交互检索<br/>冷语料走 External Collections 旁路"]
+flowchart BT
+    ST["存储底座（保留）<br/>HDFS · Hive Metastore · 对象存储"]
+    ENG["计算引擎（保留）<br/>Hive · Spark 批处理 · Flink 补流"]
     subgraph LAY["数仓分层（保留）"]
         direction LR
         ODS["ODS"] --> DWD["DWD"] --> DWS["DWS"] --> ADS["ADS"]
     end
-    ENG["计算引擎（保留）<br/>Hive · Spark 批处理 · Flink 补流"]
-    ST["存储底座（保留）<br/>HDFS · Hive Metastore · 对象存储"]
+    V1["结构化 embedding<br/>StarRocks / Doris / ClickHouse 向量列<br/>标量过滤与 ANN 同条 SQL"]
+    V2["非结构化 embedding<br/>Milvus 原生集合承接交互检索<br/>冷语料走 External Collections 旁路"]
+    SL["共享语义层<br/>口径召回 · 语义召回 · 混合检索编排"]
     ST --> ENG --> LAY
     LAY --> V1
     LAY --> V2
@@ -89,16 +89,16 @@ flowchart TB
 图 3-2 路径 B 架构与数据流
 
 ```mermaid
-flowchart TB
-    SLB["共享语义层<br/>口径召回 · 语义召回 · 混合检索编排"]
-    W1["结构化 embedding<br/>Iceberg Vector 类型列<br/>与业务列共表共快照"]
-    W2["非结构化 embedding<br/>Iceberg / Lance 开放格式<br/>LanceDB 起步 · 高并发转 Milvus"]
+flowchart BT
+    S3["统一数据面<br/>对象存储 + Iceberg / Paimon"]
+    E2["计算与查询执行<br/>Flink · Spark · Doris / StarRocks / Trino"]
     subgraph LAYB["流批一体分层"]
         direction LR
         O2["ODS 入湖"] --> D2["DWD"] --> S2["DWS"] --> A2["ADS"]
     end
-    E2["计算与查询执行<br/>Flink · Spark · Doris / StarRocks / Trino"]
-    S3["统一数据面<br/>对象存储 + Iceberg / Paimon"]
+    W1["结构化 embedding<br/>Iceberg Vector 类型列<br/>与业务列共表共快照"]
+    W2["非结构化 embedding<br/>Iceberg / Lance 开放格式<br/>LanceDB 起步 · 高并发转 Milvus"]
+    SLB["共享语义层<br/>口径召回 · 语义召回 · 混合检索编排"]
     S3 --> E2 --> LAYB
     LAYB --> W1
     LAYB --> W2
