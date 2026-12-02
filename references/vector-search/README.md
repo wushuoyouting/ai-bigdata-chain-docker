@@ -42,7 +42,7 @@
 | [图数据库](向量检索选型-图数据库.md) | Neo4j、NebulaGraph 企业版 | GraphRAG：Neo4j 5.13 | GraphRAG 关系扩展 |
 | [搜索引擎](向量检索选型-搜索引擎.md) | Elasticsearch、OpenSearch、Solr | 关键词通道：Elasticsearch | 关键词与向量混合检索 |
 | [向量数据库](向量检索选型-向量数据库.md) | Milvus、Qdrant、Weaviate、Vespa、Pinecone、Zilliz Cloud、Chroma、LanceDB、FAISS | 独立语料管道：Milvus 3.0 | 专用阵营四层光谱 |
-| [对象存储与数据湖](向量检索选型-对象存储与数据湖.md) | S3 Vectors、阿里云 OSS 向量 Bucket、腾讯云 COS 向量桶、MinIO、Milvus External Collections | 冷语料降本：S3 Vectors | 向量桶与湖原生路径 |
+| [对象存储与数据湖](向量检索选型-对象存储与数据湖.md) | S3 Vectors、阿里云 OSS 向量 Bucket、腾讯云 COS 向量桶、SeaweedFS、Garage、RustFS、Ceph RGW、SILO、MinIO、Milvus External Collections | 冷语料降本：S3 Vectors | 向量桶与湖原生路径 |
 
 ## 四、典型场景与相关人员
 
