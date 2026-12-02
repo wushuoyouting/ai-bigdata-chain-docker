@@ -8,6 +8,9 @@
 >
 > **读完能做什么**：找到组件，按教程部署，按约定维护。
 
+[![GitHub Stars](https://img.shields.io/github/stars/wushuoyouting/bigdata-docker-stack?style=social&label=Star)](https://github.com/wushuoyouting/bigdata-docker-stack/stargazers)
+[![GitHub Watchers](https://img.shields.io/github/watchers/wushuoyouting/bigdata-docker-stack?style=social&label=Watch)](https://github.com/wushuoyouting/bigdata-docker-stack/watchers)
+
 ---
 
 ## 一、项目边界
@@ -184,3 +187,15 @@ Doris 编排文件随仓库发布。路径为 olap/doris/docker-compose.whd.yml�
 | 集群 | 多个进程 | 多台 | 生产部署与容量测试 |
 
 端口按形态分配。分配前查询现有占用。每种形态使用独立数据目录，目录名带形态后缀。
+
+## 八、支持本项目
+
+本仓库面向个人学习场景，所有教程来自本机实测。组件目录已覆盖二十一个，后续按六章教程结构持续补齐。
+
+如果这个仓库帮你少走了弯路，欢迎点一个 Star。这是对作者最直接的反馈，也方便你从 GitHub 收藏列表再次找到它。
+
+① 点 Star。打开仓库首页，点击右上角 Star 按钮。
+
+② 点 Watch。选 Releases only，新组件与教程更新会发通知。
+
+③ 提 Issue。教程没覆盖的部署问题，在 Issues 页写清环境与报错，作者据此修订教程。
