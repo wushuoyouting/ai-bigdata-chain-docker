@@ -68,7 +68,7 @@ docker network inspect whd-net >/dev/null 2>&1 || \
 | 向量检索 | vector | [milvus](vector/milvus)、[pgvector](vector/pgvector) |
 | 调度编排 | scheduling | [dolphinscheduler](scheduling/dolphinscheduler) |
 | 智能工具 | ai | [mineru](ai/mineru) |
-| 选型参考 | references | [stable-combinations](references/stable-combinations) |
+| 选型参考 | references | [stable-combinations](references/stable-combinations)、[向量检索选型](references/vector-search/向量检索选型.md) |
 
 garage、seaweedfs 的教程待补。hudi 与 delta 的教程待补。pgvector 为宿主 PostgreSQL 复用形态，不启动容器。读者按目录内实际文件学习。
 
