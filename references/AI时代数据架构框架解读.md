@@ -30,6 +30,24 @@
 
 两条路径结构同构，差异收敛到向量化段：存量企业外挂扩展，新建企业内建统一。
 
+图 2-1 框架分层与决策顺序
+
+```mermaid
+flowchart TB
+    A["共享应用层<br/>BI 报表 · Data Agent · API 数据产品 · Agent Ops"]
+    B["共享语义层<br/>指标口径 · 业务语义 · 混合检索编排"]
+    C["共享本体层（可选）<br/>Objects · 约束规则 · Actions"]
+    D["语料载体决策矩阵<br/>七类场景分配首选载体"]
+    E["向量存储模式<br/>原生集合 vs External Collections"]
+    F["路径 A · 存量企业<br/>Hadoop + 外挂向量化"]
+    G["路径 B · 新建企业<br/>对象存储 + Iceberg 内建向量化"]
+    A --> B --> C --> D --> E
+    E --> F
+    E --> G
+    F -.-> H["最终汇合<br/>同一个执行管道融合口径与向量"]
+    G -.-> H
+```
+
 ## 三、双路径架构
 
 ### 3.1 路径 A：存量企业
@@ -38,7 +56,27 @@
 
 保留部分原样。HDFS 做存储底座，Hive 与 Spark 做批计算，ODS 到 ADS 走经典分层。
 
-向量化外挂出来。结构化 embedding：ADS 与 DWS 结果表同步或联邦到 StarRocks、Doris、ClickHouse。向量列与标量列同表，一条 SQL 同时做标量过滤与 ANN 排序。非结构化 embedding：文档切片管道写入 Milvus 原生集合，承接交互检索。历史冷语料走 External Collections，零拷贝旁路。
+向量化以扩展段形式外挂。结构化 embedding：ADS 与 DWS 结果表同步或联邦到 StarRocks、Doris、ClickHouse。向量列与标量列同表，一条 SQL 同时做标量过滤与 ANN 排序。非结构化 embedding：文档切片管道写入 Milvus 原生集合，承接交互检索。历史冷语料走 External Collections，零拷贝旁路。
+
+图 3-1 路径 A 架构与数据流
+
+```mermaid
+flowchart TB
+    SL["共享语义层<br/>口径召回 · 语义召回 · 混合检索编排"]
+    V1["结构化 embedding<br/>StarRocks / Doris / ClickHouse 向量列<br/>标量过滤与 ANN 同条 SQL"]
+    V2["非结构化 embedding<br/>Milvus 原生集合承接交互检索<br/>冷语料走 External Collections 旁路"]
+    subgraph LAY["数仓分层（保留）"]
+        direction LR
+        ODS["ODS"] --> DWD["DWD"] --> DWS["DWS"] --> ADS["ADS"]
+    end
+    ENG["计算引擎（保留）<br/>Hive · Spark 批处理 · Flink 补流"]
+    ST["存储底座（保留）<br/>HDFS · Hive Metastore · 对象存储"]
+    ST --> ENG --> LAY
+    LAY --> V1
+    LAY --> V2
+    V1 --> SL
+    V2 --> SL
+```
 
 ### 3.2 路径 B：新建企业
 
@@ -47,6 +85,26 @@
 对象存储统一承载结构化表与原始文件。Iceberg 或 Paimon 做表格式，Flink 与 Spark 做流批一体计算，Doris、StarRocks、Trino 做查询执行。
 
 向量化内建在统一数据面。结构化 embedding 作为 Iceberg 的 Vector 类型列，与业务列共表共快照。非结构化 embedding 写入 Iceberg 或 Lance 开放格式，LanceDB 湖原生嵌入式检索起步，高并发再服务化为 Milvus 集群。目标是避免文件湖、向量库、数仓三套系统互相同步。
+
+图 3-2 路径 B 架构与数据流
+
+```mermaid
+flowchart TB
+    SLB["共享语义层<br/>口径召回 · 语义召回 · 混合检索编排"]
+    W1["结构化 embedding<br/>Iceberg Vector 类型列<br/>与业务列共表共快照"]
+    W2["非结构化 embedding<br/>Iceberg / Lance 开放格式<br/>LanceDB 起步 · 高并发转 Milvus"]
+    subgraph LAYB["流批一体分层"]
+        direction LR
+        O2["ODS 入湖"] --> D2["DWD"] --> S2["DWS"] --> A2["ADS"]
+    end
+    E2["计算与查询执行<br/>Flink · Spark · Doris / StarRocks / Trino"]
+    S3["统一数据面<br/>对象存储 + Iceberg / Paimon"]
+    S3 --> E2 --> LAYB
+    LAYB --> W1
+    LAYB --> W2
+    W1 --> SLB
+    W2 --> SLB
+```
 
 ### 3.3 两路径的差异收敛
 
@@ -87,6 +145,22 @@
 ② SLA 层级。交互式问数的第一跳召回选原生集合。External 冷路径只承接离线语义、批量回填、低频历史文档与审计追溯。
 
 ③ 治理边界。湖是事实源且合规不接受向量副本游离，External 有结构性理由。湖侧治理本身不完整时，这个优势被削弱。
+
+图 5-1 向量模式判定流程
+
+```mermaid
+flowchart TD
+    S["向量落地决策"] --> Q1{"持续摄入<br/>须准实时可检索？"}
+    Q1 -- "是" --> N["选原生集合"]
+    Q1 -- "否" --> Q2{"交互式问数<br/>第一跳召回？"}
+    Q2 -- "是" --> N
+    Q2 -- "否" --> Q3{"湖是事实源<br/>治理要求向量不出湖？"}
+    Q3 -- "是" --> E["选 External Collections"]
+    Q3 -- "否" --> M["冷热并存<br/>热走原生集合 · 冷走 External"]
+    N --> T["两条模式共用同一个对象存储底座"]
+    E --> T
+    M --> T
+```
 
 两条工程事实常被忽略。其一，External Collections 同样消耗 Milvus 计算资源，省的是副本与同步链路，不是 Milvus 部署本身。其二，冷路径并发压力直接打到对象存储与网络带宽，这是原生集合不会面对的瓶颈类型。
 
