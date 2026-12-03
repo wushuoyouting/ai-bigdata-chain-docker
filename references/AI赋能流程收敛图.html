@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 赋能流程收敛图 · 三召回与实现路径</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 18px 48px;
+    background: #eef2f7;
+    display: flex; justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+                 "Microsoft YaHei", "Segoe UI", sans-serif;
+    color: #0f172a;
+  }
+  .page {
+    width: 100%; max-width: 1400px;
+    background: #ffffff; border-radius: 20px;
+    padding: 30px 32px 38px;
+    box-shadow: 0 12px 48px rgba(15,23,42,.12);
+  }
+  h1 { margin: 0 0 6px; font-size: 27px; font-weight: 800; }
+  .sub { margin: 0; font-size: 14px; color: #64748b; line-height: 1.8; }
+  .sub b { color: #6d28d9; }
+  h2.sec {
+    margin: 30px 0 12px; font-size: 18px; font-weight: 700;
+    padding-left: 10px; border-left: 4px solid #6d28d9;
+  }
+  .num {
+    display: inline-block; min-width: 24px; text-align: center;
+    font-size: 12px; font-weight: 700; color: #ffffff;
+    background: #6d28d9; border-radius: 5px; padding: 2px 5px; margin-right: 6px;
+  }
+  .verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .vcard { border-radius: 12px; padding: 14px 16px; font-size: 13px; line-height: 1.75; }
+  .vcard h3 { margin: 0 0 6px; font-size: 15px; }
+  .vcard.ok { background: #ecfdf5; border: 1.5px solid #a7f3d0; color: #065f46; }
+  .vcard.no { background: #fef2f2; border: 1.5px solid #fecaca; color: #991b1b; }
+  .vcard b { color: #0f172a; }
+
+  .flow { display: grid; grid-template-columns: 92px 1fr 152px; gap: 12px; }
+  .gov, .fb {
+    border-radius: 14px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px;
+    padding: 14px 8px; text-align: center;
+  }
+  .gov { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .fb  { background: #fff1f2; border: 1.5px solid #fecdd3; }
+  .vtext { writing-mode: vertical-rl; font-size: 13px; line-height: 1.8; }
+  .gov .vtext { color: #b91c1c; font-weight: 700; }
+  .fb .vtext { color: #be123c; }
+  .vtext.small { font-size: 11.5px; font-weight: 400; }
+
+  .mid { display: flex; flex-direction: column; }
+  .layer { border-radius: 14px; padding: 14px 18px 16px; }
+  .layer h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
+  .hint { font-size: 12px; color: #64748b; line-height: 1.7; margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    font-size: 12px; padding: 4px 10px; border-radius: 6px;
+    background: #ffffff; border: 1px solid currentColor;
+  }
+  .arrow { text-align: center; font-size: 12px; color: #94a3b8; padding: 9px 0; }
+  .arrow b { color: #7c3aed; font-weight: 600; }
+
+  .l-app   { background: #ecfdf5; border: 1.5px solid #6ee7b7; }
+  .l-app h3, .l-app .chip { color: #047857; }
+  .l-pipe  { background: #eff6ff; border: 1.5px solid #93c5fd; }
+  .l-pipe h3, .l-pipe .chip { color: #1d4ed8; }
+  .l-recall{ background: #f8fafc; border: 1.5px solid #cbd5e1; }
+  .l-recall h3 { color: #0f172a; }
+  .l-supply{ background: #f1f5f9; border: 1.5px solid #94a3b8; }
+  .l-supply h3 { color: #1e40af; }
+  .l-supply .chip { color: #1e40af; }
+
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .col { background: #ffffff; border-radius: 10px; padding: 12px 14px; }
+  .col h4 { margin: 0 0 8px; font-size: 14px; }
+  .col .line { font-size: 12px; line-height: 1.75; color: #475569; }
+  .col .line b { color: #0f172a; }
+  .col.a { border: 1.5px solid #fcd34d; }
+  .col.a h4 { color: #b45309; }
+  .col.b { border: 1.5px solid #c4b5fd; }
+  .col.b h4 { color: #6d28d9; }
+  .col.c { border: 1.5px solid #67e8f9; }
+  .col.c h4 { color: #0e7490; }
+
+  .subrow { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1; }
+  .subrow .lb { font-size: 12px; font-weight: 700; color: #334155; margin-right: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #f8fafc; font-size: 12px; color: #475569; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; line-height: 1.65; }
+  td:first-child { color: #0f172a; font-weight: 600; white-space: nowrap; }
+  td:nth-child(2) { color: #b91c1c; }
+
+  .bounds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .bound { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; font-size: 12.5px; line-height: 1.75; color: #475569; }
+  .bound b { color: #0f172a; }
+  .final {
+    margin-top: 26px; padding: 16px 20px; border-radius: 12px;
+    background: #0f172a; color: #e2e8f0; font-size: 15px; line-height: 1.8;
+  }
+  .final b { color: #a78bfa; }
+  @media (max-width: 980px) {
+    .flow, .verdict, .cols3, .bounds { grid-template-columns: 1fr; }
+    .gov, .fb { flex-direction: row; }
+    .vtext { writing-mode: horizontal-tb; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>AI 赋能流程收敛图</h1>
+  <p class="sub">
+    结论：手绘图的三召回公式正确，但它画的是 <b>AI 消费侧的收敛结构</b>，不是所有企业数据架构的完整流程。
+    读图：自下而上，① 数据供给 → ② 三召回 → ③ 统一管道 → ④ 应用出口。左侧治理贯穿四层，右侧归因回流。
+  </p>
+
+  <h2 class="sec">结论判断</h2>
+  <div class="verdict">
+    <div class="vcard ok">
+      <h3>图能说明的部分</h3>
+      三条召回的并列关系正确。<b>Agent 理解业务 = 口径召回 + 语义召回 + 关系召回</b> 与框架一致。
+      三条实现路径的起点也对：Text2SQL 与 API 接结构化数据，向量化接非结构化数据，图查询接本体建模。
+    </div>
+    <div class="vcard no">
+      <h3>图不能说明的部分</h3>
+      图从结构化与非结构化数据起笔，缺数据供给侧八类形态与双路径。语义层画成双横线承托前两路，与口径召回的实现混淆。
+      另缺元数据这一类输入、混合检索、统一执行管道、应用出口、治理贯穿与反馈闭环。
+    </div>
+  </div>
+
+  <h2 class="sec">修正后的收敛图</h2>
+  <div class="flow">
+
+    <div class="gov">
+      <div class="vtext">数据治理贯穿全流程</div>
+      <div class="vtext small">元数据 · 质量 · 标准 · 安全 · 主数据</div>
+      <div class="vtext small">管理职能，不属于某一层</div>
+    </div>
+
+    <div class="mid">
+
+      <div class="layer l-app">
+        <h3><span class="num">④</span>应用出口</h3>
+        <div class="hint">语义层的查询结果交回消费端。Agent Ops 承接 bad case 归因，属架构组件。</div>
+        <div class="chips">
+          <span class="chip">BI 报表</span>
+          <span class="chip">智能问数</span>
+          <span class="chip">RAG 增强检索</span>
+          <span class="chip">Data Agent</span>
+          <span class="chip">API 数据产品</span>
+          <span class="chip">Agent Ops</span>
+        </div>
+      </div>
+
+      <div class="arrow">↑ <b>同一管道生成并校验查询，结果回流消费端</b> ↑</div>
+
+      <div class="layer l-pipe">
+        <h3><span class="num">③</span>统一执行管道</h3>
+        <div class="hint">
+          三路召回结果在同一个执行管道融合：标量过滤、BM25、向量相似度、关系遍历按检索意图编排。
+          红线：不在应用层拼接三套系统的结果。
+        </div>
+        <div class="chips">
+          <span class="chip">口径校验</span>
+          <span class="chip">混合检索编排</span>
+          <span class="chip">查询生成</span>
+          <span class="chip">结果校验</span>
+        </div>
+      </div>
+
+      <div class="arrow">↑ <b>三路召回结果汇入同一管道</b> ↑</div>
+
+      <div class="layer l-recall">
+        <h3><span class="num">②</span>三召回实现</h3>
+        <div class="hint">Agent 理解业务 = 口径召回 + 语义召回 + 关系召回。三路实现路径各不相同，输入资产也不同。</div>
+        <div class="cols3">
+          <div class="col a">
+            <h4>口径召回</h4>
+            <div class="line"><b>实现</b>：语义层指标口径 · Text2SQL · 数据服务 API。</div>
+            <div class="line"><b>输入</b>：结构化资产（ADS 与业务表）· 口径元数据。</div>
+            <div class="line"><b>产出</b>：可执行、可校验的查询。</div>
+          </div>
+          <div class="col b">
+            <h4>语义召回</h4>
+            <div class="line"><b>实现</b>：向量化 · BM25 与标量过滤 · 混合检索编排。</div>
+            <div class="line"><b>输入</b>：非结构化语料（文档、规则、枚举）· 表字段注释。</div>
+            <div class="line"><b>产出</b>：语义相近片段。</div>
+          </div>
+          <div class="col c">
+            <h4>关系召回</h4>
+            <div class="line"><b>实现</b>：图查询 · 多跳 SQL · 本体建模。</div>
+            <div class="line"><b>输入</b>：元数据血缘 · 业务对象关系。</div>
+            <div class="line"><b>产出</b>：多跳关系链。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">↑ <b>三类资产分别供给三路召回</b> ↑</div>
+
+      <div class="layer l-supply">
+        <h3><span class="num">①</span>数据供给侧</h3>
+        <div class="hint">八类企业形态在供给侧收敛，各自内部工程分工不变。</div>
+        <div class="chips">
+          <span class="chip">自建湖仓主干</span>
+          <span class="chip">云厂商托管</span>
+          <span class="chip">信创国产化</span>
+          <span class="chip">数据中台</span>
+          <span class="chip">日志可观测</span>
+          <span class="chip">时序 IoT</span>
+          <span class="chip">数据要素流通</span>
+          <span class="chip">无数仓直连</span>
+        </div>
+        <div class="subrow">
+          <span class="lb">双路径</span>
+          <span class="chip">路径 A · 存量 Hadoop 外挂向量化</span>
+          <span class="chip">路径 B · 新建湖仓内建向量化</span>
+        </div>
+        <div class="subrow">
+          <span class="lb">三类资产</span>
+          <span class="chip">结构化资产</span>
+          <span class="chip">非结构化语料</span>
+          <span class="chip">元数据与关系</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="fb">
+      <div class="vtext">Agent Ops 归因回流</div>
+      <div class="vtext small">口径缺失 → 补语义层定义</div>
+      <div class="vtext small">向量召回失败 → 补语料与混合检索</div>
+    </div>
+
+  </div>
+
+  <h2 class="sec">修改清单</h2>
+  <table>
+    <thead>
+      <tr><th>原图元素</th><th>判断</th><th>修改动作</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>三召回公式</td><td>正确</td><td>保留，置于收敛图作为总纲。</td></tr>
+      <tr><td>语义层双横线</td><td>位置偏下</td><td>口径权威源仍写语义层；融合职责上移为统一执行管道。</td></tr>
+      <tr><td>数据服务 API</td><td>孤立指向公式</td><td>归入口径召回的实现路径。</td></tr>
+      <tr><td>Text2SQL + API</td><td>归属正确</td><td>与语义层指标口径并列写进口径召回。</td></tr>
+      <tr><td>向量化</td><td>缺另一半</td><td>补 BM25 与标量过滤，写明混合检索编排。</td></tr>
+      <tr><td>结构化与非结构化数据</td><td>只有两类</td><td>补第三类：元数据与关系。</td></tr>
+      <tr><td>本体论</td><td>只挂关系召回</td><td>标为共享业务对象认知层，按需启用。</td></tr>
+      <tr><td>数据供给侧</td><td>缺</td><td>补八类形态与双路径，置于最底层。</td></tr>
+      <tr><td>应用出口与反馈</td><td>缺</td><td>补应用出口层与 Agent Ops 归因回流。</td></tr>
+      <tr><td>治理贯穿</td><td>缺</td><td>补左侧治理条，写明是管理职能。</td></tr>
+      <tr><td>非向量旁路</td><td>缺</td><td>在边界说明标注主路径不是唯一路径。</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">边界说明</h2>
+  <div class="bounds">
+    <div class="bound"><b>覆盖范围</b>：本图解释 AI 消费侧的主路径。向量化是非结构化语料接入 AI 的主通道，不是全部数据接入 AI 的唯一路径。</div>
+    <div class="bound"><b>旁路通道</b>：Agent 直接调数据服务 API、模型微调把业务知识写入参数。这两条不经过三召回，属旁路。</div>
+    <div class="bound"><b>供给侧收敛</b>：八类形态在供给侧归一到三类资产。存量企业外挂扩展，新建企业内建统一，各自内部工程分工不变。</div>
+  </div>
+
+  <div class="final">
+    <b>一句话口径</b>：企业数据封装成三个接口——口径接口、语义接口、关系接口，外加一个统一执行编排。
+    向量化只承担语义接口，八类数据架构形态在供给侧收敛后都汇入这三个接口。
+  </div>
+
+</div>
+</body>
+</html>
