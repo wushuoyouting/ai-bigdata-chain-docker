@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据架构概念关系全景图 · 含技术组件</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 18px;
+    background: #eef2f7;
+    display: flex;
+    justify-content: center;
+  }
+  .canvas {
+    width: 100%;
+    max-width: 1500px;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 8px;
+    box-shadow: 0 12px 48px rgba(15,23,42,.12);
+  }
+  svg { display: block; width: 100%; height: auto; }
+  svg text {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+                 "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  .extra { padding: 26px 30px 30px; border-top: 1px solid #e2e8f0; margin-top: 6px; }
+  .extra-title { font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
+  .extra-sub { font-size: 13px; color: #94a3b8; line-height: 1.6; margin-bottom: 18px; }
+  .extra-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .extra-grid { grid-template-columns: 1fr; } }
+  .card { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; background: #f8fafc; }
+  .card .name { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+  .card .desc { font-size: 12.5px; color: #64748b; line-height: 1.65; margin-bottom: 10px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tags span { font-size: 11px; padding: 2px 8px; border-radius: 5px; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+  .who { font-size: 11.5px; color: #b91c1c; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="canvas">
+<svg viewBox="0 0 1460 1860" xmlns="http://www.w3.org/2000/svg">
+
+  <defs>
+    <marker id="ar-purple" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#8b5cf6"/>
+    </marker>
+    <marker id="ar-amber" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#f59e0b"/>
+    </marker>
+    <marker id="ar-green" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#10b981"/>
+    </marker>
+  </defs>
+
+  <!-- ===== 标题 ===== -->
+  <text x="760" y="46" text-anchor="middle" font-size="30" font-weight="800" fill="#0f172a">
+    数据架构概念关系全景图
+  </text>
+  <text x="760" y="76" text-anchor="middle" font-size="15" fill="#94a3b8">
+    自下而上：原始数据 → 处理 → 时效 → 建模 → 消费 ｜ 各层嵌入关键技术组件 ｜ 主干之外另附八类中国企业补充形态（页面下方）
+  </text>
+
+  <!-- ===== 左侧：数据治理贯穿条 ===== -->
+  <rect x="18" y="120" width="78" height="1640" rx="16"
+        fill="#fef2f2" stroke="#fecaca" stroke-width="2"/>
+  <text x="57" y="480" text-anchor="middle" font-size="15" font-weight="700"
+        fill="#b91c1c" transform="rotate(-90,57,480)">数据治理 · 贯穿全流程</text>
+  <text x="57" y="900" text-anchor="middle" font-size="11"
+        fill="#dc2626" transform="rotate(-90,57,900)">元数据 · 质量 · 标准 · 安全 · 主数据</text>
+  <text x="57" y="1360" text-anchor="middle" font-size="11"
+        fill="#dc2626" transform="rotate(-90,57,1360)">不是建模方法，是所有层共用的管理职能</text>
+
+  <!-- ============================================================ -->
+  <!-- ⑤ 消费层  y=120 h=330                                        -->
+  <!-- ============================================================ -->
+  <rect x="120" y="120" width="1310" height="330" rx="18"
+        fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2"/>
+  <text x="148" y="156" font-size="17" font-weight="700" fill="#047857">⑤ 数据消费层</text>
+  <text x="1402" y="156" text-anchor="end" font-size="12" fill="#6ee7b7">CONSUMPTION LAYER · 数据最终出口</text>
+
+  <!-- 数据集市大框 -->
+  <rect x="170" y="180" width="1180" height="245" rx="14"
+        fill="#ffffff" stroke="#6ee7b7" stroke-width="1.8"/>
+  <text x="200" y="214" font-size="19" font-weight="700" fill="#047857">数据集市 Data Mart</text>
+  <text x="200" y="238" font-size="13" fill="#059669">
+    面向特定部门 / 业务主题的数据子集 —— 是「逻辑容器」，不是一张表
+  </text>
+
+  <!-- 逻辑层 -->
+  <rect x="200" y="258" width="540" height="145" rx="10"
+        fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+  <text x="220" y="286" font-size="14" font-weight="700" fill="#15803d">逻辑层：数据集市</text>
+  <text x="220" y="310" font-size="12" fill="#16a34a">• 部门级 / 主题级的数据集合</text>
+  <text x="220" y="332" font-size="12" fill="#16a34a">• 可以是一个独立 schema、一个库、或一组表的集合</text>
+  <text x="220" y="354" font-size="12" fill="#16a34a">• Kimball 路径下是建设起点；Inmon 路径下是下游消费层</text>
+  <text x="220" y="378" font-size="12" fill="#94a3b8">类比：一个「文件夹」</text>
+
+  <!-- 物理层 -->
+  <rect x="770" y="258" width="550" height="145" rx="10"
+        fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+  <text x="790" y="286" font-size="14" font-weight="700" fill="#15803d">物理层：主题宽表 / 事实表 + 维度表</text>
+  <text x="790" y="310" font-size="12" fill="#16a34a">• 主题宽表：把多个维度和事实打平，方便查询的大宽表</text>
+  <text x="790" y="332" font-size="12" fill="#16a34a">• Kimball 星型：事实表 + 维度表（可再宽表化）</text>
+  <!-- 技术胶囊 -->
+  <rect x="896" y="354" width="60" height="24" rx="6" fill="#dcfce7" stroke="#86efac"/>
+  <text x="926" y="370" text-anchor="middle" font-size="11" fill="#15803d">Doris</text>
+  <rect x="964" y="354" width="50" height="24" rx="6" fill="#dcfce7" stroke="#86efac"/>
+  <text x="989" y="370" text-anchor="middle" font-size="11" fill="#15803d">ADB</text>
+  <rect x="1022" y="354" width="94" height="24" rx="6" fill="#dcfce7" stroke="#86efac"/>
+  <text x="1069" y="370" text-anchor="middle" font-size="11" fill="#15803d">ClickHouse</text>
+  <rect x="1124" y="354" width="70" height="24" rx="6" fill="#dcfce7" stroke="#86efac"/>
+  <text x="1159" y="370" text-anchor="middle" font-size="11" fill="#15803d">主题宽表</text>
+  <text x="790" y="396" font-size="12" fill="#94a3b8">类比：文件夹里的「文件」</text>
+
+  <!-- ============================================================ -->
+  <!-- ④ 建模哲学  y=490 h=280                                      -->
+  <!-- ============================================================ -->
+  <rect x="120" y="490" width="1310" height="280" rx="18"
+        fill="#fffbeb" stroke="#fde68a" stroke-width="2"/>
+  <text x="148" y="526" font-size="17" font-weight="700" fill="#b45309">④ 数据建模哲学</text>
+  <text x="1402" y="526" text-anchor="end" font-size="12" fill="#fcd34d">MODELING PHILOSOPHY · 数据如何被组织成可分析结构</text>
+
+  <!-- Inmon -->
+  <rect x="170" y="548" width="560" height="195" rx="14"
+        fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="450" y="584" text-anchor="middle" font-size="18" font-weight="700" fill="#b45309">Inmon · 范式建模</text>
+  <text x="450" y="610" text-anchor="middle" font-size="13" fill="#d97706">自上而下 · 企业级 3NF 集中式数据仓库</text>
+  <!-- 技术胶囊 -->
+  <rect x="327" y="628" width="80" height="24" rx="6" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="367" y="644" text-anchor="middle" font-size="11" fill="#92400e">Hive 3NF</text>
+  <rect x="415" y="628" width="60" height="24" rx="6" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="445" y="644" text-anchor="middle" font-size="11" fill="#92400e">集中式</text>
+  <rect x="483" y="628" width="90" height="24" rx="6" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="528" y="644" text-anchor="middle" font-size="11" fill="#92400e">元数据/标准</text>
+  <text x="200" y="672" font-size="12" fill="#78716c">• 先建规范化企业数仓，再向下游数据集市供数</text>
+  <text x="200" y="694" font-size="12" fill="#78716c">• 追求单一事实来源与跨域一致性</text>
+  <text x="200" y="716" font-size="12" fill="#78716c">• 对数据治理依赖度最高：元数据、标准、主数据缺一不可</text>
+  <text x="200" y="738" font-size="12" fill="#b91c1c">• 「治理依赖度高」≠「治理就是范式建模」</text>
+
+  <!-- Kimball -->
+  <rect x="770" y="548" width="560" height="195" rx="14"
+        fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="1050" y="584" text-anchor="middle" font-size="18" font-weight="700" fill="#b45309">Kimball · 维度建模</text>
+  <text x="1050" y="610" text-anchor="middle" font-size="13" fill="#d97706">自下而上 · 星型模型 / 数据集市</text>
+  <!-- 技术胶囊 -->
+  <rect x="901" y="628" width="60" height="24" rx="6" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="931" y="644" text-anchor="middle" font-size="11" fill="#92400e">Doris</text>
+  <rect x="969" y="628" width="94" height="24" rx="6" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="1016" y="644" text-anchor="middle" font-size="11" fill="#92400e">ClickHouse</text>
+  <rect x="1071" y="628" width="50" height="24" rx="6" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="1096" y="644" text-anchor="middle" font-size="11" fill="#92400e">ADB</text>
+  <rect x="1129" y="628" width="70" height="24" rx="6" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="1164" y="644" text-anchor="middle" font-size="11" fill="#92400e">星型模型</text>
+  <text x="800" y="672" font-size="12" fill="#78716c">• 从部门数据集市起步，用总线矩阵集成</text>
+  <text x="800" y="694" font-size="12" fill="#78716c">• 事实表 + 维度表，业务友好、交付快</text>
+  <text x="800" y="716" font-size="12" fill="#78716c">• 同样需要治理：一致性维度、总线矩阵就是治理产物</text>
+  <text x="800" y="738" font-size="12" fill="#78716c">• 当前大数据场景下最主流的建模方法</text>
+
+  <!-- ============================================================ -->
+  <!-- ③ 时效形态  y=810 h=240                                      -->
+  <!-- ============================================================ -->
+  <rect x="120" y="810" width="1310" height="240" rx="18"
+        fill="#ecfeff" stroke="#a5f3fc" stroke-width="2"/>
+  <text x="148" y="846" font-size="17" font-weight="700" fill="#0e7490">③ 数据时效形态</text>
+  <text x="1402" y="846" text-anchor="end" font-size="12" fill="#67e8f9">LATENCY MANIFESTATION · 处理范式在时效上的体现</text>
+
+  <!-- 离线数仓 -->
+  <rect x="170" y="865" width="560" height="150" rx="14"
+        fill="#ffffff" stroke="#67e8f9" stroke-width="1.5"/>
+  <text x="450" y="902" text-anchor="middle" font-size="18" font-weight="700" fill="#0e7490">离线数仓</text>
+  <text x="450" y="928" text-anchor="middle" font-size="13" fill="#0891b2">T+1 / 批量调度 · 稳定、可重复计算</text>
+  <!-- 技术胶囊 -->
+  <rect x="339" y="948" width="56" height="24" rx="6" fill="#cffafe" stroke="#67e8f9"/>
+  <text x="367" y="964" text-anchor="middle" font-size="11" fill="#155e75">Hive</text>
+  <rect x="403" y="948" width="80" height="24" rx="6" fill="#cffafe" stroke="#67e8f9"/>
+  <text x="443" y="964" text-anchor="middle" font-size="11" fill="#155e75">Spark SQL</text>
+  <rect x="491" y="948" width="70" height="24" rx="6" fill="#cffafe" stroke="#67e8f9"/>
+  <text x="526" y="964" text-anchor="middle" font-size="11" fill="#155e75">Airflow</text>
+  <text x="450" y="988" text-anchor="middle" font-size="12" fill="#94a3b8">ODS → DWD → DWS → ADS 经典分层</text>
+  <text x="450" y="1008" text-anchor="middle" font-size="12" fill="#94a3b8">对应 Lambda 的批处理层</text>
+
+  <!-- 实时数仓 -->
+  <rect x="770" y="865" width="560" height="150" rx="14"
+        fill="#ffffff" stroke="#67e8f9" stroke-width="1.5"/>
+  <text x="1050" y="902" text-anchor="middle" font-size="18" font-weight="700" fill="#0e7490">实时数仓</text>
+  <text x="1050" y="928" text-anchor="middle" font-size="13" fill="#0891b2">秒 / 分钟级 · 无界流处理</text>
+  <!-- 技术胶囊 -->
+  <rect x="954" y="948" width="56" height="24" rx="6" fill="#cffafe" stroke="#67e8f9"/>
+  <text x="982" y="964" text-anchor="middle" font-size="11" fill="#155e75">Flink</text>
+  <rect x="1018" y="948" width="60" height="24" rx="6" fill="#cffafe" stroke="#67e8f9"/>
+  <text x="1048" y="964" text-anchor="middle" font-size="11" fill="#155e75">Kafka</text>
+  <rect x="1086" y="948" width="60" height="24" rx="6" fill="#cffafe" stroke="#67e8f9"/>
+  <text x="1116" y="964" text-anchor="middle" font-size="11" fill="#155e75">Doris</text>
+  <text x="1050" y="988" text-anchor="middle" font-size="12" fill="#94a3b8">CDC / Kafka → Flink → 实时明细与汇总</text>
+  <text x="1050" y="1008" text-anchor="middle" font-size="12" fill="#94a3b8">对应 Lambda 的流处理层 / Kappa 的唯一链路</text>
+
+  <!-- ============================================================ -->
+  <!-- ② 处理范式  y=1090 h=300                                     -->
+  <!-- ============================================================ -->
+  <rect x="120" y="1090" width="1310" height="300" rx="18"
+        fill="#f5f3ff" stroke="#ddd6fe" stroke-width="2"/>
+  <text x="148" y="1126" font-size="17" font-weight="700" fill="#6d28d9">② 数据处理范式</text>
+  <text x="1402" y="1126" text-anchor="end" font-size="12" fill="#c4b5fd">PROCESSING PARADIGM · 数据怎么算</text>
+
+  <!-- Lambda -->
+  <rect x="170" y="1148" width="570" height="220" rx="14"
+        fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="200" y="1176" font-size="17" font-weight="700" fill="#6d28d9">Lambda 架构</text>
+  <text x="200" y="1198" font-size="12" fill="#a78bfa">批处理层 + 流处理层，两套逻辑并行</text>
+
+  <rect x="195" y="1215" width="255" height="95" rx="10" fill="#ede9fe" stroke="#c4b5fd"/>
+  <text x="322" y="1238" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">批处理层</text>
+  <text x="322" y="1258" text-anchor="middle" font-size="12" fill="#7c3aed">全量历史 · 准确</text>
+  <rect x="267" y="1270" width="50" height="22" rx="5" fill="#ddd6fe"/>
+  <text x="292" y="1285" text-anchor="middle" font-size="10" fill="#5b21b6">Hive</text>
+  <rect x="323" y="1270" width="56" height="22" rx="5" fill="#ddd6fe"/>
+  <text x="351" y="1285" text-anchor="middle" font-size="10" fill="#5b21b6">Spark</text>
+
+  <rect x="465" y="1215" width="250" height="95" rx="10" fill="#ede9fe" stroke="#c4b5fd"/>
+  <text x="590" y="1238" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">流处理层</text>
+  <text x="590" y="1258" text-anchor="middle" font-size="12" fill="#7c3aed">增量实时 · 低延迟</text>
+  <rect x="533" y="1270" width="52" height="22" rx="5" fill="#ddd6fe"/>
+  <text x="559" y="1285" text-anchor="middle" font-size="10" fill="#5b21b6">Flink</text>
+  <rect x="591" y="1270" width="56" height="22" rx="5" fill="#ddd6fe"/>
+  <text x="619" y="1285" text-anchor="middle" font-size="10" fill="#5b21b6">Kafka</text>
+
+  <text x="200" y="1345" font-size="12" fill="#78716c">两套逻辑并行，维护成本高</text>
+
+  <!-- Kappa -->
+  <rect x="765" y="1148" width="260" height="220" rx="14"
+        fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="790" y="1176" font-size="17" font-weight="700" fill="#6d28d9">Kappa 架构</text>
+  <text x="790" y="1198" font-size="12" fill="#a78bfa">仅流处理 · 一套逻辑</text>
+
+  <rect x="790" y="1215" width="210" height="95" rx="10" fill="#ede9fe" stroke="#c4b5fd"/>
+  <text x="895" y="1238" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">仅流处理层</text>
+  <text x="895" y="1258" text-anchor="middle" font-size="12" fill="#7c3aed">消除双链路维护</text>
+  <rect x="838" y="1270" width="56" height="22" rx="5" fill="#ddd6fe"/>
+  <text x="866" y="1285" text-anchor="middle" font-size="10" fill="#5b21b6">Kafka</text>
+  <rect x="900" y="1270" width="52" height="22" rx="5" fill="#ddd6fe"/>
+  <text x="926" y="1285" text-anchor="middle" font-size="10" fill="#5b21b6">Flink</text>
+
+  <text x="790" y="1345" font-size="12" fill="#78716c">历史靠消息重放</text>
+
+  <!-- 流批一体 -->
+  <rect x="1050" y="1148" width="370" height="220" rx="14"
+        fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="1075" y="1176" font-size="17" font-weight="700" fill="#6d28d9">流批一体</text>
+  <text x="1075" y="1198" font-size="12" fill="#a78bfa">统一引擎 + 统一存储</text>
+
+  <rect x="1075" y="1215" width="320" height="95" rx="10" fill="#ede9fe" stroke="#c4b5fd"/>
+  <text x="1235" y="1238" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">统一流批引擎 + 同一张底表</text>
+  <text x="1235" y="1258" text-anchor="middle" font-size="12" fill="#7c3aed">同一套 SQL 与语义</text>
+  <rect x="1137" y="1270" width="52" height="22" rx="5" fill="#ddd6fe"/>
+  <text x="1163" y="1285" text-anchor="middle" font-size="10" fill="#5b21b6">Flink</text>
+  <rect x="1195" y="1270" width="62" height="22" rx="5" fill="#ddd6fe"/>
+  <text x="1226" y="1285" text-anchor="middle" font-size="10" fill="#5b21b6">Paimon</text>
+  <rect x="1263" y="1270" width="70" height="22" rx="5" fill="#ddd6fe"/>
+  <text x="1298" y="1285" text-anchor="middle" font-size="10" fill="#5b21b6">Iceberg</text>
+
+  <text x="1075" y="1345" font-size="12" fill="#78716c">消除流批两套代码与存储</text>
+
+  <!-- ============================================================ -->
+  <!-- ① 存储基座  y=1430 h=310                                     -->
+  <!-- ============================================================ -->
+  <rect x="120" y="1430" width="1310" height="310" rx="18"
+        fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/>
+  <text x="148" y="1466" font-size="17" font-weight="700" fill="#1d4ed8">① 存储与计算基座</text>
+  <text x="1402" y="1466" text-anchor="end" font-size="12" fill="#93c5fd">STORAGE &amp; COMPUTE FOUNDATION · 数据存在哪、怎么管</text>
+
+  <!-- 数据湖 -->
+  <rect x="170" y="1485" width="375" height="240" rx="14"
+        fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="357" y="1515" text-anchor="middle" font-size="19" font-weight="700" fill="#1e40af">数据湖</text>
+  <text x="357" y="1538" text-anchor="middle" font-size="13" fill="#3b82f6">低成本 · 原始数据 · 多格式</text>
+  <!-- 技术胶囊行1 -->
+  <rect x="244" y="1560" width="70" height="24" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="279" y="1576" text-anchor="middle" font-size="11" fill="#1e40af">Iceberg</text>
+  <rect x="322" y="1560" width="56" height="24" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="350" y="1576" text-anchor="middle" font-size="11" fill="#1e40af">Hudi</text>
+  <rect x="386" y="1560" width="86" height="24" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="429" y="1576" text-anchor="middle" font-size="11" fill="#1e40af">Delta Lake</text>
+  <!-- 技术胶囊行2 -->
+  <rect x="262" y="1592" width="46" height="24" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="285" y="1608" text-anchor="middle" font-size="11" fill="#1e40af">S3</text>
+  <rect x="316" y="1592" width="60" height="24" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="346" y="1608" text-anchor="middle" font-size="11" fill="#1e40af">HDFS</text>
+  <rect x="384" y="1592" width="70" height="24" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="419" y="1608" text-anchor="middle" font-size="11" fill="#1e40af">对象存储</text>
+  <text x="357" y="1640" text-anchor="middle" font-size="12" fill="#94a3b8">原始数据的第一站</text>
+  <text x="357" y="1662" text-anchor="middle" font-size="12" fill="#94a3b8">灵活，但缺乏治理与事务</text>
+
+  <!-- 湖仓一体（深色） -->
+  <rect x="580" y="1485" width="370" height="240" rx="14"
+        fill="#1e40af" stroke="#1e40af" stroke-width="1.5"/>
+  <text x="765" y="1515" text-anchor="middle" font-size="19" font-weight="700" fill="#ffffff">湖仓一体</text>
+  <text x="765" y="1538" text-anchor="middle" font-size="13" fill="#bfdbfe">开放表格式 + ACID + Schema</text>
+  <!-- 技术胶囊行1 -->
+  <rect x="661" y="1560" width="70" height="24" rx="6" fill="#3b82f6" stroke="#60a5fa"/>
+  <text x="696" y="1576" text-anchor="middle" font-size="11" fill="#ffffff">Iceberg</text>
+  <rect x="739" y="1560" width="66" height="24" rx="6" fill="#3b82f6" stroke="#60a5fa"/>
+  <text x="772" y="1576" text-anchor="middle" font-size="11" fill="#ffffff">Paimon</text>
+  <rect x="813" y="1560" width="56" height="24" rx="6" fill="#3b82f6" stroke="#60a5fa"/>
+  <text x="841" y="1576" text-anchor="middle" font-size="11" fill="#ffffff">Hudi</text>
+  <!-- 技术胶囊行2 -->
+  <rect x="663" y="1592" width="52" height="24" rx="6" fill="#3b82f6" stroke="#60a5fa"/>
+  <text x="689" y="1608" text-anchor="middle" font-size="11" fill="#ffffff">Flink</text>
+  <rect x="723" y="1592" width="56" height="24" rx="6" fill="#3b82f6" stroke="#60a5fa"/>
+  <text x="751" y="1608" text-anchor="middle" font-size="11" fill="#ffffff">Spark</text>
+  <rect x="787" y="1592" width="80" height="24" rx="6" fill="#3b82f6" stroke="#60a5fa"/>
+  <text x="827" y="1608" text-anchor="middle" font-size="11" fill="#ffffff">统一存储</text>
+  <text x="765" y="1640" text-anchor="middle" font-size="12" fill="#93c5fd">为流批一体提供存储基座</text>
+  <text x="765" y="1662" text-anchor="middle" font-size="12" fill="#93c5fd">在湖上叠加仓的治理能力</text>
+
+  <!-- 数据仓库 -->
+  <rect x="990" y="1485" width="370" height="240" rx="14"
+        fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="1175" y="1515" text-anchor="middle" font-size="19" font-weight="700" fill="#1e40af">数据仓库</text>
+  <text x="1175" y="1538" text-anchor="middle" font-size="13" fill="#3b82f6">规范 · 治理 · 高性能</text>
+  <!-- 技术胶囊行1 -->
+  <rect x="1066" y="1560" width="52" height="24" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="1092" y="1576" text-anchor="middle" font-size="11" fill="#1e40af">Hive</text>
+  <rect x="1126" y="1560" width="92" height="24" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="1172" y="1576" text-anchor="middle" font-size="11" fill="#1e40af">ClickHouse</text>
+  <rect x="1226" y="1560" width="58" height="24" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="1255" y="1576" text-anchor="middle" font-size="11" fill="#1e40af">Doris</text>
+  <!-- 技术胶囊行2 -->
+  <rect x="1080" y="1592" width="86" height="24" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="1123" y="1608" text-anchor="middle" font-size="11" fill="#1e40af">Snowflake</text>
+  <rect x="1174" y="1592" width="96" height="24" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="1222" y="1608" text-anchor="middle" font-size="11" fill="#1e40af">MaxCompute</text>
+  <text x="1175" y="1640" text-anchor="middle" font-size="12" fill="#94a3b8">治理后的规范数据</text>
+  <text x="1175" y="1662" text-anchor="middle" font-size="12" fill="#94a3b8">成本较高、格式受限</text>
+
+  <!-- ============================================================ -->
+  <!-- 数据流向箭头（自下而上）                                      -->
+  <!-- ============================================================ -->
+
+  <!-- 存储 → 处理 -->
+  <path d="M765,1430 V1398" stroke="#8b5cf6" stroke-width="2.5" fill="none" marker-end="url(#ar-purple)"/>
+  <text x="780" y="1420" font-size="12" fill="#7c3aed" font-weight="600">在其之上运行处理</text>
+
+  <!-- 批处理层 → 离线数仓 -->
+  <path d="M323,1148 V1078 H450 V1058" stroke="#8b5cf6" stroke-width="2" fill="none" marker-end="url(#ar-purple)"/>
+  <text x="340" y="1108" font-size="12" fill="#7c3aed" font-weight="600">批处理 · T+1</text>
+
+  <!-- 流处理层 / Kappa / 流批一体 → 实时数仓 -->
+  <path d="M590,1148 V1078 H1050 V1058" stroke="#8b5cf6" stroke-width="2" fill="none" marker-end="url(#ar-purple)"/>
+  <path d="M895,1148 V1078 H1050" stroke="#8b5cf6" stroke-width="2" fill="none"/>
+  <path d="M1235,1148 V1078 H1050" stroke="#8b5cf6" stroke-width="2" fill="none"/>
+  <text x="870" y="1108" font-size="12" fill="#7c3aed" font-weight="600">流式链路 · 秒/分钟级</text>
+
+  <!-- 时效 → 建模 -->
+  <path d="M450,810 V778" stroke="#f59e0b" stroke-width="2" fill="none" marker-end="url(#ar-amber)"/>
+  <path d="M1050,810 V778" stroke="#f59e0b" stroke-width="2" fill="none" marker-end="url(#ar-amber)"/>
+  <text x="760" y="800" text-anchor="middle" font-size="12" fill="#94a3b8">数仓中的数据，按所选建模方法组织</text>
+
+  <!-- 建模 → 消费 -->
+  <path d="M450,490 V458" stroke="#10b981" stroke-width="2" fill="none" marker-end="url(#ar-green)"/>
+  <path d="M1050,490 V458" stroke="#10b981" stroke-width="2" fill="none" marker-end="url(#ar-green)"/>
+  <text x="760" y="480" text-anchor="middle" font-size="12" fill="#059669" font-weight="600">产出面向部门 / 主题的数据集合</text>
+
+  <!-- ===== 图例 ===== -->
+  <rect x="120" y="1770" width="1310" height="62" rx="12"
+        fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="148" y="1798" font-size="12" fill="#475569">
+    读图：自下而上为数据流向。底部是原始数据入口（数据湖 / 湖仓 / 数仓 + Iceberg / Hive / Flink 等），中部是处理与时效形态（Lambda / Kappa / 流批一体），顶部是建模后的消费出口（数据集市及其内部的物理表）。
+  </text>
+  <text x="148" y="1820" font-size="12" fill="#b91c1c">
+    注意：左侧「数据治理」是贯穿各层的管理职能，不是某一层的建模方法；Inmon 范式建模对治理依赖度最高，但二者不能等同。数据集市是逻辑容器，主题宽表是其物理内容。
+  </text>
+
+</svg>
+
+<div class="extra">
+  <div class="extra-title">主干之外的八类中国企业形态</div>
+  <div class="extra-sub">
+    上图主干覆盖「有专职数据团队的中大型企业」的教科书形态。中国企业真实分布是金字塔：塔尖是上图的自建湖仓主干，塔身是云厂商托管服务，塔基是无数仓直连。以下八类与主干互补而非替代。
+  </div>
+  <div class="extra-grid">
+    <div class="card">
+      <div class="name">① 无数仓直连形态</div>
+      <div class="desc">业务库只读从库直连报表工具，没有数仓分层。覆盖企业数量最多，从存储到消费各层均不具备。</div>
+      <div class="tags"><span>MySQL 从库</span><span>FineReport</span><span>FineBI</span><span>QuickBI</span><span>Metabase</span></div>
+      <div class="who">中小企业 · 各行业</div>
+    </div>
+    <div class="card">
+      <div class="name">② 云厂商托管形态</div>
+      <div class="desc">买服务不建平台：数据集成、开发、调度、治理全在云控制台完成，主干各层由托管产品代偿。</div>
+      <div class="tags"><span>DataWorks</span><span>WeData</span><span>DataLeap</span><span>EMR</span><span>Databricks</span></div>
+      <div class="who">成长期企业 · 上云企业</div>
+    </div>
+    <div class="card">
+      <div class="name">③ 信创国产化形态</div>
+      <div class="desc">信创约束重塑底座选型空间：数据库与大数据平台整体替换为国产栈，主干结构不变、组件全换。</div>
+      <div class="tags"><span>OceanBase</span><span>GaussDB</span><span>达梦</span><span>TiDB</span><span>星环 TDH</span><span>FusionInsight</span></div>
+      <div class="who">央国企 · 政务 · 金融</div>
+    </div>
+    <div class="card">
+      <div class="name">④ 数据中台形态</div>
+      <div class="desc">在分层之上多出数据服务层：统一建模、统一资产、指标与数据以 API 网关对外，不直接出表。</div>
+      <div class="tags"><span>OneData</span><span>OneID</span><span>OneService</span><span>指标 API 网关</span></div>
+      <div class="who">大型集团 · 央国企</div>
+    </div>
+    <div class="card">
+      <div class="name">⑤ 日志与可观测形态</div>
+      <div class="desc">日志与指标是一等公民数据业务，数据量常超业务数仓。消费端是监控大屏与告警，不是报表。</div>
+      <div class="tags"><span>ELK</span><span>Elasticsearch</span><span>ClickHouse</span><span>Loki</span></div>
+      <div class="who">互联网 · 运维密集型企业</div>
+    </div>
+    <div class="card">
+      <div class="name">⑥ 时序与 IoT 形态</div>
+      <div class="desc">制造业主数据流是设备传感器：降采样、保留策略、边缘网关是核心设计，与批处理建模范式差异大。</div>
+      <div class="tags"><span>TDengine</span><span>InfluxDB</span><span>时序 Doris</span><span>边缘网关</span></div>
+      <div class="who">制造业 · 能源 · 物联网</div>
+    </div>
+    <div class="card">
+      <div class="name">⑦ 数据要素流通形态</div>
+      <div class="desc">政策驱动的中国特色形态：数据「不出域」的可用不可见流通，隐私计算是技术底座。</div>
+      <div class="tags"><span>数据交易所</span><span>公共数据授权运营</span><span>联邦学习</span><span>隐语 SecretFlow</span></div>
+      <div class="who">数据要素市场参与方</div>
+    </div>
+    <div class="card">
+      <div class="name">⑧ AI 数据栈形态</div>
+      <div class="desc">正在长出的新形态：向量底座、特征平台与 RAG 管道，消费端是智能问数与增强检索，详细框架见同目录 AI 时代数据架构框架文档。</div>
+      <div class="tags"><span>Feature Store</span><span>向量库</span><span>Embedding 管道</span><span>RAG</span></div>
+      <div class="who">AI 转型企业 · 各行业</div>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>
