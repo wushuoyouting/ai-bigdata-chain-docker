@@ -28,14 +28,24 @@
 
 ① 安装 Docker Desktop。内存下限 16G。
 
+② 克隆仓库并进入克隆目录。
+
 ```bash
 git clone https://github.com/wushuoyouting/bigdata-docker-stack.git
 cd bigdata-docker-stack
 ```
 
-预期输出：终端进入项目根目录。
+③ 执行 pwd 确认 Docker 宿主目录。这一步决定后面所有命令是否正确。
 
-② 创建共享网络。已有网络保留。
+```bash
+pwd
+```
+
+预期输出：克隆目录的绝对路径。该路径就是 Docker 的宿主目录。各组件命令里的 $(pwd) 都指它。
+
+> **注意**：输出不是克隆目录时，先 cd 回克隆目录。目录多一层或少一层，挂载路径跟着错。Docker 不报错，只在错误位置建空目录。
+
+④ 创建共享网络。已有网络保留。
 
 ```bash
 docker network inspect whd-net >/dev/null 2>&1 || \
@@ -45,13 +55,17 @@ docker network inspect whd-net >/dev/null 2>&1 || \
 
 预期输出：whd-net 存在。子网为 172.30.0.0/24。
 
-③ 从组件清单进入目标目录。
+⑤ 按组件清单进入目标目录查看文档。执行命令前先回到仓库根。
 
-④ 按安装教程复核端口与目录占用。
+```bash
+cd "$(git rev-parse --show-toplevel)"
+```
 
-⑤ 执行教程中的启动命令。
+⑥ 按安装教程复核端口与目录占用。
 
-⑥ 按教程的验收对照逐条核对。
+⑦ 执行教程中的启动命令。
+
+⑧ 按验收对照逐条核对。
 
 ## 三、组件清单
 
@@ -158,21 +172,19 @@ Doris 编排文件随仓库发布。路径为 olap/doris/docker-compose.whd.yml�
 
 ### 6.6 路径约定
 
-所有命令从项目根目录执行。读者先执行 cd bigdata-docker-stack。
+所有命令从仓库根目录执行。pwd 的输出就是 Docker 宿主目录。命令里的 $(pwd)/相对路径 因此指向克隆目录下的组件路径。
 
-#### 6.6.1 $(pwd) 的含义
+在组件目录里执行命令时，$(pwd) 变成组件目录，路径多拼一层。代码块首行加下面这行，回到仓库根。
 
-$(pwd) 是 shell 的命令替换。pwd 打印当前目录的绝对路径。外层 $() 把这段输出贴回命令。所以 $(pwd)/streaming/spark/events 等于当前目录拼上 /streaming/spark/events。
-
-结果随当前目录变化。当前目录是仓库根时，路径正确。当前目录是 streaming/spark 时，路径变成 streaming/spark/streaming/spark/events，该目录不存在。
-
-错误路径不一定立刻报错。Docker 遇到不存在的绑定挂载源时先建空目录，命令照常返回成功。事后看到 events 为空，数据其实写进了错误位置。删除容器后错误目录仍留在宿主上。
+```bash
+cd "$(git rev-parse --show-toplevel)"
+```
 
 | 场景 | 写法 | 说明 |
 | --- | --- | --- |
 | 建目录、改权限、查看文件 | streaming/spark/events | 纯仓库相对路径，目录不存在会直接报错 |
 | docker run 的挂载源 | "$(pwd)/streaming/spark/events" | 挂载源用宿主绝对路径，双引号防空格拆分 |
-| 需要宿主绝对路径的代码块 | 首行执行 cd "$(git rev-parse --show-toplevel)" | 从任意子目录锚定回仓库根，后续 $(pwd) 才成立 |
+| 在组件目录里执行 | 首行 cd "$(git rev-parse --show-toplevel)" | 从任意子目录回到仓库根 |
 
 示例。
 
@@ -188,11 +200,7 @@ docker run -d --name spark \
   apache/spark:3.5.10
 ```
 
-未安装 git 时，首行改成 cd 加克隆目录路径。
-
-#### 6.6.2 写法边界
-
-文档正文只写仓库相对路径。挂载源不用相对路径写。-v ./streaming/spark/events:/opt/spark/events 在本机 Docker 29 能挂载成功。当前目录不对时，Docker 同样静默建空目录，事后更难发现。
+文档正文只写仓库相对路径。挂载源不用相对路径写。Docker 对不存在的挂载源静默建空目录，命令仍返回成功。
 
 禁止写个人主目录下的绝对路径。仓库外路径写成占位符或 ~ 开头。安装教程引用写带 -mac 后缀的文件名。
 
