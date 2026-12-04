@@ -41,10 +41,14 @@ Milvus standalone 不再启动内置 MinIO 容器。向量数据本体写入 obj
 
 隔离关系：Milvus 数据写入专用桶 milvus，对象前缀为 milvus。既有桶 lakehouse、warehouse、test 不受影响。注意：删除 milvus 桶即删除全部向量数据。
 
-### 3.2 pgvector 复用宿主 PostgreSQL
+### 3.2 pgvector 复用 PG
 
 pgvector 是 PostgreSQL 的扩展，不是独立软件。宿主已装 PostgreSQL 14.20 与 pgvector 0.8.6，按库启用扩展即可使用，不启动容器。
 
-## 四、文档待补说明
+## 四、嵌入模型位置
 
-milvus 与 pgvector 的外部对接文档待补。读者按目录内实际文件学习。
+嵌入模型不属于向量库。BGE-M3、CLIP 与 Whisper 放在 ai 域，分别位于 ai/bge-m3、ai/clip 与 ai/whisper。
+
+模型生成向量。向量检索由本域的 Milvus 与 pgvector 承担。Ray 位于 ai/ray，负责并发调度模型推理。
+
+milvus 与 pgvector 的外部对接文档待补。新增模型目录为草案教程，命令尚未实测。读者按目录内实际文件学习。

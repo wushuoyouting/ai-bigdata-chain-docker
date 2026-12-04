@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 赋能流程收敛图 · 层次化业务理解架构</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 18px 48px;
+    background: #eef2f7;
+    display: flex; justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+                 "Microsoft YaHei", "Segoe UI", sans-serif;
+    color: #0f172a;
+  }
+  .page {
+    width: 100%; max-width: 1440px;
+    background: #ffffff; border-radius: 20px;
+    padding: 30px 32px 38px;
+    box-shadow: 0 12px 48px rgba(15,23,42,.12);
+  }
+  h1 { margin: 0 0 6px; font-size: 27px; font-weight: 800; }
+  .sub { margin: 0; font-size: 14px; color: #64748b; line-height: 1.8; }
+  .sub b { color: #6d28d9; }
+  h2.sec {
+    margin: 30px 0 12px; font-size: 18px; font-weight: 700;
+    padding-left: 10px; border-left: 4px solid #6d28d9;
+  }
+  .num {
+    display: inline-block; min-width: 24px; text-align: center;
+    font-size: 12px; font-weight: 700; color: #ffffff;
+    background: #6d28d9; border-radius: 5px; padding: 2px 5px; margin-right: 6px;
+  }
+
+  /* 结论卡片 */
+  .verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .vcard { border-radius: 12px; padding: 14px 16px; font-size: 13px; line-height: 1.75; }
+  .vcard h3 { margin: 0 0 6px; font-size: 15px; }
+  .vcard.ok { background: #ecfdf5; border: 1.5px solid #a7f3d0; color: #065f46; }
+  .vcard.no { background: #fef2f2; border: 1.5px solid #fecaca; color: #991b1b; }
+  .vcard b { color: #0f172a; }
+
+  /* 主流程图三列布局 */
+  .flow { display: grid; grid-template-columns: 92px 1fr 152px; gap: 12px; }
+  .gov, .fb {
+    border-radius: 14px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px;
+    padding: 14px 8px; text-align: center;
+  }
+  .gov { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .fb  { background: #fff1f2; border: 1.5px solid #fecdd3; }
+  .vtext { writing-mode: vertical-rl; font-size: 13px; line-height: 1.8; }
+  .gov .vtext { color: #b91c1c; font-weight: 700; }
+  .fb .vtext { color: #be123c; }
+  .vtext.small { font-size: 11.5px; font-weight: 400; }
+
+  .mid { display: flex; flex-direction: column; }
+  .layer { border-radius: 14px; padding: 14px 18px 16px; }
+  .layer h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
+  .hint { font-size: 12px; color: #64748b; line-height: 1.7; margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    font-size: 12px; padding: 4px 10px; border-radius: 6px;
+    background: #ffffff; border: 1px solid currentColor;
+  }
+  .arrow { text-align: center; font-size: 12px; color: #94a3b8; padding: 9px 0; }
+  .arrow b { color: #7c3aed; font-weight: 600; }
+
+  /* 各层配色 */
+  .l-app   { background: #ecfdf5; border: 1.5px solid #6ee7b7; }
+  .l-app h3, .l-app .chip { color: #047857; }
+  .l-pipe  { background: #eff6ff; border: 1.5px solid #93c5fd; }
+  .l-pipe h3, .l-pipe .chip { color: #1d4ed8; }
+  .l-recall{ background: #f8fafc; border: 1.5px solid #cbd5e1; }
+  .l-recall h3 { color: #0f172a; }
+  .l-supply{ background: #f1f5f9; border: 1.5px solid #94a3b8; }
+  .l-supply h3 { color: #1e40af; }
+  .l-supply .chip { color: #1e40af; }
+
+  /* 层次化召回内部结构 */
+  .recall-main { margin-bottom: 10px; }
+  .recall-box {
+    background: #ffffff; border-radius: 10px; padding: 12px 14px;
+  }
+  .recall-box h4 { margin: 0 0 6px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .recall-box .line { font-size: 12px; line-height: 1.75; color: #475569; }
+  .recall-box .line b { color: #0f172a; }
+  .recall-box.main { border: 2px solid #f59e0b; background: #fffbeb; }
+  .recall-box.main h4 { color: #b45309; }
+  .recall-box.main .line b { color: #92400e; }
+  
+  .branch-connector {
+    text-align: center; font-size: 11px; color: #94a3b8; padding: 4px 0 6px;
+    position: relative;
+  }
+  .branch-connector:before, .branch-connector:after {
+    content: ""; position: absolute; top: 50%; width: 25%; height: 1px; background: #cbd5e1;
+  }
+  .branch-connector:before { left: 12%; }
+  .branch-connector:after { right: 12%; }
+
+  .recall-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .recall-box.branch.b { border: 1.5px solid #c4b5fd; background: #faf5ff; }
+  .recall-box.branch.b h4 { color: #6d28d9; }
+  .recall-box.branch.c { border: 1.5px solid #67e8f9; background: #ecfeff; }
+  .recall-box.branch.c h4 { color: #0e7490; }
+
+  /* 修改清单 */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #f8fafc; font-size: 12px; color: #475569; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; line-height: 1.65; }
+  td:first-child { color: #0f172a; font-weight: 600; white-space: nowrap; }
+  td:nth-child(2) { color: #b91c1c; }
+
+  /* 边界说明 */
+  .bounds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .bound { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; font-size: 12.5px; line-height: 1.75; color: #475569; }
+  .bound b { color: #0f172a; }
+
+  /* 底部总结 */
+  .final {
+    margin-top: 26px; padding: 16px 20px; border-radius: 12px;
+    background: #0f172a; color: #e2e8f0; font-size: 15px; line-height: 1.8;
+  }
+  .final b { color: #a78bfa; }
+
+  @media (max-width: 980px) {
+    .flow, .verdict, .bounds, .recall-branches { grid-template-columns: 1fr; }
+    .gov, .fb { flex-direction: row; }
+    .vtext { writing-mode: horizontal-tb; }
+    .branch-connector:before, .branch-connector:after { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>AI 赋能流程收敛图 · 层次化业务理解架构</h1>
+  <p class="sub">
+    手绘图的核心公式「Agent 理解业务 = 口径召回 + 语义召回 + 关系召回」方向正确，但三个召回不是平面并列关系。
+    工程落地中，<b>口径锚定是必经主干，语义补足与关系延伸是按需分支</b>；
+    语义层是<b>预先定义、集中维护的编译产物</b>，不是 Text2SQL 的临时输出；API/MCP 是<b>统一执行面</b>，不是独立的理解路径。
+  </p>
+
+  <h2 class="sec">结论判断</h2>
+  <div class="verdict">
+    <div class="vcard ok">
+      <h3>手绘图判断正确的部分</h3>
+      三种知识（口径、语义、关系）确实是 Agent 理解业务必需的输入。
+      Text2SQL / API 接结构化数据、向量化接非结构化数据、图查询接关系——这三条实现路径的起点都对。
+    </div>
+    <div class="vcard no">
+      <h3>需要修正的逻辑</h3>
+      ① 三个召回不是并列，有执行时序和依赖层次；② 语义层不是 Text2SQL 生成的，而是业务对齐后固化的；
+      ③ API 不是独立的“理解路径”，而是执行面；④ 本体不是图数据库的附属，而是前置约束层；
+      ⑤ 缺少统一执行管道、应用出口、治理贯穿与反馈闭环。
+    </div>
+  </div>
+
+  <h2 class="sec">修正后的收敛图</h2>
+  <div class="flow">
+
+    <!-- 左侧治理 -->
+    <div class="gov">
+      <div class="vtext">数据治理贯穿全流程</div>
+      <div class="vtext small">元数据 · 质量 · 标准 · 安全 · 主数据</div>
+      <div class="vtext small">管理职能，不属于某一层</div>
+    </div>
+
+    <!-- 中间主体 -->
+    <div class="mid">
+
+      <!-- ④ 应用出口 -->
+      <div class="layer l-app">
+        <h3><span class="num">④</span>应用出口</h3>
+        <div class="hint">语义层的查询结果交回消费端。Agent Ops 承接 bad case 归因，属架构组件。</div>
+        <div class="chips">
+          <span class="chip">BI 报表</span>
+          <span class="chip">智能问数</span>
+          <span class="chip">RAG 增强检索</span>
+          <span class="chip">Data Agent</span>
+          <span class="chip">API 数据产品</span>
+          <span class="chip">Agent Ops</span>
+        </div>
+      </div>
+
+      <div class="arrow">↑ <b>统一管道生成并校验查询，结果回流消费端</b> ↑</div>
+
+      <!-- ③ 统一执行管道 -->
+      <div class="layer l-pipe">
+        <h3><span class="num">③</span>统一执行管道</h3>
+        <div class="hint">
+          所有召回结果在同一个执行管道融合：标量过滤、BM25、向量相似度、关系遍历按检索意图编排。
+          红线：<b>不在应用层拼接三套系统的结果</b>。
+        </div>
+        <div class="chips">
+          <span class="chip">口径校验</span>
+          <span class="chip">混合检索编排</span>
+          <span class="chip">查询生成</span>
+          <span class="chip">结果校验</span>
+        </div>
+      </div>
+
+      <div class="arrow">↑ <b>主干锚定后，分支按需汇入同一管道</b> ↑</div>
+
+      <!-- ② 层次化业务理解（核心修正区） -->
+      <div class="layer l-recall">
+        <h3><span class="num">②</span>层次化业务理解</h3>
+        <div class="hint">
+          三个召回不是平面等式，而是有依赖关系的结构：<b>口径锚定在前（必经）</b>，
+          <b>语义补足与关系延伸按需触发</b>。
+        </div>
+
+        <!-- 主干：口径锚定 -->
+        <div class="recall-main">
+          <div class="recall-box main">
+            <h4>① 口径锚定（主干 · 必经）</h4>
+            <div class="line"><b>载体</b>：预定义的语义层（指标 / 维度 / 口径 / 同义词）。业务对齐后一次性固化，持续维护。</div>
+            <div class="line"><b>机制</b>：Text2SQL 与 API 是语义层的<b>消费入口</b>，不是生成方式。语义层编译指标后生成受控查询。</div>
+            <div class="line"><b>产出</b>：可执行、可解释、可校验的查询。</div>
+          </div>
+        </div>
+
+        <div class="branch-connector">口径锚定后，按问题类型触发分支</div>
+
+        <!-- 分支：语义补足 & 关系延伸 -->
+        <div class="recall-branches">
+          <div class="recall-box branch b">
+            <h4>② 语义补足（按需触发）</h4>
+            <div class="line"><b>载体</b>：非结构化语料（文档、规则、枚举）向量化 + BM25。</div>
+            <div class="line"><b>机制</b>：混合检索补足口径层无法覆盖的“为什么 / 什么情况”类业务知识。</div>
+            <div class="line"><b>产出</b>：语义相近片段与规则证据。</div>
+          </div>
+          <div class="recall-box branch c">
+            <h4>③ 关系延伸（按需触发）</h4>
+            <div class="line"><b>载体</b>：<b>本体建模（前置约束）</b> → 图查询 / 多跳 SQL（执行引擎）。</div>
+            <div class="line"><b>机制</b>：本体定义合法关系，图引擎执行多跳遍历。不能跳过本体直接自由遍历。</div>
+            <div class="line"><b>产出</b>：实体关系链与影响传播路径。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">↑ <b>三类资产分别供给主干与分支</b> ↑</div>
+
+      <!-- ① 数据与模型供给侧 -->
+      <div class="layer l-supply">
+        <h3><span class="num">①</span>数据与模型供给侧</h3>
+        <div class="hint">八类企业形态在供给侧收敛，各自内部工程分工不变。</div>
+        <div class="chips">
+          <span class="chip">自建湖仓主干</span>
+          <span class="chip">云厂商托管</span>
+          <span class="chip">信创国产化</span>
+          <span class="chip">数据中台</span>
+          <span class="chip">日志可观测</span>
+          <span class="chip">时序 IoT</span>
+          <span class="chip">数据要素流通</span>
+          <span class="chip">无数仓直连</span>
+        </div>
+        <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1; font-size:12px; line-height:1.75; color:#475569;">
+          <b style="color:#1e40af;">三类资产</b>：
+          结构化资产（ADS / 业务表，供口径锚定） ·
+          非结构化语料（文档 / 规则，供语义补足） ·
+          元数据与本体模型（血缘 / 对象关系，供关系延伸）。
+        </div>
+        <div style="margin-top:8px; font-size:12px; color:#64748b;">
+          <b>双路径</b>：路径 A 存量 Hadoop 外挂扩展 · 路径 B 新建湖仓内建统一。
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 右侧反馈 -->
+    <div class="fb">
+      <div class="vtext">Agent Ops 归因回流</div>
+      <div class="vtext small">口径缺失 → 补语义层定义</div>
+      <div class="vtext small">语义召回失败 → 补语料与混合检索</div>
+      <div class="vtext small">关系召回失败 → 补本体与图查询</div>
+    </div>
+
+  </div>
+
+  <h2 class="sec">逻辑修正对照</h2>
+  <table>
+    <thead>
+      <tr><th>原图元素 / 直觉</th><th>需要修正的点</th><th>修正后的工程定位</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>三召回并列</td>
+        <td>平面等式掩盖了执行时序与依赖</td>
+        <td>口径锚定（必经主干）→ 语义补足 / 关系延伸（按需分支）</td>
+      </tr>
+      <tr>
+        <td>Text2SQL 生成语义层</td>
+        <td>混淆了编译时与运行时</td>
+        <td>语义层预先定义、集中维护；Text2SQL 与 API 是消费入口</td>
+      </tr>
+      <tr>
+        <td>API 作为独立理解路径</td>
+        <td>API 覆盖不了动态探索，只解决已知查询</td>
+        <td>API/MCP 归为统一执行面，由语义层做路由索引</td>
+      </tr>
+      <tr>
+        <td>关系召回 = 图数据库</td>
+        <td>跳过本体，图会走错边且无法解释</td>
+        <td>本体建模（前置约束）→ 图查询（执行引擎）</td>
+      </tr>
+      <tr>
+        <td>缺少执行管道</td>
+        <td>三路结果在应用层拼接，不一致</td>
+        <td>统一执行管道融合标量、全文、向量、多跳</td>
+      </tr>
+      <tr>
+        <td>缺少反馈闭环</td>
+        <td>bad case 无法归因到具体召回</td>
+        <td>Agent Ops 归因回流：补口径 / 补语料 / 补本体</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">边界说明</h2>
+  <div class="bounds">
+    <div class="bound"><b>覆盖范围</b>：本图解释 AI 消费侧的主路径。向量化是非结构化语料接入 AI 的主通道，不是全部数据接入 AI 的唯一路径。</div>
+    <div class="bound"><b>旁路通道</b>：Agent 直接调数据服务 API、模型微调把业务知识写入参数。这两条不经过三召回，属旁路。</div>
+    <div class="bound"><b>供给侧收敛</b>：八类形态在供给侧归一到三类资产。存量企业外挂扩展，新建企业内建统一，各自内部工程分工不变。</div>
+  </div>
+
+  <div class="final">
+    <b>一句话口径</b>：企业数据封装成三个接口——口径接口（语义层）、语义接口（向量+BM25）、关系接口（本体+图），
+    外加一个统一执行编排。<b>口径是必经主干，语义与关系是按需分支；API 是执行面，不是理解面。</b>
+  </div>
+
+</div>
+</body>
+</html>

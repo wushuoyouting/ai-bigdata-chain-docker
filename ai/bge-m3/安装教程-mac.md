@@ -1,0 +1,121 @@
+# 安装教程
+
+> **本文为草案**：命令按 BGE-M3 模型卡与 sentence-transformers 包约定整理，尚未实测，也未在本机执行。模型下载依赖网络。
+
+本文是 macOS 的 BGE-M3 本地安装流程。形态为虚拟环境加模型缓存，不启动容器。
+
+## 一、适用范围
+
+| 项目 | 取值 |
+| --- | --- |
+| 操作系统 | macOS |
+| Python | 3.9 及以上 |
+| 模型 | BAAI/bge-m3 |
+| sentence-transformers | 6.3.0 |
+| 向量维度 | 1024 |
+| 缓存目录 | ai/bge-m3/cache |
+| 形态 | 本地虚拟环境 |
+
+## 二、安装前复核
+
+① 查询 Python 版本。
+
+```bash
+python3 --version
+```
+
+预期输出：Python 3.9 或更高版本。
+
+② 检查虚拟环境目录。
+
+```bash
+ls -d ai/bge-m3/.venv 2>/dev/null
+```
+
+预期输出：无行。
+
+③ 检查缓存目录。
+
+```bash
+ls -d ai/bge-m3/cache 2>/dev/null
+```
+
+预期输出：无行或空目录。
+
+## 三、安装步骤
+
+### 3.1 建目录
+
+从项目根目录执行：
+
+```bash
+mkdir -p ai/bge-m3/cache
+```
+
+预期输出：无报错。
+
+### 3.2 建虚拟环境
+
+```bash
+python3 -m venv ai/bge-m3/.venv
+```
+
+预期输出：无报错。
+
+### 3.3 安装依赖
+
+```bash
+. ai/bge-m3/.venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install "sentence-transformers==6.3.0"
+```
+
+预期输出：pip 最后打印 Successfully installed 行。
+
+### 3.4 固化依赖清单
+
+```bash
+python -m pip freeze > ai/bge-m3/requirements.txt
+```
+
+预期输出：requirements.txt 生成，含 sentence-transformers 条目。
+
+## 四、启动与验证
+
+首次运行会下载模型。缓存指向仓库内的 ignore 目录。
+
+```bash
+. ai/bge-m3/.venv/bin/activate
+HF_HOME="$(pwd)/ai/bge-m3/cache" python - <<'PY'
+from sentence_transformers import SentenceTransformer
+
+model = SentenceTransformer("BAAI/bge-m3")
+vec = model.encode("hello", normalize_embeddings=True)
+print(len(vec))
+PY
+```
+
+预期输出：1024。
+
+## 五、验收对照
+
+| 判据 | 检查方式 | 通过标准 |
+| --- | --- | --- |
+| Python 版本 | python3 --version | 3.9 及以上 |
+| 虚拟环境 | ls ai/bge-m3/.venv | 目录存在 |
+| 模型导入 | import SentenceTransformer | 无报错 |
+| 向量维度 | encode hello | 输出 1024 |
+| 缓存位置 | 查看 ai/bge-m3/cache | 出现模型缓存文件 |
+| 忽略规则 | git check-ignore | cache 被忽略 |
+
+## 六、故障速查
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| 模型下载超时 | 网络无法访问 Hugging Face | 配置网络后重试 |
+| 下载磁盘不足 | 模型缓存体积较大 | 清理旧缓存或更换目录 |
+| 导入报 torch 错误 | 依赖版本冲突 | 重建虚拟环境后重装 |
+| 向量维度不是 1024 | 模型标识写错 | 核对 BAAI/bge-m3 |
+| git 显示缓存文件 | 忽略规则未生效 | 检查 .gitignore 的 cache 项 |
+
+本轮未执行上述命令。实测后再把预期输出改为本机输出。

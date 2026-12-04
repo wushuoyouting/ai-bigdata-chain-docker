@@ -16,3 +16,6 @@
 | --- | --- |
 | [stable-combinations](stable-combinations) | 组件版本组合与组网验证结论 |
 | [vector-search](vector-search) | 向量检索选型：RAG 智能路由视角，九类载体能力与行业做法 |
+| 大数据架构模式.md | 离线、实时、湖仓与云原生四种架构 |
+| 数仓分层.md | ODS、DWD、DWS、ADS 与 DIM 的职责 |
+| 组件覆盖率.md | 文章组件与仓库目录的对照 |

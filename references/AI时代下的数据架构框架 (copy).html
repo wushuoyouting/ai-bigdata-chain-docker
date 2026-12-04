@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AI 时代数据架构框架 · 双路径闭环 + 载体决策 + 向量模式</title>
+<style>
+  :root{
+    --bg:#0b0f17; --panel:#131a24; --panel2:#1a2330; --line:#2a3648;
+    --text:#dce4ef; --muted:#8a99ad; --accent:#4da3ff; --accent2:#38d9a9;
+    --warn:#f5b84d; --rose:#f06b8a; --purple:#a78bfa; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"SF Mono","JetBrains Mono",Consolas,monospace;
+    padding:30px 18px 56px; line-height:1.55;
+  }
+  .wrap{max-width:1400px;margin:0 auto}
+  .title{font-size:19px;font-weight:700;letter-spacing:.3px;margin-bottom:5px}
+  .subtitle{color:var(--muted);font-size:11.5px;margin-bottom:20px;line-height:1.75}
+  .subtitle b{color:var(--accent)}
+
+  .stack-label{
+    font-size:9px;letter-spacing:1.4px;color:var(--muted);
+    text-transform:uppercase;margin-bottom:6px;padding-left:2px;
+  }
+
+  /* ========== 共享应用层 ========== */
+  .apps{
+    background:linear-gradient(180deg,#101a28,#0c131e);
+    border:1px solid rgba(77,163,255,.3);border-radius:12px;
+    padding:16px 18px 14px;margin-bottom:12px;position:relative;
+  }
+  .apps:before{
+    content:"共享应用层 · 消费端";position:absolute;top:-8px;left:16px;
+    font-size:9px;letter-spacing:1.3px;color:var(--accent);
+    background:var(--bg);padding:0 7px;
+  }
+  .apps-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:9px}
+  @media(max-width:900px){.apps-grid{grid-template-columns:1fr 1fr}}
+  .app-card{background:#0c131d;border:1px solid var(--line);border-radius:7px;padding:10px 12px}
+  .app-card h3{font-size:10.5px;margin-bottom:4px}
+  .app-card h3.bi{color:var(--warn)}
+  .app-card h3.agent{color:var(--accent)}
+  .app-card h3.api{color:var(--muted)}
+  .app-card h3.ops{color:var(--rose)}
+  .app-card p{font-size:9.5px;color:var(--muted);line-height:1.6}
+  .app-card p b{color:var(--text)}
+
+  /* ========== 共享语义层 ========== */
+  .semantic{
+    background:var(--panel);border:1px solid rgba(77,163,255,.25);
+    border-radius:10px;padding:14px 16px 12px;margin-bottom:12px;position:relative;
+  }
+  .semantic:before{
+    content:"共享统一语义层 · 指标口径 + 业务语义 + 混合检索编排";position:absolute;top:-8px;left:16px;
+    font-size:9px;letter-spacing:1.3px;color:var(--accent);
+    background:var(--bg);padding:0 7px;
+  }
+  .sem-grid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:10px}
+  @media(max-width:760px){.sem-grid{grid-template-columns:1fr}}
+  .sem-item{font-size:10px;color:var(--muted);line-height:1.65}
+  .sem-item b{color:var(--text)}
+  .sem-item .tag{display:inline-block;font-size:8.5px;padding:0 5px;border-radius:3px;margin-bottom:3px}
+  .tag--struct{background:rgba(245,184,77,.12);color:var(--warn)}
+  .tag--biz{background:rgba(167,139,250,.12);color:var(--purple)}
+  .tag--exec{background:rgba(34,211,238,.1);color:var(--cyan)}
+
+  /* ========== 共享本体层 ========== */
+  .ontology{
+    background:linear-gradient(180deg,#141120,#0e0b16);
+    border:1px solid rgba(167,139,250,.3);border-radius:9px;
+    padding:12px 15px 10px;margin-bottom:16px;position:relative;
+  }
+  .ontology:before{
+    content:"共享业务对象认知层 · ONTOLOGY（可选）";position:absolute;top:-8px;left:16px;
+    font-size:8.5px;letter-spacing:1.2px;color:var(--purple);
+    background:var(--bg);padding:0 6px;
+  }
+  .ont-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+  @media(max-width:700px){.ont-row{grid-template-columns:1fr}}
+  .ont-item{font-size:9.5px;color:var(--muted);line-height:1.6}
+  .ont-item b{color:#c4b5fd}
+
+  .converge{
+    text-align:center;color:var(--muted);font-size:10px;margin:2px 0 12px;letter-spacing:.3px;
+  }
+  .converge span{color:var(--accent2)}
+
+  /* ========== 语料→载体决策矩阵 ========== */
+  .matrix{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:10px;padding:15px 16px 12px;margin-bottom:14px;position:relative;
+  }
+  .matrix:before{
+    content:"语料 → 载体 决策矩阵 · 语义来源的分配逻辑";position:absolute;top:-8px;left:16px;
+    font-size:9px;letter-spacing:1.3px;color:var(--accent2);
+    background:var(--bg);padding:0 7px;
+  }
+  .matrix-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:9.5px;min-width:760px}
+  th{
+    font-size:8.5px;letter-spacing:.8px;color:var(--muted);text-align:left;
+    padding:6px 8px;border-bottom:1px solid var(--line);font-weight:400;white-space:nowrap;
+  }
+  td{padding:6px 8px;border-bottom:1px solid rgba(42,54,72,.5);line-height:1.5;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.scene{color:var(--text);font-weight:600;white-space:nowrap}
+  td.basis{color:var(--muted);font-size:9px}
+  td.pa{color:#e8c77a}
+  td.pb{color:#7de8c4}
+  .matrix-note{font-size:9px;color:var(--muted);line-height:1.6;margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}
+  .matrix-note b{color:var(--text)}
+
+  /* ========== 向量存储模式 ========== */
+  .modes-wrap{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:10px;padding:15px 16px 12px;margin-bottom:14px;position:relative;
+  }
+  .modes-wrap:before{
+    content:"向量存储模式选择 · Milvus 原生集合 vs External Collections";position:absolute;top:-8px;left:16px;
+    font-size:9px;letter-spacing:1.3px;color:var(--cyan);
+    background:var(--bg);padding:0 7px;
+  }
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  @media(max-width:820px){.modes{grid-template-columns:1fr}}
+  .mode-card{border-radius:8px;padding:12px 14px}
+  .mode-card.native{border:1px solid rgba(34,211,238,.35);background:rgba(34,211,238,.03)}
+  .mode-card.external{border:1px dashed rgba(34,211,238,.35);background:rgba(34,211,238,.02)}
+  .mode-card h4{font-size:10.5px;margin-bottom:8px;color:var(--cyan)}
+  .mode-row{display:flex;gap:8px;font-size:9px;line-height:1.55;margin-bottom:4px}
+  .mode-row .mk{color:var(--muted);min-width:56px;flex-shrink:0}
+  .mode-row .mv{color:var(--text)}
+  .mode-row .mv b{color:#8cc4ff}
+
+  .verdicts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+  @media(max-width:820px){.verdicts{grid-template-columns:1fr}}
+  .verdict{
+    background:#0d1219;border:1px solid var(--line);border-radius:6px;padding:9px 10px;
+  }
+  .verdict .vt{font-size:8.5px;letter-spacing:.6px;color:var(--cyan);margin-bottom:3px}
+  .verdict .vb{font-size:9px;color:var(--muted);line-height:1.55}
+  .verdict .vb b{color:var(--text)}
+
+  .mode-note{
+    font-size:9px;color:var(--muted);line-height:1.6;margin-top:9px;padding-top:8px;
+    border-top:1px solid var(--line);
+  }
+  .mode-note b{color:var(--rose)}
+
+  /* ========== 双路径 ========== */
+  .paths{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  @media(max-width:980px){.paths{grid-template-columns:1fr}}
+
+  .path{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:16px 15px 14px;position:relative;
+  }
+  .path--a{border-top:3px solid var(--warn)}
+  .path--b{border-top:3px solid var(--accent2)}
+
+  .path-head{margin-bottom:11px}
+  .path-head .ph-tag{
+    font-size:9px;letter-spacing:1.2px;padding:2px 8px;border-radius:4px;
+    display:inline-block;margin-bottom:6px;
+  }
+  .path--a .ph-tag{background:rgba(245,184,77,.12);color:var(--warn)}
+  .path--b .ph-tag{background:rgba(56,217,169,.12);color:var(--accent2)}
+  .path-head h2{font-size:13px;font-weight:600;margin-bottom:3px}
+  .path-head p{font-size:9.5px;color:var(--muted);line-height:1.55}
+
+  .seg{
+    border:1px solid var(--line);border-radius:8px;
+    padding:9px 11px;background:var(--panel2);position:relative;
+  }
+  .seg-hd{
+    font-size:9px;letter-spacing:1px;color:var(--muted);
+    margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;
+  }
+  .seg-hd .badge{font-size:8.5px;padding:1px 6px;border-radius:3px;letter-spacing:.3px}
+  .badge--keep{background:rgba(245,184,77,.14);color:var(--warn)}
+  .badge--replace{background:rgba(56,217,169,.14);color:var(--accent2)}
+
+  .seg-body{display:flex;flex-wrap:wrap;gap:5px}
+  .node{
+    font-size:9.5px;padding:3px 7px;border-radius:4px;
+    border:1px solid var(--line);background:#101720;color:var(--text);
+  }
+  .path--a .node.s{border-color:rgba(245,184,77,.28);color:#e8c77a}
+  .path--b .node.s{border-color:rgba(56,217,169,.28);color:#7de8c4}
+  .node.v{border-color:rgba(34,211,238,.3);color:var(--cyan)}
+  .node.muted{color:var(--muted);border-color:#1e2a3a}
+
+  .up{
+    text-align:center;color:var(--muted);font-size:11px;
+    padding:3px 0;letter-spacing:.3px;
+  }
+  .path--a .up span{color:var(--warn)}
+  .path--b .up span{color:var(--accent2)}
+
+  .stages{display:flex;align-items:stretch;gap:4px;flex-wrap:wrap}
+  .stg{flex:1;min-width:52px;border:1px solid var(--line);border-radius:5px;padding:5px 6px;background:#101720}
+  .stg .sl{font-size:8px;letter-spacing:.6px;color:var(--muted);margin-bottom:1px}
+  .stg .sb{font-size:9px;line-height:1.4}
+  .path--a .stg{border-color:rgba(245,184,77,.18)}
+  .path--a .stg .sb{color:#e8c77a}
+  .path--b .stg{border-color:rgba(56,217,169,.18)}
+  .path--b .stg .sb{color:#7de8c4}
+  .stg.ods{border-left:2px solid var(--warn)}
+  .stg.dwd{border-left:2px solid var(--accent)}
+  .stg.dws{border-left:2px solid var(--accent2)}
+  .stg.ads{border-left:2px solid var(--purple)}
+  .stg-arrow{font-size:9px;color:var(--muted);align-self:center}
+
+  /* 向量化扩展段 */
+  .vec-seg{
+    border:1px dashed rgba(245,184,77,.45);border-radius:8px;
+    padding:9px 11px;background:rgba(245,184,77,.03);
+  }
+  .path--b .vec-seg{border:1px solid rgba(34,211,238,.4);background:rgba(34,211,238,.04)}
+  .vec-hd{
+    font-size:9px;letter-spacing:1px;margin-bottom:6px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .path--a .vec-hd{color:var(--warn)}
+  .path--b .vec-hd{color:var(--cyan)}
+  .vec-hd .badge{font-size:8.5px;padding:1px 6px;border-radius:3px}
+  .path--a .vec-hd .badge{background:rgba(245,184,77,.15);color:var(--warn)}
+  .path--b .vec-hd .badge{background:rgba(34,211,238,.14);color:var(--cyan)}
+
+  .vec-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  @media(max-width:520px){.vec-grid{grid-template-columns:1fr}}
+  .vec-card{background:#0d1219;border:1px solid var(--line);border-radius:5px;padding:7px 8px}
+  .vec-card .vc-t{font-size:8px;letter-spacing:.6px;margin-bottom:2px}
+  .path--a .vec-card .vc-t{color:var(--warn)}
+  .path--b .vec-card .vc-t{color:var(--cyan)}
+  .vec-card .vc-b{font-size:9px;color:var(--muted);line-height:1.5}
+  .vec-card .vc-b b{color:var(--text)}
+  .vec-card .vc-q{font-size:8.5px;color:var(--cyan);margin-top:3px;line-height:1.4}
+
+  .mode-tip{
+    font-size:8.5px;line-height:1.5;margin-top:6px;padding:5px 7px;border-radius:4px;
+  }
+  .path--a .mode-tip{background:rgba(34,211,238,.06);border-left:2px solid rgba(34,211,238,.4);color:#9fd8e8}
+  .path--b .mode-tip{background:rgba(34,211,238,.06);border-left:2px solid rgba(34,211,238,.4);color:#9fd8e8}
+  .mode-tip b{color:var(--cyan)}
+
+  .path-note{
+    font-size:9px;color:var(--muted);line-height:1.55;margin-top:9px;
+    padding-top:8px;border-top:1px solid var(--line);
+  }
+  .path-note b{color:var(--text)}
+
+  .footnote{
+    font-size:9.5px;color:var(--muted);line-height:1.7;
+    border-top:1px solid var(--line);padding-top:12px;
+  }
+  .footnote b{color:var(--accent2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="title">AI 时代数据架构框架 · 双路径闭环 + 载体决策 + 向量模式</div>
+  <div class="subtitle">
+    结构自上而下：<b>共享消费端（应用/语义/本体）→ 语料载体决策矩阵 → 向量存储模式选择 → 双路径闭环</b>。
+    语料来源是异构的，载体必须按场景分配；向量存储模式的选择取决于写入频率、SLA 与治理边界，而非“先进与否”。
+    两条路径结构同构，差异收敛到各自的<b>向量化扩展段</b>。
+  </div>
+
+  <!-- ===== 共享应用层 ===== -->
+  <div class="stack-label">▼ 共享层 · 消费端</div>
+  <div class="apps">
+    <div class="apps-grid">
+      <div class="app-card">
+        <h3 class="bi">BI 大屏 / 报表</h3>
+        <p>ADS 结果表 → 看板。语义层提供统一指标口径，结构化查询走 SQL。</p>
+      </div>
+      <div class="app-card">
+        <h3 class="agent">Data Agent / 智能问数</h3>
+        <p>语义层召回口径 + embedding 召回业务语义 → 同一执行管道生成并校验查询。</p>
+      </div>
+      <div class="app-card">
+        <h3 class="api">API / 数据产品</h3>
+        <p>指标接口、标签服务。语义层向下对接物理表与向量列，向上统一交付。</p>
+      </div>
+      <div class="app-card">
+        <h3 class="ops">Agent Ops</h3>
+        <p>bad case 归因：指标口径缺失还是 embedding 召回失败。运营闭环是架构组件。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="converge">↓ 统一口径 · 对象语义 · 混合检索编排 ↓</div>
+
+  <!-- ===== 共享语义层 ===== -->
+  <div class="semantic">
+    <div class="sem-grid">
+      <div class="sem-item">
+        <span class="tag tag--struct">STRUCTURED</span><br>
+        <b>指标与口径</b><br>
+        客单价、GMV 含不含退款。语义层是唯一权威来源，BI 与 Agent 都从这里取。
+      </div>
+      <div class="sem-item">
+        <span class="tag tag--biz">UNSTRUCTURED</span><br>
+        <b>业务语义与同义词</b><br>
+        文档、规则、枚举值经 embedding 后召回；“北京”和“北京市”映射到同一实体。
+      </div>
+      <div class="sem-item">
+        <span class="tag tag--exec">HYBRID EXEC</span><br>
+        <b>混合检索编排</b><br>
+        标量过滤、全文检索、向量相似度在<b>同一个执行管道</b>融合，而非应用层拼接两套系统结果。
+      </div>
+    </div>
+  </div>
+
+  <div class="converge">↓ 指标需求 · 对象关系 · 检索意图 ↓</div>
+
+  <!-- ===== 共享本体层 ===== -->
+  <div class="ontology">
+    <div class="ont-row">
+      <div class="ont-item"><b>Objects / Links</b><br>以业务对象而非表为中心组织语义。</div>
+      <div class="ont-item"><b>约束 / 规则</b><br>“已取消订单不计入销售额”——字段注释承载不了的逻辑约束。</div>
+      <div class="ont-item"><b>Actions</b><br>补货、审批、回写。智能问数走向辅助决策时的连接层。</div>
+    </div>
+  </div>
+
+  <div class="converge">↓ 语义来源如何落到载体：按语料场景分配，而非一刀切 ↓</div>
+
+  <!-- ===== 语料→载体决策矩阵 ===== -->
+  <div class="matrix">
+    <div class="matrix-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>语料场景</th>
+            <th>判定依据</th>
+            <th>路径 A · 存量首选载体</th>
+            <th>路径 B · 新建首选载体</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="scene">语料在业务表</td>
+            <td class="basis">向量与业务列同表同事务</td>
+            <td class="pa">业务库向量扩展（pgvector / PolarDB / HeatWave），<b>不进入 Hadoop</b></td>
+            <td class="pb">业务库向量扩展为主，<b>Iceberg 不承载事务型语义</b></td>
+          </tr>
+          <tr>
+            <td class="scene">语料在数仓</td>
+            <td class="basis">先按租户、时间、品类过滤</td>
+            <td class="pa">StarRocks / Doris 外表读 HDFS；优先 StarRocks 类谓词下推</td>
+            <td class="pb">Iceberg / Paimon 湖上原生向量索引，<b>数据与能力不出湖</b></td>
+          </tr>
+          <tr>
+            <td class="scene">文档切片管道</td>
+            <td class="basis">规模持续增长，并发高</td>
+            <td class="pa"><b>独立向量引擎（Milvus 原生集合）为合理默认</b>，与批处理负载隔离</td>
+            <td class="pb">LanceDB 湖原生嵌入式 + Milvus 服务化备选高 QPS</td>
+          </tr>
+          <tr>
+            <td class="scene">专有名词精确</td>
+            <td class="basis">关键词通道不可省</td>
+            <td class="pa">复用存量 ES / OpenSearch 混合检索，不新建</td>
+            <td class="pb">StarRocks 内置 BM25 或独立搜索引擎，<b>图遍历单独编排</b></td>
+          </tr>
+          <tr>
+            <td class="scene">答案依赖关系链</td>
+            <td class="basis">召回实体后做多跳遍历</td>
+            <td class="pa">递归 CTE / 多跳 JOIN 退化，<b>不为此新建图库</b></td>
+            <td class="pb">湖仓承载事实表，<b>图引擎专用</b>，语义层编排</td>
+          </tr>
+          <tr>
+            <td class="scene">延迟低于 20ms</td>
+            <td class="basis">常驻内存索引</td>
+            <td class="pa">专用向量引擎 / Redis，<b>不与批处理共享资源池</b></td>
+            <td class="pb">常驻内存索引层与湖上存储<b>分离</b>，不假设湖上满足 p99</td>
+          </tr>
+          <tr>
+            <td class="scene">秒级成本敏感</td>
+            <td class="basis">按存储扫描计费</td>
+            <td class="pa">对象存储 / 湖上向量桶，用于<b>离线、低频语义</b></td>
+            <td class="pb">同左，<b>明确标记为非交互式检索路径</b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="matrix-note">
+      <b>矩阵读法：</b>同一语料场景在两条路径下首选载体不同，根源是约束优先级不同——路径 A 的首约束是“不搬数据、复用现有”，
+      路径 B 的首约束是“不引入第二套存储”。<b>纯向量检索不足以支撑企业级语义层</b>：精确关键词与关系链多跳必须由全文/图通道补足，
+      这条约束两条路径都无法回避。
+    </div>
+  </div>
+
+  <div class="converge">↓ 载体确定后，向量存哪里？原生集合与 External Collections 的选择 ↓</div>
+
+  <!-- ===== 向量存储模式 ===== -->
+  <div class="modes-wrap">
+    <div class="modes">
+      <div class="mode-card native">
+        <h4>模式 A · 向量存进 Milvus（原生集合）</h4>
+        <div class="mode-row"><span class="mk">数据副本</span><span class="mv">向量在 Milvus 一份，湖上原始一份，<b>双份</b></span></div>
+        <div class="mode-row"><span class="mk">同步链路</span><span class="mv">需 ETL 任务保持湖与向量库一致</span></div>
+        <div class="mode-row"><span class="mk">写入能力</span><span class="mv"><b>全 CRUD，实时写入</b></span></div>
+        <div class="mode-row"><span class="mk">检索延迟</span><span class="mv">低，<b>10 毫秒级</b>，可预测</span></div>
+        <div class="mode-row"><span class="mk">治理边界</span><span class="mv">向量副本出了湖的管辖范围，<b>两套权限/审计</b></span></div>
+        <div class="mode-row"><span class="mk">适合场景</span><span class="mv">写入频繁、实时更新、低延迟在线服务</span></div>
+      </div>
+      <div class="mode-card external">
+        <h4>模式 B · 向量存回湖（External Collections）</h4>
+        <div class="mode-row"><span class="mk">数据副本</span><span class="mv">只有湖上一份，<b>零拷贝</b></span></div>
+        <div class="mode-row"><span class="mk">同步链路</span><span class="mv">不需要，Refresh 增量发现新分片</span></div>
+        <div class="mode-row"><span class="mk">写入能力</span><span class="mv"><b>只读</b>，更新靠改湖数据后 Refresh，异步有延迟</span></div>
+        <div class="mode-row"><span class="mk">检索延迟</span><span class="mv">暖查询约 10ms，<b>冷查询按秒计甚至分钟级</b></span></div>
+        <div class="mode-row"><span class="mk">治理边界</span><span class="mv">治理与归属留在湖侧，检索只是又一个消费者</span></div>
+        <div class="mode-row"><span class="mk">适合场景</span><span class="mv">湖是事实源、成本敏感的海量冷语料、批量更新可接受</span></div>
+      </div>
+    </div>
+
+    <div class="verdicts">
+      <div class="verdict">
+        <div class="vt">判定线 ① 写入频率</div>
+        <div class="vb">持续摄入、需准实时可检索（工单、对话日志）→ <b>原生集合</b>。External 的只读语义与 Refresh 延迟在此场景下不是“可接受”，而是<b>语义不匹配</b>。</div>
+      </div>
+      <div class="verdict">
+        <div class="vt">判定线 ② SLA 层级</div>
+        <div class="vb">交互式问数第一跳召回 → <b>原生集合</b>。External 冷路径秒级到分钟级，只适合离线语义、批量回填、低频历史文档、审计追溯。</div>
+      </div>
+      <div class="verdict">
+        <div class="vt">判定线 ③ 治理边界</div>
+        <div class="vb">湖已是事实源且合规不接受向量副本游离 → <b>External 有结构性理由</b>。若湖侧治理本身不完整，其优势被削弱。</div>
+      </div>
+    </div>
+
+    <div class="mode-note">
+      <b>易忽略的工程事实：</b>External Collections 同样消耗 Milvus 的计算资源——它省掉的是数据副本与同步链路，
+      不是 Milvus 的部署成本。冷路径的并发压力会直接打到对象存储与网络带宽，这是原生集合不会面对的瓶颈类型。
+      因此“用 External 就不用认真规划 Milvus 集群”是误判。
+    </div>
+  </div>
+
+  <div class="converge">↓ 决策依据落到两条路径：各自闭环，向上汇聚语义层 ↓</div>
+
+  <!-- ===== 双路径 ===== -->
+  <div class="paths">
+
+    <!-- ========== 路径 A ========== -->
+    <div class="path path--a">
+      <div class="path-head">
+        <span class="ph-tag">路径 A · 存量企业</span>
+        <h2>Hadoop 数仓 + 外挂向量化扩展</h2>
+        <p>首约束：不搬数据、不重写链路。Hadoop 承载结构化分层，向量化在分析型数据库与外挂引擎上“扩展”出来。</p>
+      </div>
+
+      <!-- 向量化扩展 -->
+      <div class="vec-seg">
+        <div class="vec-hd"><span>向量化扩展 · 外挂式</span><span class="badge">路径差异核心</span></div>
+        <div class="vec-grid">
+          <div class="vec-card">
+            <div class="vc-t">结构化 embedding</div>
+            <div class="vc-b">
+              ADS/DWS 结果表同步或联邦到 <b>StarRocks / Doris / ClickHouse</b>，
+              指标与维度作为行，embedding 作为<b>内置向量列</b>与标量列共存。
+            </div>
+            <div class="vc-q">一条 SQL 同时做标量过滤 + ANN 排序。</div>
+          </div>
+          <div class="vec-card">
+            <div class="vc-t">非结构化 embedding</div>
+            <div class="vc-b">
+              文档/日志切片管道：<b>Milvus 原生集合</b>为交互式默认，与批处理负载隔离；
+              历史冷语料走 <b>External Collections 零拷贝</b>旁路。
+            </div>
+            <div class="vc-q">独立向量库仅在专用 ANN SLA 场景才必要。</div>
+          </div>
+        </div>
+        <div class="mode-tip">
+          <b>模式选择：</b>交互式主链路用原生集合（全 CRUD、10ms 级、延迟可预测）；
+          历史文档、低频规则库、审计类检索用 External Collections（治理留在湖侧、成本低），
+          但冷路径不进交互式 SLA。
+        </div>
+      </div>
+
+      <div class="up">↑ <span>向量化结果供给语义层做混合检索</span> ↑</div>
+
+      <!-- 数仓分层 -->
+      <div class="seg">
+        <div class="seg-hd"><span>数仓分层 · 经典批处理</span><span class="badge badge--keep">保留</span></div>
+        <div class="stages">
+          <div class="stg ods"><div class="sl">ODS</div><div class="sb">HDFS 贴源</div></div>
+          <div class="stg-arrow">→</div>
+          <div class="stg dwd"><div class="sl">DWD</div><div class="sb">Hive/Spark 清洗</div></div>
+          <div class="stg-arrow">→</div>
+          <div class="stg dws"><div class="sl">DWS</div><div class="sb">聚合宽表</div></div>
+          <div class="stg-arrow">→</div>
+          <div class="stg ads"><div class="sl">ADS</div><div class="sb">结果表</div></div>
+        </div>
+      </div>
+
+      <div class="up">↑ <span>加工方向</span> ↑</div>
+
+      <!-- 计算 -->
+      <div class="seg">
+        <div class="seg-hd"><span>计算引擎</span><span class="badge badge--keep">批处理为主</span></div>
+        <div class="seg-body">
+          <span class="node s">Hive / MapReduce</span>
+          <span class="node s">Spark（批）</span>
+          <span class="node s">Flink（可补流）</span>
+          <span class="node muted">调度：T+1 批作业</span>
+        </div>
+      </div>
+
+      <div class="up">↑</div>
+
+      <!-- 存储 -->
+      <div class="seg">
+        <div class="seg-hd"><span>存储底座</span><span class="badge badge--keep">Hadoop 栈</span></div>
+        <div class="seg-body">
+          <span class="node s">HDFS</span>
+          <span class="node s">Hive Metastore</span>
+          <span class="node muted">HBase（可选）</span>
+          <span class="node muted">对象存储（非结构化原始文件）</span>
+        </div>
+      </div>
+
+      <div class="path-note">
+        <b>路径 A 闭环：</b>HDFS/Hive 存储 → Hive/Spark 批计算 → ODS→DWD→DWS→ADS 分层 →
+        结构化结果在分析型数据库获向量列、非结构化切片由 Milvus 原生集合或 External 索引 → 供给共享语义层。
+        <b>向量化是“扩展”出来的，不改变 Hadoop 原有分工。</b>
+      </div>
+    </div>
+
+    <!-- ========== 路径 B ========== -->
+    <div class="path path--b">
+      <div class="path-head">
+        <span class="ph-tag">路径 B · 新建 / 推倒重来</span>
+        <h2>对象存储 + Iceberg 湖仓 + 内建向量化</h2>
+        <p>首约束：不引入第二套存储。对象存储统一承载结构化表与原始对象，查询执行层在同一数据面上统一检索。</p>
+      </div>
+
+      <!-- 向量化扩展 -->
+      <div class="vec-seg">
+        <div class="vec-hd"><span>向量化 · 内建统一</span><span class="badge">路径差异核心</span></div>
+        <div class="vec-grid">
+          <div class="vec-card">
+            <div class="vc-t">结构化 embedding</div>
+            <div class="vc-b">
+              Iceberg 表直接承载业务事实，embedding 作为 <b>Vector 类型列</b>或关联表与结构化列
+              <b>共表、共快照</b>。Doris/StarRocks 在 Iceberg 外表上统一检索。
+            </div>
+            <div class="vc-q">一条 SQL 融合标量、向量与全文。</div>
+          </div>
+          <div class="vec-card">
+            <div class="vc-t">非结构化 embedding</div>
+            <div class="vc-b">
+              原始 PDF/视频留对象存储；embedding 写入 <b>Iceberg/Lance 开放格式</b>，
+              由 <b>LanceDB 湖原生嵌入式</b>检索，高 QPS 再服务化为 Milvus 集群。
+            </div>
+            <div class="vc-q">避免“文件湖 + 向量库 + 数仓”三套系统同步。</div>
+          </div>
+        </div>
+        <div class="mode-tip">
+          <b>模式选择：</b>湖从第一天是事实源且写入节奏可设计为批量 Refresh → External Collections 有结构性理由
+          （治理不分裂、零拷贝）；若智能问数从一开始就要求毫秒级交互，原生集合或湖上原生向量索引更早面对，
+          不把 External 当默认答案强推。
+        </div>
+      </div>
+
+      <div class="up">↑ <span>向量化与结构化表同面供给语义层</span> ↑</div>
+
+      <!-- 数仓分层 -->
+      <div class="seg">
+        <div class="seg-hd"><span>数仓分层 · 流批一体</span><span class="badge badge--replace">分层保留</span></div>
+        <div class="stages">
+          <div class="stg ods"><div class="sl">ODS</div><div class="sb">对象存储入湖</div></div>
+          <div class="stg-arrow">→</div>
+          <div class="stg dwd"><div class="sl">DWD</div><div class="sb">Iceberg 清洗</div></div>
+          <div class="stg-arrow">→</div>
+          <div class="stg dws"><div class="sl">DWS</div><div class="sb">聚合 / 物化视图</div></div>
+          <div class="stg-arrow">→</div>
+          <div class="stg ads"><div class="sl">ADS</div><div class="sb">结果表 / Vector 列</div></div>
+        </div>
+      </div>
+
+      <div class="up">↑ <span>加工方向</span> ↑</div>
+
+      <!-- 计算 -->
+      <div class="seg">
+        <div class="seg-hd"><span>计算与查询执行</span><span class="badge badge--replace">流批一体</span></div>
+        <div class="seg-body">
+          <span class="node s">Flink / Paimon</span>
+          <span class="node s">Spark</span>
+          <span class="node s">Doris / StarRocks / Trino</span>
+          <span class="node v">Milvus External Collections（可选）</span>
+        </div>
+      </div>
+
+      <div class="up">↑</div>
+
+      <!-- 存储 -->
+      <div class="seg">
+        <div class="seg-hd"><span>存储底座</span><span class="badge badge--replace">统一数据面</span></div>
+        <div class="seg-body">
+          <span class="node s">企业级 S3 兼容对象存储</span>
+          <span class="node s">Iceberg / Paimon</span>
+          <span class="node v">Iceberg/Lance 中的 Vector 列或 embedding 文件</span>
+          <span class="node muted">原始 PDF / 视频 / 日志</span>
+        </div>
+      </div>
+
+      <div class="path-note">
+        <b>路径 B 闭环：</b>对象存储 + Iceberg 存储 → Flink/Spark/Doris 计算 → ODS→DWD→DWS→ADS 分层 →
+        embedding 内建在 Iceberg Vector 列或湖上 Lance 格式、由 Doris/LanceDB/Milvus 检索 → 供给共享语义层。
+        <b>向量化是“内建”在统一数据面里的，不引入第三套存储。</b>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footnote">
+    <b>三条判断收束：</b>①语料场景决定载体——业务表就近复用、数仓语料就近分析型引擎、文档切片走独立管道、精确词与关系链必须多通道；
+    ②向量存储模式由写入频率、SLA、治理边界共同决定——原生集合把成本放在副本与双套治理，External 把成本放在冷路径延迟与缓存工程；
+    ③两条路径结构同构、差异收敛——路径 A 外挂扩展、路径 B 内建统一，<b>同一条路径内混合使用两种向量模式，比用一种模式覆盖所有语料更符合工程现实</b>。
+    最终在语义层汇合：指标口径与 embedding 召回必须在同一个执行管道里融合，而不是应用层拼两套系统的结果。
+  </div>
+
+</div>
+</body>
+</html>
