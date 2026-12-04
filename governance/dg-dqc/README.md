@@ -8,7 +8,7 @@
 >
 > **读完能做什么**：选择质量工具，设计最小规则并解释结果。
 
-![元数据、质量与安全](../../images/governance-quality-security.jpg)
+![元数据、质量与安全](../../images/governance/15.jpg)
 
 ---
 

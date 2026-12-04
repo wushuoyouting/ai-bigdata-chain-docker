@@ -8,7 +8,7 @@
 >
 > **读完能做什么**：区分 Ranger 与 Kerberos，按场景查云 IAM 参考。
 
-![元数据、质量与安全](../../images/governance-quality-security.jpg)
+![元数据、质量与安全](../../images/governance/15.jpg)
 
 ---
 

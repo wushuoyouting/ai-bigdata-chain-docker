@@ -8,7 +8,7 @@
 >
 > **读完能做什么**：区分调度系统与计算引擎，按目录进入练习。
 
-![工作流调度](../images/workflow-scheduling.jpg)
+![工作流调度](../images/scheduling/14.jpg)
 
 ---
 

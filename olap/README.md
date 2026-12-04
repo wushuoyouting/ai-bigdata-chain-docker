@@ -8,9 +8,9 @@
 >
 > **读完能做什么**：区分分析数据库、分布式 SQL 引擎与搜索分析组件。
 
-![OLTP 与 OLAP 区别](../images/oltp-and-olap.jpg)
+![OLTP 与 OLAP 区别](../images/olap/11.jpg)
 
-![数据查询与服务层](../images/query-service-layer.jpg)
+![数据查询与服务层](../images/olap/12.jpg)
 
 ---
 
