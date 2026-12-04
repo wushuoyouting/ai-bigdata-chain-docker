@@ -10,9 +10,6 @@
 >
 > **读完能做什么**：找到组件，按教程部署，按约定维护。
 
-[![GitHub Stars](https://img.shields.io/github/stars/wushuoyouting/bigdata-docker-stack?style=social&label=Star)](https://github.com/wushuoyouting/bigdata-docker-stack/stargazers)
-[![GitHub Watchers](https://img.shields.io/github/watchers/wushuoyouting/bigdata-docker-stack?style=social&label=Watch)](https://github.com/wushuoyouting/bigdata-docker-stack/watchers)
-
 ---
 
 ## 一、项目边界
@@ -25,7 +22,7 @@
 
 **文档分工**：基本原理讲取舍。安装教程带部署。基本使用讲操作。外部对接讲联动。
 
-> 实测环境为 macOS 与 Docker Desktop。安装教程文件名带 -mac 后缀。数据目录与日志不进仓库。所有 .env 随仓库发布，仅用于本机容器。
+> 实测环境为 Docker Desktop。安装教程文件名带 -mac/win 后缀。数据目录与日志不进仓库。所有 .env 随仓库发布，仅用于本机容器。
 
 ## 二、快速开始
 
@@ -62,38 +59,23 @@ docker network inspect whd-net >/dev/null 2>&1 || \
 
 | 功能域 | 目录 | 组件 |
 | --- | --- | --- |
-| 对象存储 | object-storage | [minio](object-storage/minio)、[garage](object-storage/garage)、[seaweedfs](object-storage/seaweedfs) |
-| 消息总线 | messaging | [kafka](messaging/kafka) |
+| 对象存储 | object-storage | [minio](object-storage/minio)、[garage](object-storage/garage)、[seaweedfs](object-storage/seaweedfs)、[rustfs](object-storage/rustfs) |
+| 消息总线 | messaging | [kafka](messaging/kafka)、[pulsar](messaging/pulsar)、[rocketmq](messaging/rocketmq) |
 | 流计算 | streaming | [flink](streaming/flink)、[fluss](streaming/fluss)、[spark](streaming/spark) |
-| 分析查询 | olap | [doris](olap/doris)、[starrocks](olap/starrocks)、[clickhouse](olap/clickhouse) |
-| 可视化 | bi | [superset](bi/superset) |
+| 分析查询 | olap | [doris](olap/doris)、[starrocks](olap/starrocks)、[clickhouse](olap/clickhouse)、[trino](olap/trino)、[prestodb](olap/prestodb)、[impala](olap/impala)、[elasticsearch](olap/elasticsearch)、[opensearch](olap/opensearch)、[duckdb](olap/duckdb) |
+| 可视化 | bi | [superset](bi/superset)、[metabase](bi/metabase) |
 | 数据集成 | integration | [seatunnel](integration/seatunnel) |
-| 数据开发 | development | [dinky](development/dinky) |
-| 湖仓表格式 | table-formats | [paimon](table-formats/paimon)、[iceberg](table-formats/iceberg)、[hudi](table-formats/hudi)、[delta](table-formats/delta) |
+| 数据开发 | development | [dinky](development/dinky)、[dbt](development/dbt) |
+| 湖仓表格式 | table-formats | [paimon](table-formats/paimon)、[iceberg](table-formats/iceberg)、[hudi](table-formats/hudi)、[delta](table-formats/delta)、[lance](table-formats/lance) |
 | 向量检索 | vector | [milvus](vector/milvus)、[pgvector](vector/pgvector) |
-| 调度编排 | scheduling | [dolphinscheduler](scheduling/dolphinscheduler) |
-| 智能工具 | ai | [mineru](ai/mineru) |
-| 选型参考 | references | [stable-combinations](references/stable-combinations)、[向量检索选型](references/vector-search/向量检索选型.md) |
+| 调度编排 | scheduling | [dolphinscheduler](scheduling/dolphinscheduler)、[airflow](scheduling/airflow) |
+| 智能工具 | ai | [mineru](ai/mineru)、[ray](ai/ray)、[bge-m3](ai/bge-m3)、[clip](ai/clip)、[whisper](ai/whisper)、[pytorch](ai/pytorch)、[tensorflow](ai/tensorflow)、[mlflow](ai/mlflow)、[kubeflow](ai/kubeflow)、[spark-mllib](ai/spark-mllib) |
+| 数据治理 | governance | [dg-meta](governance/dg-meta)、[dg-dqc](governance/dg-dqc)、[dg-safe](governance/dg-safe) |
+| 运维可观测 | ops | [yarn](ops/yarn)、[kubernetes](ops/kubernetes)、[zookeeper](ops/zookeeper)、[etcd](ops/etcd)、[prometheus](ops/prometheus)、[grafana](ops/grafana)、[opentelemetry](ops/opentelemetry) |
+| 图片资源 | images | [图片清单](images/README.md) |
+| 选型参考 | references | [stable-combinations](references/stable-combinations)、[向量检索选型](references/vector-search/向量检索选型.md)、[大数据架构模式](references/大数据架构模式.md)、[数仓分层](references/数仓分层.md)、[组件覆盖率](references/组件覆盖率.md) |
 
-garage、seaweedfs 的教程待补。hudi 与 delta 的教程待补。pgvector 为宿主 PostgreSQL 复用形态，不启动容器。读者按目录内实际文件学习。
-
-## 四、学习路径
-
-初学者按下面顺序练手。
-
-| 顺序 | 组件 | 练什么 |
-| --- | --- | --- |
-| ① | MinIO | 对象存储与路径风格访问 |
-| ② | Kafka | 主题创建与消息收发 |
-| ③ | Flink | SQL 作业与 checkpoint |
-| ④ | Doris | 建表导入与 OLAP 查询 |
-| ⑤ | ClickHouse | 列存与 MergeTree |
-| ⑥ | Paimon | 湖表读写与合并 |
-| ⑦ | Spark | 批处理与 Spark SQL |
-| ⑧ | pgvector | 建表与相似度查询 |
-| ⑨ | Milvus | 集合管理与向量检索 |
-
-每步先读基本原理，再按安装教程部署，最后用基本使用练习。
+garage、seaweedfs 的教程待补。hudi 与 delta 的教程待补。pgvector 为宿主 PostgreSQL 复用形态，不启动容器。新增组件为草案教程，命令尚未实测，正文逐篇标注。integration 只保留 SeaTunnel。streaming 只保留 Flink、Fluss 与 Spark。scheduling 只保留 DolphinScheduler 与 Airflow。未建目录的组件写进各域 README 的参考表。读者按目录内实际文件学习。
 
 ## 五、文档结构
 
@@ -178,7 +160,41 @@ Doris 编排文件随仓库发布。路径为 olap/doris/docker-compose.whd.yml�
 
 所有命令从项目根目录执行。读者先执行 cd bigdata-docker-stack。
 
-文档正文只写仓库相对路径。Docker 命令的宿主路径写 $(pwd)/ 加相对路径。禁止写个人主目录下的绝对路径。仓库外路径写成占位符或 ~ 开头。安装教程引用写带 -mac 后缀的文件名。
+#### 6.6.1 $(pwd) 的含义
+
+$(pwd) 是 shell 的命令替换。pwd 打印当前目录的绝对路径。外层 $() 把这段输出贴回命令。所以 $(pwd)/streaming/spark/events 等于当前目录拼上 /streaming/spark/events。
+
+结果随当前目录变化。当前目录是仓库根时，路径正确。当前目录是 streaming/spark 时，路径变成 streaming/spark/streaming/spark/events，该目录不存在。
+
+错误路径不一定立刻报错。Docker 遇到不存在的绑定挂载源时先建空目录，命令照常返回成功。事后看到 events 为空，数据其实写进了错误位置。删除容器后错误目录仍留在宿主上。
+
+| 场景 | 写法 | 说明 |
+| --- | --- | --- |
+| 建目录、改权限、查看文件 | streaming/spark/events | 纯仓库相对路径，目录不存在会直接报错 |
+| docker run 的挂载源 | "$(pwd)/streaming/spark/events" | 挂载源用宿主绝对路径，双引号防空格拆分 |
+| 需要宿主绝对路径的代码块 | 首行执行 cd "$(git rev-parse --show-toplevel)" | 从任意子目录锚定回仓库根，后续 $(pwd) 才成立 |
+
+示例。
+
+```bash
+cd "$(git rev-parse --show-toplevel)"
+
+mkdir -p streaming/spark/{conf,jars,events,warehouse}
+chmod 777 streaming/spark/events streaming/spark/warehouse
+
+docker run -d --name spark \
+  -v "$(pwd)/streaming/spark/events:/opt/spark/events" \
+  -v "$(pwd)/streaming/spark/warehouse:/opt/spark/warehouse" \
+  apache/spark:3.5.10
+```
+
+未安装 git 时，首行改成 cd 加克隆目录路径。
+
+#### 6.6.2 写法边界
+
+文档正文只写仓库相对路径。挂载源不用相对路径写。-v ./streaming/spark/events:/opt/spark/events 在本机 Docker 29 能挂载成功。当前目录不对时，Docker 同样静默建空目录，事后更难发现。
+
+禁止写个人主目录下的绝对路径。仓库外路径写成占位符或 ~ 开头。安装教程引用写带 -mac 后缀的文件名。
 
 ## 七、形态定义
 
@@ -192,7 +208,7 @@ Doris 编排文件随仓库发布。路径为 olap/doris/docker-compose.whd.yml�
 
 ## 八、支持本项目
 
-本仓库面向个人学习场景，所有教程来自本机实测。组件目录已覆盖二十一个，后续按六章教程结构持续补齐。
+本仓库面向个人学习场景。已有教程来自本机实测，新增组件为未实测草案。组件目录按六章教程结构持续补齐。
 
 如果这个仓库帮你少走了弯路，欢迎点一个 Star。这是对作者最直接的反馈，也方便你从 GitHub 收藏列表再次找到它。
 
