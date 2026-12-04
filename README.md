@@ -1,12 +1,12 @@
 > **如果本仓库对你有帮助，点 [Star](https://github.com/wushuoyouting/ai-bigdata-docker/stargazers)、点 [Watch](https://github.com/wushuoyouting/ai-bigdata-docker/watchers)、提 [Issue](https://github.com/wushuoyouting/ai-bigdata-docker/issues) 支持本项目。**
 
-# 大数据容器栈
+# AI 大数据容器栈
 
-> **一句话定位**：本仓库用 Docker 部署大数据组件。面向个人电脑学习与验证。
+> **一句话定位**：本仓库用 Docker 部署 AI 与大数据组件。面向个人电脑学习与验证。
 
 > **本文解决什么**：给出组件导航、学习路径与维护约定。
 >
-> **适用谁**：在本机练习大数据组件的初学者。
+> **适用谁**：在本机使用Docker学习实践AI和大数据组件的用户。
 >
 > **读完能做什么**：找到组件，按教程部署，按约定维护。
 
@@ -43,7 +43,7 @@ pwd
 
 预期输出：pwd = /Users/wenhuadong/ai-bigdata-docker
 
-该路径就是 Docker 的宿主目录。后续各组件命令里的 $(pwd) 都指它。
+该路径就是 Docker 的宿主目录。后续各组件命令里的 $(pwd) 都指它。也可以直接进入该目录进行操作。
 
 > **注意**：输出不是克隆目录时，先 cd 回克隆目录。目录多一层或少一层，挂载路径跟着错。Docker 不报错，只在错误位置建空目录。
 
@@ -91,21 +91,18 @@ cd "$(git rev-parse --show-toplevel)"
 | 图片资源 | images | [图片清单](images/README.md) |
 | 选型参考 | references | [stable-combinations](references/stable-combinations)、[向量检索选型](references/vector-search/向量检索选型.md)、[大数据架构模式](references/大数据架构模式.md)、[数仓分层](references/数仓分层.md)、[组件覆盖率](references/组件覆盖率.md) |
 
-garage、seaweedfs 的教程待补。hudi 与 delta 的教程待补。pgvector 为宿主 PostgreSQL 复用形态，不启动容器。新增组件为草案教程，命令尚未实测，正文逐篇标注。integration 只保留 SeaTunnel。streaming 只保留 Flink、Fluss 与 Spark。scheduling 只保留 DolphinScheduler 与 Airflow。未建目录的组件写进各域 README 的参考表。读者按目录内实际文件学习。
-
 ## 五、文档结构
 
-组件根目录放职责文档与导航。ClickHouse 与 Iceberg 按版本分目录。目录名用 install。
+组件根目录放职责文档与导航。
 
 | 文档 | 回答什么 |
 | --- | --- |
 | README.md | 组件定位、基线、端口与目录 |
 | 基本原理.md | 为什么这样设计 |
-| 安装教程-mac.md | 怎么装、怎么验收 |
 | 基本使用.md | 装完后怎么操作 |
-| 外部对接.md | 与其他组件怎么联动 |
+| install | 怎么装、怎么验收 |
 
-目录示意。
+目录示意：
 
 ```text
 $pwd/olap/clickhouse/
@@ -119,13 +116,34 @@ $pwd/olap/clickhouse/
 
 部分组件的文档还不完整。读者按目录内实际文件学习。
 
+## 5.1 项目说明入口 code-wiki
+
+[code-wiki/](code-wiki) 是本仓库的全局说明目录，面向初次接触本仓库的用户与其 AI 助手。读完即可建立对整个项目的全局认知，不需要逐个组件翻文档。
+
+| 文档 | 回答什么 |
+| --- | --- |
+| [code-wiki/README.md](code-wiki/README.md) | 索引、快速事实卡与阅读路径 |
+| 01~08 八篇主文档 | 项目总览、整体架构、目录结构、关键脚本、依赖与端口、配置基线、运维手册、验收排障 |
+| components/ | 核心组件的结构化整理 |
+| appendix/ | 自检脚本、地址回填表与历史交付物 |
+
+与根 README 的分工：根 README 面向使用者，回答装什么、去哪装；code-wiki 面向全局认知，回答架构怎么连、规则是什么、出问题查哪里。code-wiki 内容随仓库演进定期更新，基线变更时同步提交。
+
 ## 六、维护约定
 
 ### 6.1 目录命名
 
 文件夹名统一小写英文。禁止大写字母与中文目录名。版本号用 v 加数字。形态名只用三种取值。standalone 表示单机。pseudo-cluster 表示伪集群。cluster 表示集群。
 
-安装教程文件名以 -mac 结尾。正文写明 macOS 与 Docker Desktop。教程只记录本机安装流程。
+| 形态   | 实例数   | 机器数 | 用途                |
+| ------ | -------- | ------ | ------------------- |
+| 单机   | 一个进程 | 一台   | 功能验证与 SQL 调试 |
+| 伪集群 | 多个进程 | 一台   | 验证多角色协作      |
+| 集群   | 多个进程 | 多台   | 生产部署与容量测试  |
+
+端口按形态分配。分配前查询现有占用。每种形态使用独立数据目录，目录名带形态后缀。
+
+安装教程文件名以 -mac/win 结尾。正文写明 macOS/Windows 与 Docker Desktop。教程只记录本机安装教程/基本使用/基本原理。
 
 ### 6.2 教程结构
 
@@ -154,13 +172,6 @@ $pwd/olap/clickhouse/
 | 运行时数据 | olap/doris/volumes、messaging/kafka/data、vector/milvus/volumes |
 | 日志 | 所有 .log 文件 |
 | 大依赖包与本地配置 | 所有 .jar、非 Doris 的 docker-compose.whd.yml |
-| 本机运维档案 | code-wiki |
-
-所有 .env 与 .env.example 随仓库发布。口令值仅用于本机容器。文档正文用占位符。真值不写进 .md 文件。
-
-Doris 保留六个空目录。前三个目录为 be、fe、data。后三个目录为 volumes、jar、jdbc_drivers。各目录用 .gitkeep 占位。目录内数据文件与 jar 排除。
-
-Doris 编排文件随仓库发布。路径为 olap/doris/docker-compose.whd.yml。其他组件编排文件只在本地保留。code-wiki 只在本地保留。
 
 ### 6.4 写作基线
 
@@ -172,51 +183,7 @@ Doris 编排文件随仓库发布。路径为 olap/doris/docker-compose.whd.yml�
 
 提交前用 git status 核对暂存范围。确认没有把排除内容带进仓库。
 
-### 6.6 路径约定
-
-所有命令从仓库根目录执行。pwd 的输出就是 Docker 宿主目录。命令里的 $(pwd)/相对路径 因此指向克隆目录下的组件路径。
-
-在组件目录里执行命令时，$(pwd) 变成组件目录，路径多拼一层。代码块首行加下面这行，回到仓库根。
-
-```bash
-cd "$(git rev-parse --show-toplevel)"
-```
-
-| 场景 | 写法 | 说明 |
-| --- | --- | --- |
-| 建目录、改权限、查看文件 | streaming/spark/events | 纯仓库相对路径，目录不存在会直接报错 |
-| docker run 的挂载源 | "$(pwd)/streaming/spark/events" | 挂载源用宿主绝对路径，双引号防空格拆分 |
-| 在组件目录里执行 | 首行 cd "$(git rev-parse --show-toplevel)" | 从任意子目录回到仓库根 |
-
-示例。
-
-```bash
-cd "$(git rev-parse --show-toplevel)"
-
-mkdir -p streaming/spark/{conf,jars,events,warehouse}
-chmod 777 streaming/spark/events streaming/spark/warehouse
-
-docker run -d --name spark \
-  -v "$(pwd)/streaming/spark/events:/opt/spark/events" \
-  -v "$(pwd)/streaming/spark/warehouse:/opt/spark/warehouse" \
-  apache/spark:3.5.10
-```
-
-文档正文只写仓库相对路径。挂载源不用相对路径写。Docker 对不存在的挂载源静默建空目录，命令仍返回成功。
-
-禁止写个人主目录下的绝对路径。仓库外路径写成占位符或 ~ 开头。安装教程引用写带 -mac 后缀的文件名。
-
-## 七、形态定义
-
-| 形态 | 实例数 | 机器数 | 用途 |
-| --- | --- | --- | --- |
-| 单机 | 一个进程 | 一台 | 功能验证与 SQL 调试 |
-| 伪集群 | 多个进程 | 一台 | 验证多角色协作 |
-| 集群 | 多个进程 | 多台 | 生产部署与容量测试 |
-
-端口按形态分配。分配前查询现有占用。每种形态使用独立数据目录，目录名带形态后缀。
-
-## 八、支持本项目
+## 七、支持本项目
 
 本仓库面向个人学习场景。已有教程来自本机实测，新增组件为未实测草案。组件目录按六章教程结构持续补齐。
 
