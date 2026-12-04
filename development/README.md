@@ -8,7 +8,7 @@
 >
 > **读完能做什么**：区分 dbt 与 Dinky 的职责，进入对应目录练习。
 
-![数据计算与加工层](../images/streaming/08.jpg)
+![数据计算与加工层](../images/streaming/00.jpg)
 
 ---
 

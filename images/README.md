@@ -21,7 +21,7 @@
 | 抓取日期 | 2026-12-03 |
 | 图片数量 | 24 |
 | 文件格式 | JPEG |
-| 编号规则 | 两位数字等于原文出现顺序 |
+| 编号规则 | 各目录内从 0 开始顺延，两位数字 |
 
 图片按文章出现顺序抓取。原文水印与内容保持原样。图片只用于本仓学习文档，不修改图片内容。
 
@@ -29,47 +29,47 @@
 
 ```text
 images/
-├── references/     # 架构模式与总览图：01~04、18~24
-├── integration/    # 数据采集与同步：05
-├── messaging/      # 消息总线：06
-├── object-storage/ # 存储与数据湖：07
-├── streaming/      # 流计算：08~10
-├── olap/           # 分析查询：11~12
-├── bi/             # 可视化：13
-├── scheduling/     # 调度：14
-├── governance/     # 治理：15
-├── ops/            # 运维可观测：16
-└── ai/             # 智能工具：17
+├── references/     # 架构模式与总览图：00~10
+├── integration/    # 数据采集与同步：00
+├── messaging/      # 消息总线：00
+├── object-storage/ # 存储与数据湖：00
+├── streaming/      # 流计算：00~02
+├── olap/           # 分析查询：00~01
+├── bi/             # 可视化：00
+├── scheduling/     # 调度：00
+├── governance/     # 治理：00
+├── ops/            # 运维可观测：00
+└── ai/             # 智能工具：00
 ```
 
 ## 三、图片清单
 
 | 编号 | 文件 | 内容 | 使用文档 |
 | --- | --- | --- | --- |
-| 01 | references/01.jpg | 文章封面图 | references/大数据架构模式.md |
-| 02 | references/02.jpg | 实时销售大屏链路 | references/大数据架构模式.md |
-| 03 | references/03.jpg | 大数据技术架构总览 | references/大数据架构模式.md、references/组件覆盖率.md |
-| 04 | references/04.jpg | 数据源层 | references/组件覆盖率.md |
-| 05 | integration/05.jpg | 数据采集与同步层 | integration/README.md |
-| 06 | messaging/06.jpg | Kafka 概念 | messaging/README.md |
-| 07 | object-storage/07.jpg | 存储与数据湖层 | object-storage/README.md、table-formats/README.md、table-formats/总介绍.md |
-| 08 | streaming/08.jpg | 数据计算与加工层 | streaming/README.md、development/README.md |
-| 09 | streaming/09.jpg | Spark 与 Flink 分工 | streaming/README.md |
-| 10 | streaming/10.jpg | 流计算关键概念 | streaming/README.md |
-| 11 | olap/11.jpg | OLTP 与 OLAP 区别 | olap/README.md |
-| 12 | olap/12.jpg | 数据查询与服务层 | olap/README.md |
-| 13 | bi/13.jpg | 数据应用与可视化层 | bi/README.md |
-| 14 | scheduling/14.jpg | 工作流调度 | scheduling/README.md |
-| 15 | governance/15.jpg | 元数据、质量与安全 | governance/README.md、governance/dg-dqc/README.md、governance/dg-safe/README.md |
-| 16 | ops/16.jpg | 资源管理与可观测 | ops/README.md |
-| 17 | ai/17.jpg | AI 与机器学习 | ai/README.md |
-| 18 | references/18.jpg | 四种架构总览 | references/大数据架构模式.md |
-| 19 | references/19.jpg | 离线数仓架构 | references/大数据架构模式.md |
-| 20 | references/20.jpg | 实时数据架构 | references/大数据架构模式.md |
-| 21 | references/21.jpg | 湖仓一体架构 | references/大数据架构模式.md |
-| 22 | references/22.jpg | 云原生数仓架构 | references/大数据架构模式.md |
-| 23 | references/23.jpg | ODS、DWD、DWS、ADS、DIM 分层 | references/数仓分层.md |
-| 24 | references/24.jpg | 完整技术架构汇总 | references/大数据架构模式.md |
+| 00 | references/00.jpg | 文章封面图 | references/大数据架构模式.md |
+| 01 | references/01.jpg | 实时销售大屏链路 | references/大数据架构模式.md |
+| 02 | references/02.jpg | 大数据技术架构总览 | references/大数据架构模式.md、references/组件覆盖率.md |
+| 03 | references/03.jpg | 数据源层 | references/组件覆盖率.md |
+| 04 | references/04.jpg | 四种架构总览 | references/大数据架构模式.md |
+| 05 | references/05.jpg | 离线数仓架构 | references/大数据架构模式.md |
+| 06 | references/06.jpg | 实时数据架构 | references/大数据架构模式.md |
+| 07 | references/07.jpg | 湖仓一体架构 | references/大数据架构模式.md |
+| 08 | references/08.jpg | 云原生数仓架构 | references/大数据架构模式.md |
+| 09 | references/09.jpg | ODS、DWD、DWS、ADS、DIM 分层 | references/数仓分层.md |
+| 10 | references/10.jpg | 完整技术架构汇总 | references/大数据架构模式.md |
+| 00 | integration/00.jpg | 数据采集与同步层 | integration/README.md |
+| 00 | messaging/00.jpg | Kafka 概念 | messaging/README.md |
+| 00 | object-storage/00.jpg | 存储与数据湖层 | object-storage/README.md、table-formats/README.md、table-formats/总介绍.md |
+| 00 | streaming/00.jpg | 数据计算与加工层 | streaming/README.md、development/README.md |
+| 01 | streaming/01.jpg | Spark 与 Flink 分工 | streaming/README.md |
+| 02 | streaming/02.jpg | 流计算关键概念 | streaming/README.md |
+| 00 | olap/00.jpg | OLTP 与 OLAP 区别 | olap/README.md |
+| 01 | olap/01.jpg | 数据查询与服务层 | olap/README.md |
+| 00 | bi/00.jpg | 数据应用与可视化层 | bi/README.md |
+| 00 | scheduling/00.jpg | 工作流调度 | scheduling/README.md |
+| 00 | governance/00.jpg | 元数据、质量与安全 | governance/README.md、governance/dg-dqc/README.md、governance/dg-safe/README.md |
+| 00 | ops/00.jpg | 资源管理与可观测 | ops/README.md |
+| 00 | ai/00.jpg | AI 与机器学习 | ai/README.md |
 
 ## 四、引用规则
 
@@ -88,9 +88,9 @@ Markdown 图片使用相对路径。路径中的域目录与编号对齐本清�
 
 ① 确定归属域，域目录名与仓库一级目录同名。
 
-② 编号顺延本域现有最大号，两位数字命名。
+② 编号从 0 开始，顺延本目录现有最大号，两位数字命名。
 
-③ 在本清单表补一行，写明编号、内容与使用文档。
+③ 在本清单表补一行，写明目录、编号、内容与使用文档。
 
 ④ 文档按第四节规则写相对路径。
 
@@ -98,6 +98,6 @@ Markdown 图片使用相对路径。路径中的域目录与编号对齐本清�
 
 ① 图片按功能域分子目录，文件名用两位编号。
 
-② 编号继承原文出现顺序，追溯以本清单为准。
+② 各目录内编号从 0 开始顺延，追溯以本清单为准。
 
 ③ 文档按相对路径引用图片。

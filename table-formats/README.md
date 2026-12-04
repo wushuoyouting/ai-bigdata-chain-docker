@@ -8,7 +8,7 @@
 >
 > **读完能做什么**：区分存储、文件格式与表格式，进入对应目录练习。
 
-![存储与数据湖层](../images/object-storage/07.jpg)
+![存储与数据湖层](../images/object-storage/00.jpg)
 
 ---
 

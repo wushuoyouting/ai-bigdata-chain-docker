@@ -8,7 +8,7 @@
 >
 > **读完能做什么**：区分 Kafka、Pulsar 与 RocketMQ，按目录进入练习。
 
-![Kafka 概念](../images/messaging/06.jpg)
+![Kafka 概念](../images/messaging/00.jpg)
 
 ---
 

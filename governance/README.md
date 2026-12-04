@@ -8,7 +8,7 @@
 >
 > **读完能做什么**：按能力找到对应目录，区分治理系统与 Catalog 的职责。
 
-![元数据、质量与安全](../images/governance/15.jpg)
+![元数据、质量与安全](../images/governance/00.jpg)
 
 ---
 

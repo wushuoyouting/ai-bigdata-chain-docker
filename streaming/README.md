@@ -8,11 +8,11 @@
 >
 > **读完能做什么**：理解 Spark 与 Flink 的分工，按目录进入练习。
 
-![数据计算与加工层](../images/streaming/08.jpg)
+![数据计算与加工层](../images/streaming/00.jpg)
 
-![Spark 与 Flink 分工](../images/streaming/09.jpg)
+![Spark 与 Flink 分工](../images/streaming/01.jpg)
 
-![流计算关键概念](../images/streaming/10.jpg)
+![流计算关键概念](../images/streaming/02.jpg)
 
 ---
 
