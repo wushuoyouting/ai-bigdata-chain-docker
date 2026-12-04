@@ -1,4 +1,4 @@
-> **如果本仓库对你有帮助，点 [Star](https://github.com/wushuoyouting/bigdata-docker-stack/stargazers)、点 [Watch](https://github.com/wushuoyouting/bigdata-docker-stack/watchers)、提 [Issue](https://github.com/wushuoyouting/bigdata-docker-stack/issues) 支持本项目。**
+> **如果本仓库对你有帮助，点 [Star](https://github.com/wushuoyouting/ai-bigdata-docker/stargazers)、点 [Watch](https://github.com/wushuoyouting/ai-bigdata-docker/watchers)、提 [Issue](https://github.com/wushuoyouting/ai-bigdata-docker/issues) 支持本项目。**
 
 # 大数据容器栈
 
@@ -31,8 +31,8 @@
 ② 克隆仓库并进入克隆目录。
 
 ```bash
-git clone https://github.com/wushuoyouting/bigdata-docker-stack.git
-cd bigdata-docker-stack
+git clone https://github.com/wushuoyouting/ai-bigdata-docker.git
+cd ai-bigdata-docker
 ```
 
 ③ 执行 pwd 确认 Docker 宿主目录。这一步决定后面所有命令是否正确。
@@ -41,7 +41,9 @@ cd bigdata-docker-stack
 pwd
 ```
 
-预期输出：克隆目录的绝对路径。该路径就是 Docker 的宿主目录。各组件命令里的 $(pwd) 都指它。
+预期输出：pwd = /Users/wenhuadong/ai-bigdata-docker
+
+该路径就是 Docker 的宿主目录。后续各组件命令里的 $(pwd) 都指它。
 
 > **注意**：输出不是克隆目录时，先 cd 回克隆目录。目录多一层或少一层，挂载路径跟着错。Docker 不报错，只在错误位置建空目录。
 
@@ -106,7 +108,7 @@ garage、seaweedfs 的教程待补。hudi 与 delta 的教程待补。pgvector �
 目录示意。
 
 ```text
-clickhouse/
+$pwd/olap/clickhouse/
 ├── README.md
 ├── 基本原理.md
 ├── 基本使用.md
