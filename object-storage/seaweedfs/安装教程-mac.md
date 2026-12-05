@@ -70,9 +70,6 @@ WebDAV 7333 与 Iceberg REST 8181 不映射宿主。
 gRPC 端口不映射宿主。
 容器间通信走 whd-net。
 五个宿主端口未登记占用。
-历史组件占用的 18080 归 Kafbat UI。
-18081 归 SeaTunnel。
-SeaweedFS 不再使用这两个端口。
 
 ④ 确认容器名空闲。
 
@@ -82,15 +79,15 @@ docker ps -a --format '{{.Names}}' | grep '^seaweedfs$'
 
 预期输出：无行。
 
-⑤ 查询固定 IP 占用。
+⑤ 查 code-wiki 分配表取号。
 
-```bash
-docker network inspect whd-net --format '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{println}}{{end}}'
-```
+打开 code-wiki/06-配置基线与例外.md 的 IP 分配表，核对 172.30.0.23 已登记给 SeaweedFS。
+新组件从表内最大已登记号顺延取最小空号。
+取号后先登记 code-wiki 的 06、02、05 三张表，再执行安装命令。
 
-预期输出：无行包含 172.30.0.23。
-RustFS 已占 .22。
-SeaweedFS 按新常驻组件规则顺延取 .23。
+不要用 docker network inspect 判断地址空闲。
+本机不会同时启动全部容器，未启动的容器不出现在输出里。
+按实时输出取号会撞已登记地址。
 
 ## 三、安装步骤
 

@@ -483,7 +483,7 @@ docker exec ds-standalone bash -c 'echo > /dev/tcp/doris-fe/9030 && echo OK'
 ```text
 # 示意片段（不是可直接执行的命令）：各自 docker run 一律带这三个参数
   --network whd-net --network-alias <组件别名>
-  --ip 172.30.0.<新常驻组件从 .19 起顺延取号并登记>
+  --ip 172.30.0.<新常驻组件从 .25 起顺延取号并登记>
 ```
 
 | 组件 | 别名 | 谁访问 |

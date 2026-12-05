@@ -54,7 +54,7 @@ ls -ld $(pwd)/streaming/flink/checkpoints/
 | --- | --- | --- |
 | 8081 | 空闲或仅旧 flink 占用 | 停旧容器后复查 |
 | 旧容器 | flink-jobmanager、flink-taskmanager 不存在 | 执行 docker rm -f 两个旧容器名 |
-| whd-net | 存在，172.30.0.14 未被占用 | 占用时换一个 .10 以后的地址 |
+| whd-net | 存在，172.30.0.14 已登记 | 按 code-wiki 分配表核对；冲突时先改表再重建 |
 | 镜像架构 | linux/arm64 | amd64 时加 --platform linux/amd64 |
 | checkpoints/ | 目录存在 | mkdir -p 创建 |
 

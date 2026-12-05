@@ -56,7 +56,7 @@ psql -h 127.0.0.1 -U root -d postgres -c 'select current_user, version();' | hea
 | 8181 与 8182 | 空闲 | 冲突时只改映射左侧宿主端口 |
 | MinIO 容器 | 状态 Up，监听 9000 | 按 MinIO 安装教程启动 |
 | whd-net | 存在，含 minio | 不存在时按根 README 创建，不要删了重建 |
-| 静态 IP | .4 未被占用 | 核对占用容器，换空闲地址并同步全文 |
+| 静态 IP | .4 已登记 | 按 code-wiki 分配表核对；冲突时先改表再重建 |
 | PostgreSQL | 能连，用户有建库权限 | 启动 Homebrew PostgreSQL 或换有权限的账号 |
 
 > Polaris 容器在 whd-net 内访问宿主 PG。宿主 PG 只监听 127.0.0.1，URL 必须写 host.docker.internal:5432，不能写 localhost。

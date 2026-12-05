@@ -52,7 +52,7 @@ docker manifest inspect clickhouse/clickhouse-server:26.8.40.7 \
 | 19000 | 空闲 | 换未占端口，并同步映射与连接地址 |
 | 9000 | 被 MinIO 占用 | 不映射宿主 9000 |
 | 旧容器 | 无同名 clickhouse | 执行 docker rm -f clickhouse |
-| whd-net | 存在，172.30.0.20 未被占用 | 换 .20 之后的未用地址 |
+| whd-net | 存在，172.30.0.20 已登记 | 按 code-wiki 分配表核对；冲突时先改表再重建 |
 | 镜像标签 | 输出标签可达 | 按 LTS 通道重新核对版本号 |
 
 > **注意**：26.8.40.7 已实测可拉取，摘要 sha256:6d462904f276。若 manifest 检查输出标签不可达，先核对仓库标签与 arm64 架构。

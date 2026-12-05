@@ -54,7 +54,7 @@ mkdir -p $(pwd)/integration/seatunnel/jobs && echo 'jobs 目录就绪'
 | --- | --- | --- |
 | 18081 | 空闲 | 停掉占用进程后复查 |
 | 旧容器 | 无同名 seatunnel | docker rm -f seatunnel |
-| whd-net | 存在，172.30.0.19 未被占用 | 占用时换一个 .19 以后的地址 |
+| whd-net | 存在，172.30.0.19 已登记 | 按 code-wiki 分配表核对；冲突时先改表再重建 |
 | 镜像架构 | linux/arm64 | amd64 时加 --platform linux/amd64 |
 | jobs/ | 目录存在 | mkdir -p 创建 |
 

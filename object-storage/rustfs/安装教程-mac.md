@@ -64,48 +64,23 @@ docker ps -a --format '{{.Names}}' | grep '^rustfs$'
 
 预期输出：无行。
 
-⑤ 查询固定 IP 占用。
+⑤ 查 code-wiki 分配表取号。
 
-```bash
-docker network inspect whd-net --format '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{println}}{{end}}'
-```
+打开 code-wiki/06-配置基线与例外.md 的 IP 分配表，核对 172.30.0.22 已登记给 RustFS。新组件从表内最大已登记号顺延取最小空号。取号后先登记 code-wiki 的 06、02、05 三张表，再执行安装命令。
 
-预期输出：无行包含 172.30.0.22。
-下表为 whd-net 分配基线。
-RustFS 按新常驻组件规则取 .22。
-
-| 地址 | 用途 | 类型 |
-| --- | --- | --- |
-| 172.30.0.1 | 网关 | Docker |
-| .2 | DolphinScheduler | 静态 |
-| .3 | MinIO | 静态 |
-| .4 | Iceberg / Polaris | 静态 |
-| .5 / .6 / .7 | Paimon / Hudi / Delta | 逻辑占号，不启容器 |
-| .8 / .9 | Doris FE / BE | 静态 |
-| .10 | StarRocks | 静态 |
-| .11 | Kafka | 静态 |
-| .12 | Kafbat UI | 静态 |
-| .13 | Fluss | 静态 |
-| .14 | Flink | 静态 |
-| .16 | Dinky | 静态 |
-| .17 | Superset | 静态 |
-| .18 | Mineru | 静态 |
-| .19 | SeaTunnel | 静态 |
-| .20 | ClickHouse | 静态 |
-| .21 | Spark | 静态 |
-| .22 | RustFS | 静态，本组件 |
-| .23 ~ .99 | 新常驻组件预留 | 登记后顺延取号 |
-| .100 ~ .199 | 临时 / 调试容器 | 显式取号，随用随删 |
-| .200 ~ .219 | 有状态组件预留 | 登记后使用 |
-| .220 ~ .239 | 数据库 / 元数据库预留 | 登记后使用 |
-| .240 ~ .254 | 保留不分配 | 不使用 |
-
-Milvus 的 standalone 与 etcd 使用动态分配。
-临时容器显式指定 .100 ~ .199 段地址。
+不要用 docker network inspect 判断地址空闲。本机不会同时启动全部容器，未启动的容器不出现在输出里。按实时输出取号会撞已登记地址。
 
 ## 三、安装步骤
 
-### 3.1 建目录
+### 3.1 拉取镜像
+
+```bash
+docker pull rustfs/rustfs:1.0.7
+```
+
+预期输出：Status: Image is up to date 或 Downloaded newer image。
+
+### 3.2 建目录
 
 从项目根目录执行：
 
@@ -117,7 +92,7 @@ mkdir -p object-storage/rustfs/volumes/data object-storage/rustfs/volumes/logs
 预期输出：无报错。
 目录下出现 data 与 logs 两个子目录。
 
-### 3.2 写 .env
+### 3.3 写 .env
 
 把 object-storage/rustfs/.env.example 复制为 object-storage/rustfs/.env。
 两个占位符替换为自定义值。
@@ -131,10 +106,9 @@ chmod 600 object-storage/rustfs/.env
 预期输出：无报错。
 文件权限为 600。
 
-### 3.3 调整目录属主
+### 3.4 调整目录属主
 
-RustFS 容器以用户 10001 运行。
-绑定挂载目录需匹配该用户。
+RustFS 官方镜像以非 root 用户 rustfs 运行，uid 与 gid 均为 10001。容器需要向挂载的 /data 与日志目录写文件。宿主目录属主不是 10001 时，容器写入报 Permission denied 并退出。因此绑定挂载目录的属主必须匹配 10001。
 
 ```bash
 docker run --rm \
@@ -147,7 +121,7 @@ docker run --rm \
 属主写入目录后持久生效。
 重建容器不必重做本步。
 
-### 3.4 启动容器
+### 3.5 启动容器
 
 先加载凭据变量。
 
@@ -246,7 +220,7 @@ docker run --rm --network whd-net --ip 172.30.0.100 alpine:3.20 \
 | --- | --- | --- |
 | 容器启动即退出 | 挂载目录属主不匹配 | 对 volumes 目录执行 chown -R 10001:10001 |
 | 端口映射失败 | 19000 或 19001 被占用 | 处理占用进程或改用空闲宿主端口 |
-| 容器创建报 IP 已被占用 | 172.30.0.22 已被动态占用 | 用 docker network inspect 查占用容器并处理 |
+| 容器创建报 IP 已被占用 | 172.30.0.22 与已启动容器冲突 | 按 code-wiki 分配表核对登记；冲突时先改表再重建，不按实时输出改号 |
 | 健康接口超时 | 容器未就绪或端口写错 | 查看 docker logs rustfs |
 | curl 访问 19001 返回 S3 XML 错误 | 控制台对非浏览器请求回落到 S3 应答 | 用浏览器访问控制台 |
 | 控制台无法登录 | 凭据与 .env 不一致 | 确认变量已加载后重建容器 |

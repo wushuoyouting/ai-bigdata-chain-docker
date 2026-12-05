@@ -36,37 +36,7 @@ docker network inspect whd-net \
   --format '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{println}}{{end}}'
 ```
 
-预期输出：网络为 172.30.0.0/24。无行包含 172.30.0.3。下表是 whd-net 固定 IP 基线。
-
-| 地址 | 用途 | 类型 |
-| --- | --- | --- |
-| 172.30.0.1 | 网关 | Docker |
-| .2 | DolphinScheduler | 静态 |
-| .3 | MinIO | 静态，本组件 |
-| .4 | Iceberg / Polaris | 静态 |
-| .5 / .6 / .7 | Paimon / Hudi / Delta | 逻辑占号，不启容器 |
-| .8 / .9 | Doris FE / BE | 静态 |
-| .10 | StarRocks | 静态 |
-| .11 | Kafka | 静态 |
-| .12 | Kafbat UI | 静态 |
-| .13 | Fluss | 静态 |
-| .14 | Flink | 静态 |
-| .16 | Dinky | 静态 |
-| .17 | Superset | 静态 |
-| .18 | Mineru | 静态 |
-| .19 | SeaTunnel | 静态 |
-| .20 | ClickHouse | 静态 |
-| .21 | Spark | 静态 |
-| .22 | RustFS | 静态 |
-| .23 | SeaweedFS | 静态 |
-| .24 | Garage | 静态 |
-| .25 ~ .99 | 新常驻组件预留 | 登记后顺延取号 |
-| .100 ~ .199 | 临时与调试容器 | 显式取号，随用随删 |
-| .200 ~ .219 | 有状态组件预留 | 登记后使用 |
-| .220 ~ .239 | 数据库与元数据库预留 | 登记后使用 |
-| .240 ~ .254 | 保留不分配 | 不使用 |
-
-临时容器显式指定 .100 至 .199 段地址。Milvus 的 standalone 与 etcd 是动态分配例外。
+预期输出：网络为 172.30.0.0/24。无行包含 172.30.0.3。
 
 ③ 查询端口占用。
 
@@ -294,7 +264,7 @@ mkdir -p $(pwd)/object-storage/minio/data
 | 容器启动即退出 | 口令短于 8 位 | 换至少 8 位口令 |
 | exec format error | 镜像架构不匹配 | 检查 --platform |
 | 端口映射失败 | 9000 或 9001 被占用 | 处理占用或改宿主端口左侧 |
-| IP 冲突 | 172.30.0.3 被占用 | 查 whd-net 并释放 |
+| IP 冲突 | 172.30.0.3 与已启动容器冲突 | 按 code-wiki 分配表核对；先改表再重建 |
 | health 非 200 | tag 不存在或拉取失败 | 查 docker logs 与 df -h |
 | 挂卷后反复重启 | 目录权限或磁盘满 | docker logs minio，df -h |
 | BE 侧 UnknownHost | BE 未接 whd-net 或写 localhost | endpoint 写 http://minio:9000 |

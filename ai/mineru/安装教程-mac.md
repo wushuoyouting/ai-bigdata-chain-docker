@@ -170,7 +170,7 @@ docker build -t mineru:4 -f docker/global/Dockerfile .
 ```
 
 ```bash
-本组件在 whd-net 的静态地址为 172.30.0.18。compose 内各服务按静态段从 .18 起顺延取号。重建容器须保留原 IP。IP 按项目根目录 README.md 的端口与 IP 约定分配。
+本组件在 whd-net 的静态地址为 172.30.0.18。compose 内各服务按静态段从 .18 起顺延取号。重建容器须保留原 IP。固定 IP 以 code-wiki 的 whd-net 分配表为准。
 
 docker compose -f docker/compose.yaml --profile webui up -d
 

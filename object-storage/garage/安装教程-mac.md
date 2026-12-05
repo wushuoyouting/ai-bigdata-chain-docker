@@ -74,50 +74,27 @@ docker ps -a --format '{{.Names}}' | grep '^garage$'
 
 预期输出：无行。
 
-⑤ 查询固定 IP 占用。
+⑤ 查 code-wiki 分配表取号。
 
-```bash
-docker network inspect whd-net --format '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{println}}{{end}}'
-```
+打开 code-wiki/06-配置基线与例外.md 的 IP 分配表，核对 172.30.0.24 已登记给 Garage。
+新组件从表内最大已登记号顺延取最小空号。
+取号后先登记 code-wiki 的 06、02、05 三张表，再执行安装命令。
 
-预期输出：无行包含 172.30.0.24。
-下表为 whd-net 分配基线。
-Garage 按新常驻组件规则顺延取号。
-
-| 地址 | 用途 | 类型 |
-| --- | --- | --- |
-| 172.30.0.1 | 网关 | Docker |
-| .2 | DolphinScheduler | 静态 |
-| .3 | MinIO | 静态 |
-| .4 | Iceberg / Polaris | 静态 |
-| .5 / .6 / .7 | Paimon / Hudi / Delta | 逻辑占号，不启容器 |
-| .8 / .9 | Doris FE / BE | 静态 |
-| .10 | StarRocks | 静态 |
-| .11 | Kafka | 静态 |
-| .12 | Kafbat UI | 静态 |
-| .13 | Fluss | 静态 |
-| .14 | Flink | 静态 |
-| .16 | Dinky | 静态 |
-| .17 | Superset | 静态 |
-| .18 | Mineru | 静态 |
-| .19 | SeaTunnel | 静态 |
-| .20 | ClickHouse | 静态 |
-| .21 | Spark | 静态 |
-| .22 | RustFS | 静态 |
-| .23 | SeaweedFS | 静态 |
-| .24 | Garage | 静态，本组件 |
-| .25 ~ .99 | 新常驻组件预留 | 登记后顺延取号 |
-| .100 ~ .199 | 临时 / 调试容器 | 显式取号，随用随删 |
-| .200 ~ .219 | 有状态组件预留 | 登记后使用 |
-| .220 ~ .239 | 数据库 / 元数据库预留 | 登记后使用 |
-| .240 ~ .254 | 保留不分配 | 不使用 |
-
-Milvus 的 standalone 与 etcd 使用动态分配。
-临时容器显式指定 .100 ~ .199 段地址。
+不要用 docker network inspect 判断地址空闲。
+本机不会同时启动全部容器，未启动的容器不出现在输出里。
+按实时输出取号会撞已登记地址。
 
 ## 三、安装步骤
 
-### 3.1 建目录
+### 3.1 拉取镜像
+
+```bash
+docker pull dxflrs/garage:v2.6.0
+```
+
+预期输出：Status: Image is up to date 或 Downloaded newer image。
+
+### 3.2 建目录
 
 从项目根目录执行：
 
@@ -129,7 +106,7 @@ mkdir -p object-storage/garage/conf object-storage/garage/data
 预期输出：无报错。
 目录下出现 conf 与 data 两个子目录。
 
-### 3.2 写 .env
+### 3.3 写 .env
 
 生成四项密钥并写入 object-storage/garage/.env。
 四项密钥均由命令现场生成。
@@ -167,7 +144,7 @@ chmod 600 object-storage/garage/.env
 | GARAGE_DEFAULT_BUCKET | 启动时自动创建的桶名 |
 | GARAGE_DEFAULT_ACCESS_KEY / GARAGE_DEFAULT_SECRET_KEY | 启动时自动创建的 S3 密钥对 |
 
-### 3.3 写 garage.toml
+### 3.4 写 garage.toml
 
 ```bash
 cat > object-storage/garage/conf/garage.toml <<'EOF'
@@ -195,7 +172,7 @@ v2 已删除 replication_mode 参数。
 密钥不写入本文件。
 全部密钥经环境变量注入。
 
-### 3.4 启动容器
+### 3.5 启动容器
 
 先加载凭据变量。
 
@@ -302,6 +279,8 @@ docker run --rm --network whd-net --ip 172.30.0.100 alpine:3.20 \
 页面重定向到 /ui/。
 API Endpoint 填 http://localhost:19393。
 Admin Token 填 .env 中 GARAGE_ADMIN_TOKEN 的值。
+
+![00](../../images/object-storage/garage/00.png)
 
 预期结果：进入集群总览页。
 页面显示节点、桶、密钥与管理令牌四类卡片。
