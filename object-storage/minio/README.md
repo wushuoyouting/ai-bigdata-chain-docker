@@ -80,4 +80,4 @@ MinIO 在本仓承担湖仓数据起点。它提供 S3 API 与 Web Console 两�
 
 2026-11 在本机完成容器启动与验收。已验证健康接口返回 200。已验证 Console 登录。已验证同网络 DNS 解析。已验证 BE 视角端口探测。已验证 stop/start 后数据保留。
 
-单机演示只建 lakehouse 桶。不启用 Versioning 与 Object Lock。Doris、Flink、Iceberg 的格式配置未验证。表格式命令均记未验证。
+单机演示只建 lakehouse 桶。不启用 Versioning 与 Object Lock。Paimon 两条链路与 Flink Iceberg 的 JDBC 型已实测。其余表格式组合未验证。

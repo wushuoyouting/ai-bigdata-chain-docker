@@ -74,5 +74,5 @@ v2 已删除旧参数 replication_mode。
 副本数写 replication_factor。
 Garage 无 versioning。
 Garage 无 Object Lock。
-Doris、Flink 与 Iceberg 接入未验证。
+Doris、Flink、Spark 的 Paimon、Iceberg、Hudi 接入均未验证。
 多节点部署与跨机房复制未纳入单容器形态。

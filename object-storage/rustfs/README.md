@@ -62,4 +62,4 @@ mc 建桶、对象读写与 MinIO 迁移复制均验证通过。
 RustFS 实现经过测试的 S3 子集。
 ACL、桶访问日志与 POST Object 表单上传存在兼容边界。
 STS 与 Polaris 凭证下发未验证。
-Doris、Flink 与 ClickHouse 接入未验证。
+Doris、Flink、Spark 的三种表格式接入未验证。ClickHouse 接入未验证。

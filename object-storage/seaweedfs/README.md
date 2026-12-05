@@ -75,7 +75,7 @@ reader 与 writer 权限边界、匿名只读边界均验证通过。
 旧卷读取、服务名互访、stop/start 持久化均验证通过。
 
 S3 网关实现的是 S3 子集。
-Doris 与 Flink 接入未验证。
+Doris、Flink、Spark 的三种表格式接入均未验证。
 Iceberg REST 8181 不映射宿主。
 容器内 8181 是否启用未验证。
 多节点 master、卷复制与 Erasure Coding 未纳入单容器形态。
