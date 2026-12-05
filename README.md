@@ -66,11 +66,12 @@ cd "$(git rev-parse --show-toplevel)"
 | 对象存储 | object-storage | [minio](object-storage/minio)、[garage](object-storage/garage)、[seaweedfs](object-storage/seaweedfs)、[rustfs](object-storage/rustfs) |
 | 消息总线 | messaging | [kafka](messaging/kafka)、[pulsar](messaging/pulsar)、[rocketmq](messaging/rocketmq) |
 | 流计算 | streaming | [flink](streaming/flink)、[fluss](streaming/fluss)、[spark](streaming/spark) |
-| 分析查询 | olap | [doris](olap/doris)、[starrocks](olap/starrocks)、[clickhouse](olap/clickhouse)、[trino](olap/trino)、[prestodb](olap/prestodb)、[impala](olap/impala)、[elasticsearch](olap/elasticsearch)、[opensearch](olap/opensearch)、[duckdb](olap/duckdb) |
+| 分析查询 | olap | [doris](olap/doris)、[starrocks](olap/starrocks)、[clickhouse](olap/clickhouse)、[hive](olap/hive)、[trino](olap/trino)、[prestodb](olap/prestodb)、[impala](olap/impala)、[elasticsearch](olap/elasticsearch)、[opensearch](olap/opensearch)、[duckdb](olap/duckdb) |
 | 可视化 | bi | [superset](bi/superset)、[metabase](bi/metabase) |
 | 数据集成 | integration | [seatunnel](integration/seatunnel) |
 | 数据开发 | development | [dinky](development/dinky)、[dbt](development/dbt) |
 | 湖仓表格式 | table-formats | [paimon](table-formats/paimon)、[iceberg](table-formats/iceberg)、[hudi](table-formats/hudi)、[delta](table-formats/delta)、[lance](table-formats/lance) |
+| 分布式底座 | hadoop | [hdfs](hadoop/hdfs) |
 | 向量检索 | vector | [milvus](vector/milvus)、[pgvector](vector/pgvector) |
 | 调度编排 | scheduling | [dolphinscheduler](scheduling/dolphinscheduler)、[airflow](scheduling/airflow) |
 | 智能工具 | ai | [mineru](ai/mineru)、[ray](ai/ray)、[bge-m3](ai/bge-m3)、[clip](ai/clip)、[whisper](ai/whisper)、[pytorch](ai/pytorch)、[tensorflow](ai/tensorflow)、[mlflow](ai/mlflow)、[kubeflow](ai/kubeflow)、[spark-mllib](ai/spark-mllib) |

@@ -34,6 +34,8 @@ olap/doris/jdbc_drivers/*
 olap/starrocks/be/
 olap/starrocks/volumes/
 olap/starrocks/data/
+olap/hive/data/
+hadoop/hdfs/data/
 messaging/kafka/data/
 vector/milvus/volumes/
 scheduling/dolphinscheduler/volumes/
