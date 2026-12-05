@@ -39,6 +39,8 @@ vector/milvus/volumes/
 scheduling/dolphinscheduler/volumes/
 object-storage/minio/data/
 object-storage/rustfs/volumes/
+object-storage/seaweedfs/data/
+object-storage/garage/data/
 messaging/pulsar/volumes/
 messaging/rocketmq/volumes/
 olap/trino/volumes/
