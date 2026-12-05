@@ -29,7 +29,7 @@
 | 功能域 | object-storage、messaging、streaming、olap、bi、integration、development、table-formats、vector、scheduling、ai、governance、ops、references |
 | 目标平台 | macOS arm64 + Docker Desktop，内存下限 16G |
 | 唯一共享网络 | whd-net，bridge，172.30.0.0/24，网关 172.30.0.1 |
-| 固定 IP | 常驻组件静态固定，已登记到 .21（ClickHouse .20、Spark .21），新组件顺延取号（基线见 06） |
+| 固定 IP | 常驻组件静态固定，已登记到 .23（ClickHouse .20、Spark .21、RustFS .22、SeaweedFS .23），新组件顺延取号（基线见 06） |
 | Milvus 例外 | milvus-standalone 与 milvus-etcd 为动态分配，未固定 IP |
 | 版本策略 | 固定 release tag，不用 latest；.env 与 .env.example 随仓库发布 |
 | 凭据策略 | 文档一律占位符；.env 内为学习用真实值，仅限本机容器使用 |
@@ -105,6 +105,7 @@ code-wiki/
 │   ├── doris.md
 │   ├── dolphinscheduler.md
 │   ├── minio.md
+│   ├── rustfs.md
 │   ├── flink.md
 │   ├── superset.md
 │   ├── kafka.md

@@ -159,6 +159,7 @@ psql -h 127.0.0.1 -U root -d dolphinscheduler -c '\dt' | wc -l   # 64 张表口�
 | Doris | priority_networks、conf 可写、FE health、BE 注册、口令 | [components/doris.md](components/doris.md) |
 | DS | 宿主 PG 连通、JVM 堆、sql.init.mode、固定 IP | [components/dolphinscheduler.md](components/dolphinscheduler.md) |
 | MinIO | 9000 vs 9001、BE 侧可达、path-style、凭据 | [components/minio.md](components/minio.md) |
+| RustFS | 固定 IP、19000 与 19001、控制台登录、挂载目录属主 | [components/rustfs.md](components/rustfs.md) |
 | Flink | 六个 jar、checkpoint、fenodes 端口、参数命名 | [components/flink.md](components/flink.md) |
 | Superset | SECRET_KEY、Talisman、PyMySQL / MySQLdb shim | [components/superset.md](components/superset.md) |
 | Kafka | listener / advertised、副本因子、CLI 路径 | [components/kafka.md](components/kafka.md) |
