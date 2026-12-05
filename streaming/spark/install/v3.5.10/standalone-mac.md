@@ -24,7 +24,7 @@
 
 | 项 | 取值 |
 | --- | --- |
-| Spark 版本 | 3.5.10，回退 3.5.8 |
+| Spark 版本 | 3.5.10，最新4.3.0（202612） |
 | 基础镜像 | apache/spark:3.5.10 |
 | 部署形态 | 单容器 standalone |
 | 容器内角色 | Master、Worker、History Server |
@@ -78,33 +78,19 @@ ls -ld $(pwd)/streaming/spark/{conf,jars,events,warehouse} 2>/dev/null
 docker pull apache/spark:3.5.10
 ```
 
-预期输出：若干层下载完成，最后一行为 Image is up to date 或 Pull complete。
-
-镜像源限流时按顺序处理。先重试一次，再换镜像源前缀。
-
-```bash
-docker pull docker.m.daocloud.io/apache/spark:3.5.10
-```
-
-仍拉不到时改用 3.5.8。本文命令里的版本号只有这一处需要改。
-
-```bash
-docker pull apache/spark:3.5.8
-```
-
-> 本机 Docker 已配置三个镜像源。返回 429 表示限流，返回 denied 表示该源不放行该标签。两种都不属于配置错误，不需要改 Docker 守护进程配置。
+预期输出：Download complete
 
 ### 3.2 创建挂载目录
 
 ```bash
-mkdir -p $(pwd)/streaming/spark/{conf,jars,events,warehouse}
-chmod 777 $(pwd)/streaming/spark/events \
-          $(pwd)/streaming/spark/warehouse
+cd /Users/wenhuadong/ai-bigdata-docker/streaming/spark
+mkdir -p conf jars events warehouse
+chmod 777 events  warehouse
 ```
 
 预期输出：命令无回显，四个目录存在。
 
-| 目录 | 挂载点 | 内容 |
+| 目录 | 容器内挂载点 | 内容 |
 | --- | --- | --- |
 | conf | /opt/spark/conf/spark-defaults.conf | 集群配置，只读挂载 |
 | jars | /opt/spark/custom-jars | 扩展 jar，启动时软链进 /opt/spark/jars |
@@ -118,7 +104,7 @@ chmod 777 $(pwd)/streaming/spark/events \
 配置从宿主挂载进容器。容器重建后配置不丢。
 
 ```bash
-cat > $(pwd)/streaming/spark/conf/spark-defaults.conf <<'EOF'
+cat > conf/spark-defaults.conf <<'EOF'
 spark.master                     spark://spark:7077
 
 spark.eventLog.enabled           true
@@ -132,10 +118,10 @@ spark.sql.adaptive.enabled       true
 
 spark.driver.memory              1g
 spark.driver.host                spark
-spark.executor.memory            2g
-spark.executor.cores             2
+spark.executor.memory            1g
+spark.executor.cores             1
 spark.executor.instances          1
-spark.cores.max                  2
+spark.cores.max                  1
 
 spark.master.ui.port             8080
 spark.ui.reverseProxy            true
@@ -153,18 +139,19 @@ EOF
 | spark.sql.warehouse.dir | file:///opt/spark/warehouse | 建表数据的默认位置 |
 | spark.sql.shuffle.partitions | 8 | 小数据量下减少分区数 |
 | spark.sql.adaptive.enabled | true | 运行时按数据量调整分区与连接策略 |
-| spark.executor.memory | 2g | 单个执行器堆内存 |
-| spark.executor.cores | 2 | 单个执行器占用的核数 |
-| spark.cores.max | 2 | 单应用最多申请的核数 |
-| spark.driver.host | spark | 执行器按容器主机名回连 Driver |
+| spark.executor.memory | 1g | 单个执行器堆内存 |
+| spark.executor.cores | 1 | 单个执行器占用的核数 |
+| spark.cores.max | 1 | 单应用最多申请的核数，同时限制执行器个数 |
+| spark.driver.host | spark | 执行器按容器主机名回连 Driver；必须写容器主机名 |
 | spark.ui.reverseProxy | true | Master 代理 Worker 与应用界面 |
 | spark.ui.reverseProxyUrl | http://localhost:18083 | 代理链接按宿主地址重写 |
 
-> spark.driver.host 必须写容器主机名。写 localhost 时执行器回连自己，任务一直卡在注册阶段。
+> 执行器取 1 核 1G，spark.cores.max 取 1。standalone 按 cores.max 除以 executor.cores 决定单应用起几个执行器。这两个值都取 1 时，一个应用只起 1 个执行器。Worker 总量 2 核 3G，能同时承载 2 个交互会话。若 cores.max 取 2，单应用会起 2 个执行器占满全部核，第二个会话一直等资源。
 
 ### 3.4 启动容器
 
 ```bash
+docker rm -f spark
 docker run -d \
   --name spark \
   --hostname spark \
@@ -173,12 +160,13 @@ docker run -d \
   --ip 172.30.0.21 \
   -p 18083:8080 \
   -p 18084:18080 \
+  -p 18085:10000 \
   -e SPARK_DAEMON_MEMORY=512m \
   --entrypoint bash \
-  -v $(pwd)/streaming/spark/conf/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro \
-  -v $(pwd)/streaming/spark/jars:/opt/spark/custom-jars:ro \
-  -v $(pwd)/streaming/spark/events:/opt/spark/events \
-  -v $(pwd)/streaming/spark/warehouse:/opt/spark/warehouse \
+  -v $(pwd)/conf/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro \
+  -v $(pwd)/jars:/opt/spark/custom-jars:ro \
+  -v $(pwd)/events:/opt/spark/events \
+  -v $(pwd)/warehouse:/opt/spark/warehouse \
   apache/spark:3.5.10 \
   -c 'for j in /opt/spark/custom-jars/*.jar; do
         [ -e "$j" ] || continue
@@ -198,13 +186,17 @@ docker run -d \
 | --ip 172.30.0.21 | 固定地址，重建不漂移 |
 | -p 18083:8080 | 宿主访问 Master UI，避开默认 8080 |
 | -p 18084:18080 | 宿主访问历史服务 |
+| -p 18085:10000 | Thrift Server访问端口 |
 | -e SPARK_DAEMON_MEMORY=512m | 三个后台进程各限 512m |
 | --entrypoint bash | 绕过镜像入口，按脚本起三个角色 |
 | conf 挂载 | 配置来自宿主，容器重建不丢 |
 | custom-jars 挂载 | 扩展依赖来自宿主，启动时软链进 jars |
 | events 与 warehouse 挂载 | 数据落宿主，删容器不丢 |
-| --memory 3g | Worker 可分配的总额，须大于执行器内存 |
+| --cores 2 | Worker 上报的核数，Master UI 的 Total 来自这里 |
+| --memory 3g | Worker 可分配的内存总额，须大于执行器内存 |
 | tail -f /dev/null | 保持前台进程不退出 |
+
+> Worker 资源上限写在启动脚本的 start-worker.sh 一行里。改这两个值要重建容器才生效。每个应用申请多少资源由 conf/spark-defaults.conf 的 executor.cores、executor.memory 与 cores.max 决定，改配置后新启动的会话即生效，不用重建容器。
 
 > 不直接挂载 /opt/spark/jars。直接挂会覆盖镜像自带的 Spark 核心 jar。启动脚本只把扩展 jar 逐个软链进去，与 Flink 的做法一致。
 
@@ -245,10 +237,10 @@ docker exec spark bash -c 'jps -l | grep -E "Master|Worker|HistoryServer"'
 ### 4.2 事件目录
 
 ```bash
-ls -l $(pwd)/streaming/spark/events
+ls -l $(pwd)/events
 ```
 
-预期输出：首次启动为空。执行过一次应用后出现 application 开头的目录或事件文件。
+预期输出：首次启动为空。执行过一次应用后出现 application 开头的目录或事件文件。本命令承接 3.4 的目录，仍在 streaming/spark 下执行。
 
 ### 4.3 停止与重来
 

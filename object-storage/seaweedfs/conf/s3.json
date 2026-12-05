@@ -1,0 +1,55 @@
+{
+  "identities": [
+    {
+      "name": "anonymous",
+      "actions": [
+        "Read"
+      ]
+    },
+    {
+      "name": "admin",
+      "credentials": [
+        {
+          "accessKey": "aka6f05ee5a443313b7b93e897",
+          "secretKey": "1341d901f7a488cc4d47b4685e9fb252655b5663c3577d96"
+        }
+      ],
+      "actions": [
+        "Admin",
+        "Read",
+        "Write",
+        "List",
+        "Tagging"
+      ]
+    },
+    {
+      "name": "reader",
+      "credentials": [
+        {
+          "accessKey": "ak6f5fe80ba9e972bf6aef8ca6",
+          "secretKey": "60fb08cacf83d63a4febe664072b15a50e32599d5de91a0d"
+        }
+      ],
+      "actions": [
+        "Read",
+        "List"
+      ]
+    },
+    {
+      "name": "writer",
+      "credentials": [
+        {
+          "accessKey": "ake268c5c3f3c0c087e6997010",
+          "secretKey": "a4bce22fb15fec68b3634867f45e8456171d0ae33e4d4c17"
+        }
+      ],
+      "actions": [
+        "Admin",
+        "Read",
+        "Write",
+        "List",
+        "Tagging"
+      ]
+    }
+  ]
+}

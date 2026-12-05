@@ -35,18 +35,6 @@ git clone https://github.com/wushuoyouting/ai-bigdata-docker.git
 cd ai-bigdata-docker
 ```
 
-③ 执行 pwd 确认 Docker 宿主目录。这一步决定后面所有命令是否正确。
-
-```bash
-pwd
-```
-
-预期输出：pwd = /Users/wenhuadong/ai-bigdata-docker
-
-该路径就是 Docker 的宿主目录。后续各组件命令里的 $(pwd) 都指它。也可以直接进入该目录进行操作。
-
-> **注意**：输出不是克隆目录时，先 cd 回克隆目录。目录多一层或少一层，挂载路径跟着错。Docker 不报错，只在错误位置建空目录。
-
 ④ 创建共享网络。已有网络保留。
 
 ```bash
@@ -105,7 +93,7 @@ cd "$(git rev-parse --show-toplevel)"
 目录示意：
 
 ```text
-$pwd/olap/clickhouse/
+/olap/clickhouse/
 ├── README.md
 ├── 基本原理.md
 ├── 基本使用.md

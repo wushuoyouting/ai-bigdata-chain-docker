@@ -117,8 +117,12 @@ docker logs --tail 50 minio
 ## 步骤 3：初始化
 
 1. 浏览器打开 <http://localhost:9001>，用 .env 里的 MINIO_AK / MINIO_SK 登录。
+
 2. 确认能看到 Console 首页即可；**不建桶、不建 Access Keys**（凭据启动已是随机值）。
+
 3. 如需轮换口令，改 .env 后 docker rm -f minio 并按步骤 2 重启（数据卷保留）。
+
+   ![00](../../images/object-storage/minio/00.png)
 
 ---
 

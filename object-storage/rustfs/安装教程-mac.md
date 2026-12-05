@@ -140,6 +140,8 @@ set +a
 再启动容器。
 
 ```bash
+docker rm -f rustfs
+
 docker run -d \
   --name rustfs \
   --restart unless-stopped \
