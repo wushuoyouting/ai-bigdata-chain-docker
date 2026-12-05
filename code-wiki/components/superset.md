@@ -25,8 +25,8 @@ BI 可视化层：通过 MySQL 协议连接 doris-fe:9030，查询 ADS 结果表
 ## 4. 启动
 
 ```bash
-mkdir -p /Users/wenhuadong/docker/bi/superset/home
-set -a; . /Users/wenhuadong/docker/bi/superset/.env; set +a
+mkdir -p $(pwd)/bi/superset/home
+set -a; . $(pwd)/bi/superset/.env; set +a
 
 docker run -d \
   --name superset \
@@ -35,7 +35,7 @@ docker run -d \
   -p 8088:8088 \
   -e SUPERSET_SECRET_KEY="$SUPERSET_SECRET_KEY" \
   -e TALISMAN_ENABLED='False' \
-  -v /Users/wenhuadong/docker/bi/superset/home:/app/superset_home \
+  -v $(pwd)/bi/superset/home:/app/superset_home \
   "apache/superset:$SUPERSET_TAG"
 ```
 

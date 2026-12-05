@@ -1,8 +1,11 @@
 # 安装教程
 
-> **核对时点**：2026-12-04 在 macOS 与 Docker Desktop 实测通过。镜像 rustfs/rustfs:1.0.7 发布于 2026-11-26，为本仓固定基线。
+> 核对时点：2026-12-04 在 macOS 与 Docker Desktop 实测通过。
+> 镜像 rustfs/rustfs:1.0.7 发布于 2026-11-26，为本仓固定基线。
+> 安装前复核、安装步骤与启动验证命令均在本机执行通过。
 
-本文是 macOS 与 Docker Desktop 的 RustFS 单节点安装流程。形态为一个容器，接入 whd-net。API 宿主端口为 19000，控制台为 19001。
+本文给出 macOS 单节点安装流程。
+读者完成本章后，可启动 RustFS 并验收容器、健康接口和控制台。
 
 ## 一、适用范围
 
@@ -18,7 +21,8 @@
 | 共享网络 | whd-net |
 | 内存下限 | 16G |
 
-本教程不替换 MinIO 数据目录。RustFS 与 MinIO 并存。
+本教程不替换 MinIO 数据目录。
+RustFS 与 MinIO 并存。
 
 ## 二、安装前复核
 
@@ -36,7 +40,12 @@ docker ps >/dev/null 2>&1 && echo ok
 docker network inspect whd-net >/dev/null 2>&1 && echo ok
 ```
 
-预期输出：ok。不存在时按项目根目录 README 的命令创建。
+预期输出：ok。
+不存在时执行下列命令。
+
+```bash
+docker network create --subnet 172.30.0.0/24 whd-net
+```
 
 ③ 查询端口占用。
 
@@ -44,7 +53,8 @@ docker network inspect whd-net >/dev/null 2>&1 && echo ok
 lsof -nP -iTCP:19000 -iTCP:19001 -sTCP:LISTEN
 ```
 
-预期输出：无行。存在输出时先处理占用进程。
+预期输出：无行。
+存在输出时先处理占用进程。
 
 ④ 确认容器名空闲。
 
@@ -60,7 +70,9 @@ docker ps -a --format '{{.Names}}' | grep '^rustfs$'
 docker network inspect whd-net --format '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{println}}{{end}}'
 ```
 
-预期输出：无行包含 172.30.0.22。下表为 code-wiki 登记的 whd-net 分配基线。RustFS 按新常驻组件规则从 .22 取号。
+预期输出：无行包含 172.30.0.22。
+下表为 whd-net 分配基线。
+RustFS 按新常驻组件规则取 .22。
 
 | 地址 | 用途 | 类型 |
 | --- | --- | --- |
@@ -88,7 +100,8 @@ docker network inspect whd-net --format '{{range .Containers}}{{.Name}} {{.IPv4A
 | .220 ~ .239 | 数据库 / 元数据库预留 | 登记后使用 |
 | .240 ~ .254 | 保留不分配 | 不使用 |
 
-Milvus 的 standalone 与 etcd 是动态分配例外，依赖别名互访。临时容器显式指定 .100 ~ .199 段地址，随用随删。
+Milvus 的 standalone 与 etcd 使用动态分配。
+临时容器显式指定 .100 ~ .199 段地址。
 
 ## 三、安装步骤
 
@@ -101,22 +114,27 @@ cd "$(git rev-parse --show-toplevel)"
 mkdir -p object-storage/rustfs/volumes/data object-storage/rustfs/volumes/logs
 ```
 
-预期输出：无报错。目录下出现 data 与 logs 两个子目录。
+预期输出：无报错。
+目录下出现 data 与 logs 两个子目录。
 
 ### 3.2 写 .env
 
-把 object-storage/rustfs/.env.example 复制为 object-storage/rustfs/.env。两个占位符替换为自定义值。不要使用默认值 rustfsadmin。
+把 object-storage/rustfs/.env.example 复制为 object-storage/rustfs/.env。
+两个占位符替换为自定义值。
+不要使用默认值 rustfsadmin。
 
 ```bash
 cp object-storage/rustfs/.env.example object-storage/rustfs/.env
 chmod 600 object-storage/rustfs/.env
 ```
 
-预期输出：无报错。文件权限为 600。
+预期输出：无报错。
+文件权限为 600。
 
 ### 3.3 调整目录属主
 
-RustFS 容器以用户 10001 运行。绑定挂载目录需匹配该用户。
+RustFS 容器以用户 10001 运行。
+绑定挂载目录需匹配该用户。
 
 ```bash
 docker run --rm \
@@ -125,7 +143,9 @@ docker run --rm \
   chown -R 10001:10001 /fix
 ```
 
-预期输出：无报错。属主写入目录后持久生效，重建容器不必重做本步。
+预期输出：无报错。
+属主写入目录后持久生效。
+重建容器不必重做本步。
 
 ### 3.4 启动容器
 
@@ -162,7 +182,8 @@ docker run -d \
   /data
 ```
 
-预期输出：容器 ID。无端口冲突报错。
+预期输出：容器 ID。
+无端口冲突报错。
 
 ## 四、启动与验证
 
@@ -172,7 +193,8 @@ docker run -d \
 docker ps --filter name=rustfs --format '{{.Names}}\t{{.Status}}\t{{.Ports}}'
 ```
 
-预期输出：rustfs 状态为 Up，端口映射包含 19000 与 19001。
+预期输出：rustfs 状态为 Up。
+端口映射包含 19000 与 19001。
 
 ② 调用健康接口。
 
@@ -189,13 +211,21 @@ docker run --rm --network whd-net --ip 172.30.0.100 alpine:3.20 \
   sh -c 'wget -q -S -O /dev/null http://rustfs:9000/health 2>&1 | head -1'
 ```
 
-预期输出：HTTP/1.1 200 OK。失败时检查目标容器是否接入 whd-net。.100 已被占用时顺延取号。
+预期输出：HTTP/1.1 200 OK。
+失败时检查目标容器是否接入 whd-net。
+.100 已被占用时顺延取号。
 
-④ 打开控制台。浏览器访问 http://localhost:19001，页面自动跳转到 /rustfs/console/auth/login/。用 .env 中的凭据选择密钥登录。
+④ 打开控制台。
+浏览器访问 http://localhost:19001。
+页面跳转到 /rustfs/console/auth/login/。
+用 .env 中的凭据选择密钥登录。
 
-预期结果：控制台进入桶列表页。控制台路径为 /rustfs/console/，登录成功后直接落在存储桶页面。
+预期结果：控制台进入桶列表页。
+控制台路径为 /rustfs/console/。
 
 ![00](../../images/object-storage/rustfs/00.png)
+
+图 4-1：RustFS 控制台截图。
 
 ## 五、验收对照
 
@@ -207,19 +237,17 @@ docker run --rm --network whd-net --ip 172.30.0.100 alpine:3.20 \
 | 端口映射 | docker ps 查端口 | 19000 与 19001 均已映射 |
 | 健康接口 | curl 访问 /health | 返回 200 |
 | 服务名互访 | 临时容器 wget rustfs:9000 | 返回 HTTP 200 |
-| 控制台登录 | 浏览器访问 19001 | 可用配置凭据登录并进入桶列表 |
+| 控制台登录 | 浏览器访问 19001 | 用配置凭据进入桶列表 |
 | 凭据隔离 | 查看 .env 权限 | 权限为 600 |
 
 ## 六、故障速查
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| 容器启动即退出 | 挂载目录属主不匹配 | 用 alpine 容器对 volumes 目录执行 chown -R 10001:10001 |
+| 容器启动即退出 | 挂载目录属主不匹配 | 对 volumes 目录执行 chown -R 10001:10001 |
 | 端口映射失败 | 19000 或 19001 被占用 | 处理占用进程或改用空闲宿主端口 |
-| 容器创建报 IP 已被占用 | 172.30.0.22 被其他容器动态占用 | 用 docker network inspect whd-net 找出占用容器并处理 |
+| 容器创建报 IP 已被占用 | 172.30.0.22 已被动态占用 | 用 docker network inspect 查占用容器并处理 |
 | 健康接口超时 | 容器未就绪或端口写错 | 查看 docker logs rustfs |
-| 用 curl 访问 19001 返回 S3 XML 错误 | 控制台对非浏览器请求回落到 S3 应答 | 属正常行为，用浏览器访问控制台 |
+| curl 访问 19001 返回 S3 XML 错误 | 控制台对非浏览器请求回落到 S3 应答 | 用浏览器访问控制台 |
 | 控制台无法登录 | 凭据与 .env 不一致 | 确认变量已加载后重建容器 |
 | 其他容器访问失败 | 未接入 whd-net | 重建时保留 --network whd-net 与 --ip 172.30.0.22 |
-
-2026-12-04 实测记录：第二章各复核命令、第三章安装命令、第四章验证命令在本机全部执行通过。

@@ -20,7 +20,7 @@
 - [ ] 三个新组件各自的验收判据全部通过
 - [ ] stop/start 后数据卷、管理员、SECRET_KEY 均保留
 - [ ] 所有默认口令已改，文档与仓库中**无任何真实凭据明文**
-- [ ] 编排、配置、jar、数据卷都在 /Users/wenhuadong/docker/ 对应目录，项目仓库**零改动**
+- [ ] 编排、配置、jar、数据卷都在 $(pwd)/ 对应目录，项目仓库**零改动**
 - [ ] **公共性检查**：没有任何桶 / 前缀 / 业务库 / 业务表 / Catalog / 数据源 / 作业 / 工作流 / 看板被创建
 
 > 公共性检查是本次验收的特别项：它保证底座交出去时是「空的能力」，而不是「被某个项目预置过业务语义的环境」。
@@ -79,8 +79,8 @@
 
 | 容器 | 镜像 tag | 端口 | 卷 | 环境变量 / 附加参数 |
 | --- | --- | --- | --- | --- |
-| minio | minio/minio:RELEASE.2025-02-07T23-21-09Z | 9000 S3 API / 9001 Console | /Users/wenhuadong/docker/object-storage/minio/data:/data | MINIO_ROOT_USER=&lt;MINIO_AK&gt;、MINIO_ROOT_PASSWORD=&lt;MINIO_SK&gt，--ip 172.30.0.3；server /data --console-address ":9001"；--platform linux/amd64 |
-| flink-jobmanager / flink-taskmanager | flink:1.20.5-java11 | JM 8081:8081；6123 仅容器内 RPC，不映射宿主 | 三个 jar 单文件 :ro 挂 /opt/flink/lib/；flink/checkpoints:/checkpoints | JOB_MANAGER_RPC_ADDRESS=flink-jobmanager、FLINK_PROPERTIES=<checkpoint / slots / 内存参数>；--ip（JM 172.30.0.14 / TM 172.30.0.15） |
+| minio | minio/minio:RELEASE.2025-02-07T23-21-09Z | 9000 S3 API / 9001 Console | $(pwd)/object-storage/minio/data:/data | MINIO_ROOT_USER=&lt;MINIO_AK&gt;、MINIO_ROOT_PASSWORD=&lt;MINIO_SK&gt，--ip 172.30.0.3；server /data --console-address ":9001"；--platform linux/amd64 |
+| flink-jobmanager / flink-taskmanager | flink:1.20.5-java11 | JM 8081:8081；6123 仅容器内 RPC，不映射宿主 | 三个 jar 单文件 :ro 挂 /opt/flink/lib/；flink/checkpoints:/checkpoints | JOB_MANAGER_RPC_ADDRESS=flink-jobmanager、FLINK_PROPERTIES=&lt;checkpoint / slots / 内存参数&gt;；--ip（JM 172.30.0.14 / TM 172.30.0.15） |
 | superset | apache/superset:4.1.4 | 8088 | superset/home:/app/superset_home | SUPERSET_SECRET_KEY=&lt;SUPERSET_SECRET_KEY&gt;、TALISMAN_ENABLED='False'；--ip 172.30.0.17 |
 | starrocks | starrocks/allin1-ubuntu:4.1.7 | 19030/18030/18040 | 两份 conf 可写挂载；volumes/fe/meta、volumes/be/storage | GLOG_logtostderr=1；--ip 172.30.0.10、--hostname starrocks、--memory=8g、镜像自带 healthcheck |
 

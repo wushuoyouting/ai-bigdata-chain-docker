@@ -1,72 +1,145 @@
-> 官方中文教程：https://www.minio.org.cn/docs/minio/linux/index.html
+# 安装教程
 
-> 本文只讲「把 MinIO 装起来并验证可用」，按步骤顺序执行即可。建桶、建前缀、上传文件、配业务凭据属于项目阶段，不在本文范围。
-> 真值凭据只在本机 minio/.env（权限 600），文档只写占位符；固定 release tag，不用 latest；本机镜像是 amd64，启动需 --platform linux/amd64。
+> 本文是 macOS 与 Docker Desktop 的安装流程。命令从仓库根目录执行。本文只覆盖启动与验收。建桶与上传不在本文范围。
 
-# MinIO 安装
+## 一、适用范围
 
-> **适用系统**：macOS（Intel 与 Apple 芯片），Docker Desktop。命令从项目根目录执行，路径用相对写法。
+| 项目 | 取值 |
+| --- | --- |
+| 操作系统 | macOS，Apple Silicon 或 Intel |
+| Docker | Docker Desktop 已启动 |
+| 镜像 | minio/minio:RELEASE.2025-02-07T23-21-09Z |
+| 平台参数 | --platform linux/amd64 |
+| 形态 | 单容器，接入 whd-net |
+| 固定 IP | 172.30.0.3 |
+| S3 API 宿主端口 | 9000 |
+| Console 宿主端口 | 9001 |
+| 数据目录 | object-storage/minio/data |
+| 凭据文件 | object-storage/minio/.env，权限 600 |
 
----
+本机 Apple Silicon 为 arm64。现有镜像为 amd64。启动命令带 --platform linux/amd64。换 arm64 原生镜像时删除该参数。
 
-## 步骤 0：装前复核（只读）
+## 二、安装前复核
+
+① 确认 Docker 守护进程运行。
 
 ```bash
 docker version --format 'Server {{.Server.Version}}'
-docker network inspect whd-net --format '{{range .Containers}}{{.Name}} | {{.IPv4Address}}{{println}}{{end}}'
-lsof -nP -iTCP:9000 -iTCP:9001 -sTCP:LISTEN || echo '9000/9001 空闲'
+```
+
+预期输出：Server 段有版本号。
+
+② 确认 whd-net 存在且地址无冲突。
+
+```bash
+docker network inspect whd-net \
+  --format '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{println}}{{end}}'
+```
+
+预期输出：网络为 172.30.0.0/24。无行包含 172.30.0.3。下表是 whd-net 固定 IP 基线。
+
+| 地址 | 用途 | 类型 |
+| --- | --- | --- |
+| 172.30.0.1 | 网关 | Docker |
+| .2 | DolphinScheduler | 静态 |
+| .3 | MinIO | 静态，本组件 |
+| .4 | Iceberg / Polaris | 静态 |
+| .5 / .6 / .7 | Paimon / Hudi / Delta | 逻辑占号，不启容器 |
+| .8 / .9 | Doris FE / BE | 静态 |
+| .10 | StarRocks | 静态 |
+| .11 | Kafka | 静态 |
+| .12 | Kafbat UI | 静态 |
+| .13 | Fluss | 静态 |
+| .14 | Flink | 静态 |
+| .16 | Dinky | 静态 |
+| .17 | Superset | 静态 |
+| .18 | Mineru | 静态 |
+| .19 | SeaTunnel | 静态 |
+| .20 | ClickHouse | 静态 |
+| .21 | Spark | 静态 |
+| .22 | RustFS | 静态 |
+| .23 | SeaweedFS | 静态 |
+| .24 | Garage | 静态 |
+| .25 ~ .99 | 新常驻组件预留 | 登记后顺延取号 |
+| .100 ~ .199 | 临时与调试容器 | 显式取号，随用随删 |
+| .200 ~ .219 | 有状态组件预留 | 登记后使用 |
+| .220 ~ .239 | 数据库与元数据库预留 | 登记后使用 |
+| .240 ~ .254 | 保留不分配 | 不使用 |
+
+临时容器显式指定 .100 至 .199 段地址。Milvus 的 standalone 与 etcd 是动态分配例外。
+
+③ 查询端口占用。
+
+```bash
+lsof -nP -iTCP:9000 -iTCP:9001 -sTCP:LISTEN
+```
+
+预期输出：无行。下表为本次映射。
+
+| 服务 | 容器内端口 | 宿主端口 | 避让说明 |
+| --- | --- | --- | --- |
+| S3 API | 9000 | 9000 | 避开 RustFS 19000、SeaweedFS 18330 |
+| Console | 9001 | 9001 | 避开 RustFS 19001 |
+
+冲突时只改 -p 左侧宿主端口。容器内端口保持官方默认。
+
+④ 确认容器名空闲。
+
+```bash
 docker ps -a --filter name=minio --format '{{.Names}}\t{{.Status}}'
-docker images --format '{{.Repository}}:{{.Tag}}' | grep -i minio || echo '本地无镜像'
+```
+
+预期输出：无行。
+
+⑤ 确认 BE 容器运行。
+
+```bash
 docker ps --filter name=doris-be --format '{{.Names}}\t{{.Status}}'
 ```
 
-| 检查项 | 期望 | 不满足时 |
-| --- | --- | --- |
-| Docker Server | 有版本输出 | 先启动 Docker Desktop |
-| whd-net | 已存在 172.30.0.0/24 | 按 doris/安装教程-mac.md 创建；不要删了重建 |
-| 9000 / 9001 | 空闲 | 冲突时只改 -p 左侧宿主端口 |
-| 同名容器 | 不存在 | 有残留按步骤 5 docker rm -f minio 清理 |
-| doris-be | Up | 否则步骤 4 的 BE 视角验证无法做 |
+预期输出：doris-be 状态为 Up。BE 未运行时跳过 BE 视角验证。该项状态记未验证。
 
----
+## 三、安装步骤
 
-## 步骤 1：准备参数
-
-创建 object-storage/minio/.env（权限 600），内容：
-
-```dotenv
-MINIO_TAG=RELEASE.2025-02-07T23-21-09Z
-MINIO_AK=<随机字符串，≥8 位>
-MINIO_SK=<随机字符串，≥8 位，且与 AK 不同>
-```
-
-> 安装与验收只需要上面 3 个变量。连通性验证用 busybox / curl 临时容器，**不需要 mc 镜像**。mc 是可选客户端。
-
-加载并确认：
+### 3.1 建目录并写 .env
 
 ```bash
-set -a
-. $(pwd)/object-storage/minio/.env
-set +a
-chmod 600 $(pwd)/object-storage/minio/.env
-DATA=$(pwd)/object-storage/minio/data
-echo "MINIO_TAG=$MINIO_TAG  AK 已加载=${MINIO_AK:+yes}"
+mkdir -p object-storage/minio/data
+cat > object-storage/minio/.env <<'EOF'
+MINIO_TAG=RELEASE.2025-02-07T23-21-09Z
+MINIO_AK=<MINIO_AK>
+MINIO_SK=<MINIO_SK>
+EOF
+chmod 600 object-storage/minio/.env
 ```
+
+预期输出：无报错。文件权限为 600。
+
+把两个占位符换成随机字符串。口令至少 8 位。不要使用默认值。口令不含引号与 shell 特殊字符。固定 release tag，不用 latest。安装与验收只读取这三个变量。
 
 | 变量 | 规则 |
 | --- | --- |
-| MINIO_TAG | 固定 RELEASE.YYYY-MM-DDTHH-MM-SSZ，不用 latest |
-| MINIO_AK / MINIO_SK | 随机、≥8 位、不用默认值、不含引号与 shell 特殊字符 |
-| DATA | 写在命令里，不进 .env：object-storage/minio/data |
+| MINIO_TAG | RELEASE.YYYY-MM-DDTHH-MM-SSZ |
+| MINIO_AK | 随机字符串，至少 8 位 |
+| MINIO_SK | 随机字符串，与 MINIO_AK 不同 |
 
----
-
-## 步骤 2：启动并等待就绪
+### 3.2 加载变量
 
 ```bash
-mkdir -p "$DATA"
+set -a
+. object-storage/minio/.env
+set +a
+DATA=$(pwd)/object-storage/minio/data
+echo "MINIO_TAG=$MINIO_TAG AK_LOADED=${MINIO_AK:+yes}"
+```
 
-# 拉取镜像（本机为 arm64，需显式指定 amd64 架构；本地已有可跳过此步）
+预期输出：包含固定 tag 与 AK_LOADED=yes。DATA 不写入 .env。
+
+### 3.3 启动容器
+
+```bash
+docker rm -f minio
+
 docker pull --platform linux/amd64 "minio/minio:$MINIO_TAG"
 
 docker run -d \
@@ -79,138 +152,155 @@ docker run -d \
   -p 9001:9001 \
   -e MINIO_ROOT_USER="$MINIO_AK" \
   -e MINIO_ROOT_PASSWORD="$MINIO_SK" \
-  -v "$DATA:/data" \
+  -v "$(pwd)/object-storage/minio/data:/data" \
   "minio/minio:$MINIO_TAG" \
   server /data --console-address ":9001"
+```
 
-# 等健康接口（最多 2 分钟）
+预期输出：容器 ID。无端口冲突报错。
+
+| 参数 | 作用 |
+| --- | --- |
+| --platform linux/amd64 | arm64 宿主运行 amd64 镜像 |
+| --network whd-net --network-alias minio | 容器内用服务名互访 |
+| --ip 172.30.0.3 | 固定 IP，重建必带 |
+| -p 9000:9000 | S3 API 入口 |
+| -p 9001:9001 | Console 入口 |
+| MINIO_ROOT_USER | 根访问键 |
+| MINIO_ROOT_PASSWORD | 根密钥 |
+| -v $(pwd)/object-storage/minio/data:/data | 对象数据持久化 |
+| --console-address ":9001" | 固定 Console 端口 |
+
+不写 --console-address 时 Console 使用随机端口。宿主路径写 $(pwd)/ 加仓库相对路径。
+
+## 四、启动与验证
+
+① 等待健康接口。
+
+```bash
 for i in $(seq 1 24); do
   code=$(curl -s -o /dev/null -w '%{http_code}' \
     http://localhost:9000/minio/health/live 2>/dev/null || true)
   [ "$code" = "200" ] && { echo "MinIO 就绪"; break; }
-  echo "第 ${i} 次：还没就绪，等 5s"; sleep 5
+  echo "第 ${i} 次未就绪，等待 5s"
+  sleep 5
 done
+```
 
+预期输出：MinIO 就绪。最多等待 2 分钟。
+
+② 查看容器状态与日志。
+
+```bash
 docker ps --filter name=minio --format '{{.Names}}\t{{.Status}}\t{{.Ports}}'
 docker logs --tail 50 minio
 ```
 
-| 参数 | 为什么 |
-| --- | --- |
-| --platform linux/amd64 | 本机 arm64 跑 amd64 镜像需模拟；换 arm64 原生镜像时删掉此行 |
-| --network whd-net --network-alias minio | 容器内统一用 http://minio:9000 互访 |
-| --ip 172.30.0.3 | 固定 IP（全局基线）；重建必带，漏带会动态漂移 |
-| -p 9000:9000 | **S3 API**，Doris / Flink / mc 全走它 |
-| -p 9001:9001 | **Console**，只给浏览器；严禁写进任何 S3 配置 |
-| MINIO_ROOT_USER/PASSWORD | 组件级根凭据，首次启动即为随机值 |
-| -v "$DATA:/data" | 对象数据持久化；绝对路径，删容器不丢 |
-| server /data --console-address ":9001" | 不写则 Console 随机端口，-p 9001 白映射 |
+预期输出：状态为 Up。端口映射包含 9000 与 9001。
 
-| 不通过 | 排查 |
-| --- | --- |
-| 容器起不来 | docker logs minio：口令过短、卷权限、Address already in use |
-| health 一直非 200 | 镜像 tag 不存在 / 拉取失败；df -h 查磁盘 |
-| exec format error | 架构不对，检查 --platform |
+③ 登录 Console。
 
----
-
-## 步骤 3：初始化
-
-1. 浏览器打开 <http://localhost:9001>，用 .env 里的 MINIO_AK / MINIO_SK 登录。
-
-2. 确认能看到 Console 首页即可；**不建桶、不建 Access Keys**（凭据启动已是随机值）。
-
-3. 如需轮换口令，改 .env 后 docker rm -f minio 并按步骤 2 重启（数据卷保留）。
-
-   ![00](../../images/object-storage/minio/00.png)
-
----
-
-## 步骤 4：逐项验收
+浏览器打开 http://localhost:9001。输入 .env 中的 MINIO_AK 与 MINIO_SK。确认 Console 首页可见。不建桶、不建 Access Key。
 
 ```bash
-# ① 本机 health
-curl -fsS http://localhost:9000/minio/health/live -o /dev/null -w '%{http_code}\n'
-
-# ② Console 登录页可达（登录动作在浏览器做，见步骤 3）
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:9001/login
+```
 
-# ③ 同网络容器 DNS + 端口
-docker run --rm --network whd-net busybox:1.36 sh -c 'nslookup minio && nc -zv minio 9000'
+预期输出：200。
+
+![MinIO Console 登录页](../../images/object-storage/minio/00.png)
+
+图 4-1：MinIO Console 登录页。
+
+④ 验证同网络 DNS 与端口。
+
+```bash
+docker run --rm --network whd-net busybox:1.36 \
+  sh -c 'nslookup minio && nc -zv minio 9000'
 docker run --rm --network whd-net busybox:1.36 \
   wget -qO- http://minio:9000/minio/health/live && echo OK
+```
 
-# ④ Doris BE 视角（必做：S3 数据实际由 BE 下载）
+预期输出：minio 解析出 IP。nc 显示 open。第二条命令输出 OK。
+
+⑤ 验证 BE 视角。
+
+```bash
 docker exec doris-be sh -c 'getent hosts minio || nslookup minio'
 docker exec doris-be bash -c 'echo > /dev/tcp/minio/9000 && echo OK'
 docker exec doris-be sh -c 'wget -qO- http://minio:9000/minio/health/live && echo OK'
+```
 
-# ⑤ stop/start 后数据卷保留
+预期输出：解析出 IP。端口探测输出 OK。S3 Load 由 BE 下载文件。本机 curl 通不能代替 BE 视角。
+
+⑥ 验证 stop/start 后数据保留。
+
+```bash
 ls -A "$DATA" | head
 docker stop minio && docker start minio
 curl -fsS http://localhost:9000/minio/health/live -o /dev/null -w '%{http_code}\n'
 ls -A "$DATA" | head
-
-# 网络全貌
-docker network inspect whd-net \
-  --format '{{range .Containers}}{{.Name}} | {{.IPv4Address}}{{println}}{{end}}'
 ```
 
-| # | 通过标准 |
-| --- | --- |
-| ① | 200 |
-| ② | Console 登录页 200，且浏览器能用 .env 凭据登录 |
-| ③ | minio 解析出 IP、nc open、HTTP 200 |
-| ④ | doris-be 能解析 minio，/dev/tcp 或 wget 输出 OK |
-| ⑤ | stop/start 前后 minio/data 下都有内容、health 仍 200 |
-| 网络 | 成员新增 minio，固定 IP 172.30.0.3（全局基线）；.2/.3/.4 无漂移 |
+预期输出：启停前后均有目录内容。健康接口返回 200。
 
-> 只做 ① 就宣布可用是错的：S3 Load 由 **BE** 下载，**必做 ④**。若 BE 镜像既无 wget 也无 bash，用 ③ 的同网络临时容器替代，结论等价。
-
----
-
-## 步骤 5：停止重来
+⑦ 查看网络全貌。
 
 ```bash
-docker stop minio && docker start minio          # 首选：数据、凭据、可写层全保留
+docker network inspect whd-net \
+  --format '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{println}}{{end}}'
+```
+
+预期输出：新增 minio。地址为 172.30.0.3/24。原有地址无漂移。
+
+## 五、验收对照
+
+| 判据 | 检查方式 | 通过标准 |
+| --- | --- | --- |
+| 容器运行 | docker ps 查 minio | 状态为 Up |
+| 固定 IP | docker inspect minio | 地址为 172.30.0.3/24 |
+| 网络接入 | docker inspect minio | Networks 包含 whd-net |
+| 端口映射 | docker ps 查端口 | 9000 与 9001 已映射 |
+| 健康接口 | curl 访问 /minio/health/live | 返回 200 |
+| Console 登录页 | curl 访问 /login | 返回 200，浏览器登录成功 |
+| 同网络 DNS | 临时容器 nslookup minio | 解析出 IP |
+| 同网络端口 | 临时容器 nc -zv minio 9000 | 显示 open |
+| BE 视角 | doris-be 解析并探测 9000 | 输出 OK |
+| 持久化 | stop/start 前后 ls 数据目录 | 均有内容，health 为 200 |
+| 凭据隔离 | 查看 .env 权限 | 权限为 600 |
+
+BE 容器未运行时该项记未验证。BE 镜像无 wget 与 bash。用同网络临时容器替代。替代前提是 BE 已接入 whd-net。
+
+## 六、故障速查
+
+处理残留与重来时执行下列命令。
+
+```bash
+docker stop minio && docker start minio
 docker logs -f minio --tail 100
+docker rm -f minio
+```
 
-# 完全重来（保留数据）：删容器后重跑步骤 2
-docker rm -f minio                              # 不加 -v
+注意：清空数据会删除 Paimon warehouse。先确认备份再执行下列命令。
 
-# 连数据一起清空（谨慎）
+```bash
 docker rm -f minio
 rm -rf $(pwd)/object-storage/minio/data/*
 mkdir -p $(pwd)/object-storage/minio/data
 ```
 
-| 动作 | 数据安全 |
-| --- | --- |
-| stop / start | 全保留 |
-| docker rm -f minio | minio/data 是 bind mount，保留 |
-| rm -rf .../data/* | 只有显式执行才清数据 |
-
-> 单独停 / 删 minio 不影响已装的 Doris、DS；whd-net 不会被删。
-
----
-
-## 常见问题
-
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| BE 侧 UnknownHost: minio / Connection refused | 容器没接 whd-net，或 endpoint 写 localhost | endpoint 用 http://minio:9000；按 ④ 核查网络 |
-| 本机 curl 通但容器不通 | 验证视角错了 | 必做 ④ |
+| 容器启动即退出 | 口令短于 8 位 | 换至少 8 位口令 |
+| exec format error | 镜像架构不匹配 | 检查 --platform |
+| 端口映射失败 | 9000 或 9001 被占用 | 处理占用或改宿主端口左侧 |
+| IP 冲突 | 172.30.0.3 被占用 | 查 whd-net 并释放 |
+| health 非 200 | tag 不存在或拉取失败 | 查 docker logs 与 df -h |
+| 挂卷后反复重启 | 目录权限或磁盘满 | docker logs minio，df -h |
+| BE 侧 UnknownHost | BE 未接 whd-net 或写 localhost | endpoint 写 http://minio:9000 |
+| 本机通容器不通 | 验证视角错误 | 做 BE 视角验证 |
 | 把 9001 写进 s3.endpoint | Console 口不是 S3 API | 改 9000 |
-| 容器起不来 | MINIO_ROOT_PASSWORD 太短 | 换 ≥8 位 |
-| exec format error | 拉到 amd64 专属镜像 | 检查 --platform |
-| 挂卷后反复重启 | 目录权限 / 磁盘满 | docker logs minio；df -h |
-| 删容器后以为数据清空了 | 数据卷还在 | 只有显式 rm -rf 才清 |
+| 签名不一致 | 使用 virtual-host 风格 | 客户端开启 path-style |
+| 删容器后数据还在 | bind mount 保留 | 只有显式 rm -rf 才清数据 |
 
----
-
-## 小结
-
-1. 一条 docker run，不建桶、不上传、不建 key。
-2. 9000 / 9001 严禁混用；固定 release tag；卷用绝对路径；凭据只留本机 .env。
-3. BE 视角是必做判据，本机通不能代替容器内通。
-4. 验收 5 条逐项 PASS，含 stop/start 持久化；装完把实际 tag 与变量名登记到 组件手册。
+2026-11 本机实测覆盖复核与启动命令。实测覆盖健康接口与 Console 登录。实测覆盖同网络互访与 BE 视角。实测覆盖 stop/start 持久化。本文不建桶、不上传对象、不建 Access Key。单独停删 MinIO 不影响 Doris 与 DolphinScheduler。whd-net 不会被删除。

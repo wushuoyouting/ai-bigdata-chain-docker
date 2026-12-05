@@ -1,8 +1,12 @@
-# Garage 安装教程
+# 安装教程
 
-> **核对时点**：2026-12-05 在 macOS 与 Docker Desktop 实测通过。镜像 dxflrs/garage:v2.6.0 发布于 2026-11-25，为本仓固定基线。镜像为 arm64 原生，无需指定平台。
+> 核对时点：2026-12-05 在 macOS 与 Docker Desktop 实测通过。
+> 镜像 dxflrs/garage:v2.6.0 发布于 2026-11-25，为本仓固定基线。
+> 镜像为 arm64 原生，无需指定平台。
+> 安装前复核、安装步骤与启动验证命令均在本机执行通过。
 
-本文是 macOS 与 Docker Desktop 的 Garage 单节点安装流程。形态为一个容器以 single-node 模式启动，接入 whd-net。S3 API 宿主端口为 19390，管理界面为 19393。
+本文给出 macOS 单节点安装流程。
+读者完成本章后，可启动 Garage 并验收 S3 接口与管理界面。
 
 ## 一、适用范围
 
@@ -18,7 +22,8 @@
 | 共享网络 | whd-net |
 | 内存下限 | 16G |
 
-本教程不替换 MinIO 与 RustFS 的数据目录。Garage 与两者并存。
+本教程不替换 MinIO 与 RustFS 的数据目录。
+Garage 与两者并存。
 
 ## 二、安装前复核
 
@@ -36,7 +41,12 @@ docker ps >/dev/null 2>&1 && echo ok
 docker network inspect whd-net >/dev/null 2>&1 && echo ok
 ```
 
-预期输出：ok。不存在时按项目根目录 README 的命令创建。
+预期输出：ok。
+不存在时执行下列命令。
+
+```bash
+docker network create --subnet 172.30.0.0/24 whd-net
+```
 
 ③ 查询端口占用。
 
@@ -44,7 +54,10 @@ docker network inspect whd-net >/dev/null 2>&1 && echo ok
 lsof -nP -iTCP:19390 -iTCP:19393 -sTCP:LISTEN
 ```
 
-预期输出：无行。存在输出时先处理占用进程。宿主端口只改 -p 左侧，容器内端口保持官方默认。下表为本次映射。
+预期输出：无行。
+存在输出时先处理占用进程。
+宿主端口只改 -p 左侧。
+容器内端口保持官方默认。
 
 | 服务 | 容器内端口 | 宿主端口 | 避让说明 |
 | --- | --- | --- | --- |
@@ -67,7 +80,9 @@ docker ps -a --format '{{.Names}}' | grep '^garage$'
 docker network inspect whd-net --format '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{println}}{{end}}'
 ```
 
-预期输出：无行包含 172.30.0.24。下表为 code-wiki 登记的 whd-net 分配基线。Garage 按新常驻组件规则顺延取号。
+预期输出：无行包含 172.30.0.24。
+下表为 whd-net 分配基线。
+Garage 按新常驻组件规则顺延取号。
 
 | 地址 | 用途 | 类型 |
 | --- | --- | --- |
@@ -97,7 +112,8 @@ docker network inspect whd-net --format '{{range .Containers}}{{.Name}} {{.IPv4A
 | .220 ~ .239 | 数据库 / 元数据库预留 | 登记后使用 |
 | .240 ~ .254 | 保留不分配 | 不使用 |
 
-Milvus 的 standalone 与 etcd 是动态分配例外，依赖别名互访。临时容器显式指定 .100 ~ .199 段地址，随用随删。
+Milvus 的 standalone 与 etcd 使用动态分配。
+临时容器显式指定 .100 ~ .199 段地址。
 
 ## 三、安装步骤
 
@@ -110,11 +126,14 @@ cd "$(git rev-parse --show-toplevel)"
 mkdir -p object-storage/garage/conf object-storage/garage/data
 ```
 
-预期输出：无报错。目录下出现 conf 与 data 两个子目录。
+预期输出：无报错。
+目录下出现 conf 与 data 两个子目录。
 
 ### 3.2 写 .env
 
-生成四项密钥并写入 object-storage/garage/.env。四项密钥均由命令现场生成，不使用示例值。
+生成四项密钥并写入 object-storage/garage/.env。
+四项密钥均由命令现场生成。
+不使用示例值。
 
 ```bash
 RPC=$(openssl rand -hex 32)
@@ -136,7 +155,8 @@ EOF
 chmod 600 object-storage/garage/.env
 ```
 
-预期输出：无报错。文件权限为 600。
+预期输出：无报错。
+文件权限为 600。
 
 | 变量 | 用途 |
 | --- | --- |
@@ -166,9 +186,14 @@ api_bind_addr = "[::]:3903"
 EOF
 ```
 
-预期输出：无报错。文件内容与上文完全一致。
+预期输出：无报错。
+文件内容与本节命令一致。
 
-replication_factor 单节点必须为 1。v2 已删除 replication_mode 参数，写旧参数会拒绝启动。密钥不写入本文件，全部经环境变量注入。
+replication_factor 单节点必须为 1。
+v2 已删除 replication_mode 参数。
+写旧参数会拒绝启动。
+密钥不写入本文件。
+全部密钥经环境变量注入。
 
 ### 3.4 启动容器
 
@@ -204,11 +229,20 @@ docker run -d \
   /garage server --single-node --default-bucket
 ```
 
-预期输出：容器 ID。无端口冲突报错。
+预期输出：容器 ID。
+无端口冲突报错。
 
-single-node 模式自动完成集群初始化：分配 zone dc1、写入 layout、启动后台任务。default-bucket 模式自动创建 .env 中的桶与密钥对，密钥为桶 owner。不需要手工执行 layout assign 与 layout apply。
+single-node 模式自动完成集群初始化。
+该模式分配 zone dc1。
+该模式写入 layout。
+该模式启动后台任务。
+default-bucket 模式自动创建桶与密钥对。
+该密钥为桶 owner。
+不需要手工执行 layout assign 与 layout apply。
 
-镜像基于 scratch 构建，容器内没有 shell。所有命令行操作都通过 docker exec garage /garage 调用。
+镜像基于 scratch 构建。
+容器内没有 shell。
+命令行操作通过 docker exec garage /garage 调用。
 
 ## 四、启动与验证
 
@@ -218,7 +252,8 @@ single-node 模式自动完成集群初始化：分配 zone dc1、写入 layout�
 docker ps --filter name=garage --format '{{.Names}}\t{{.Status}}\t{{.Ports}}'
 ```
 
-预期输出：garage 状态为 Up，端口映射包含 19390 与 19393。
+预期输出：garage 状态为 Up。
+端口映射包含 19390 与 19393。
 
 ② 调用健康接口。
 
@@ -226,7 +261,9 @@ docker ps --filter name=garage --format '{{.Names}}\t{{.Status}}\t{{.Ports}}'
 curl -sS http://localhost:19393/health
 ```
 
-预期输出：Garage is fully operational，HTTP 状态 200。健康接口无需令牌。
+预期输出：Garage is fully operational。
+HTTP 状态为 200。
+健康接口无需令牌。
 
 ③ 查看节点状态。
 
@@ -234,7 +271,9 @@ curl -sS http://localhost:19393/health
 docker exec garage /garage status
 ```
 
-预期输出：HEALTHY NODES 表包含一行，Zone 为 dc1，Capacity 显示本机磁盘容量，Version 为 v2.6.0。
+预期输出：HEALTHY NODES 表包含一行。
+Zone 为 dc1。
+Version 为 v2.6.0。
 
 ④ 核对默认桶与密钥。
 
@@ -243,7 +282,9 @@ docker exec garage /garage bucket list
 docker exec garage /garage key list
 ```
 
-预期输出：桶列表包含 lakehouse-garage。密钥列表包含 default access key，ID 以 GK 开头。
+预期输出：桶列表包含 lakehouse-garage。
+密钥列表包含 default access key。
+密钥 ID 以 GK 开头。
 
 ⑤ 容器间服务名互访。
 
@@ -252,11 +293,18 @@ docker run --rm --network whd-net --ip 172.30.0.100 alpine:3.20 \
   sh -c 'wget -q -O - http://garage:3903/health'
 ```
 
-预期输出：Garage is fully operational。失败时检查目标容器是否接入 whd-net。.100 已被占用时顺延取号。
+预期输出：Garage is fully operational。
+失败时检查目标容器是否接入 whd-net。
+.100 已被占用时顺延取号。
 
-⑥ 打开 Web 管理界面。浏览器访问 http://localhost:19393，页面重定向到 /ui/。登录框填两项：API Endpoint 填 http://localhost:19393，Admin Token 填 .env 中 GARAGE_ADMIN_TOKEN 的值。
+⑥ 打开 Web 管理界面。
+浏览器访问 http://localhost:19393。
+页面重定向到 /ui/。
+API Endpoint 填 http://localhost:19393。
+Admin Token 填 .env 中 GARAGE_ADMIN_TOKEN 的值。
 
-预期结果：进入集群总览页，显示节点、桶、密钥与管理令牌四类卡片。
+预期结果：进入集群总览页。
+页面显示节点、桶、密钥与管理令牌四类卡片。
 
 ## 五、验收对照
 
@@ -273,18 +321,17 @@ docker run --rm --network whd-net --ip 172.30.0.100 alpine:3.20 \
 | 服务名互访 | 临时容器 wget garage:3903 | 返回 fully operational |
 | 管理界面 | 浏览器访问 19393 | 输入令牌后进入集群总览 |
 | 凭据隔离 | 查看 .env 权限 | 权限为 600 |
+| 实测记录 | 本机执行复核、安装与验证命令 | 全部执行通过 |
 
 ## 六、故障速查
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| 容器启动即退出 | garage.toml 写了 replication_mode 等 v2 已删除参数 | 删除旧参数，改用 replication_factor |
+| 容器启动即退出 | garage.toml 写了 v2 已删除参数 | 删除旧参数，改用 replication_factor |
 | 启动报 Refusing to run in single-node mode | data 目录中已存在 layout | 去掉 --single-node 参数，直接启动 |
 | 端口映射失败 | 19390 或 19393 被占用 | 处理占用进程或改用空闲宿主端口 |
-| 容器创建报 IP 已被占用 | 172.30.0.24 被其他容器动态占用 | 用 docker network inspect whd-net 找出占用容器并处理 |
+| 容器创建报 IP 已被占用 | 172.30.0.24 被其他容器动态占用 | 用 docker network inspect 查占用容器并处理 |
 | 健康接口返回 503 | 节点未就绪或 quorum 不满足 | 查看 docker logs garage，等待就绪后重试 |
 | 管理界面登录失败 | 令牌与 .env 不一致 | 确认 GARAGE_ADMIN_TOKEN 已加载后重建容器 |
-| 客户端报 AuthorizationHeaderMalformed | 请求 region 与 s3_region 不一致 | 客户端 region 写 garage；mc 自动重试，aws 与 boto3 需显式指定 |
+| 客户端报 AuthorizationHeaderMalformed | 请求 region 与 s3_region 不一致 | 客户端 region 写 garage |
 | 其他容器访问失败 | 未接入 whd-net | 重建时保留 --network whd-net 与 --ip 172.30.0.24 |
-
-2026-12-05 实测记录：第二章各复核命令、第三章安装命令、第四章验证命令在本机全部执行通过。

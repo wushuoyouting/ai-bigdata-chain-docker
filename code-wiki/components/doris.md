@@ -41,7 +41,7 @@
 ## 5. 启动与初始化
 
 ```bash
-docker compose -f /Users/wenhuadong/docker/olap/doris/docker-compose.whd.yml up -d
+docker compose -f $(pwd)/olap/doris/docker-compose.whd.yml up -d
 ```
 
 等待 FE healthy（首次 1–2 分钟）→ BE 自动注册：
@@ -78,7 +78,7 @@ ALTER SYSTEM ADD BACKEND "172.30.0.9:9050";
 
 ```bash
 # 容器状态
-docker compose -f /Users/wenhuadong/docker/olap/doris/docker-compose.whd.yml ps
+docker compose -f $(pwd)/olap/doris/docker-compose.whd.yml ps
 
 # 本机协议
 MYSQL_PWD="$FE_PWD" mysql -h127.0.0.1 -P9030 -uroot \

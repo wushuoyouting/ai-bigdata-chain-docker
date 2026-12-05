@@ -38,8 +38,8 @@
 ## 4. 启动与初始化
 
 ```bash
-docker compose -f /Users/wenhuadong/docker/messaging/kafka/docker-compose.whd.yml up -d
-docker compose -f /Users/wenhuadong/docker/messaging/kafka/docker-compose.whd.yml ps
+docker compose -f $(pwd)/messaging/kafka/docker-compose.whd.yml up -d
+docker compose -f $(pwd)/messaging/kafka/docker-compose.whd.yml ps
 docker inspect kafka --format '{{.State.Health.Status}}'
 ```
 
@@ -63,7 +63,7 @@ docker logs kafka 2>&1 | grep -E 'formatted|started' | tail -10
 
 ```bash
 # 1 容器状态
-docker compose -f /Users/wenhuadong/docker/messaging/kafka/docker-compose.whd.yml ps
+docker compose -f $(pwd)/messaging/kafka/docker-compose.whd.yml ps
 
 # 2 本机 CLI
 docker exec kafka /opt/kafka/bin/kafka-topics.sh \

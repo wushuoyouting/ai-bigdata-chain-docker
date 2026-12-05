@@ -8,7 +8,7 @@
 
 ```bash
 #!/usr/bin/env bash
-BASE=/Users/wenhuadong/docker
+BASE=$(pwd)
 fail=0
 ok() { printf '  PASS  %s\n' "$1"; }
 no() { printf '  FAIL  %s\n' "$1"; fail=$((fail + 1)); }
@@ -104,7 +104,7 @@ done | sort -u
 把本附录代码块复制到本机 selfcheck.sh，再执行：
 
 ```bash
-bash /Users/wenhuadong/docker/selfcheck.sh
+bash $(pwd)/selfcheck.sh
 ```
 
 > 脚本只读；不需要 sudo。不要把它接入开机启动或定时任务，避免在组件未启动时产生误报。

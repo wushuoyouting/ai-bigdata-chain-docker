@@ -34,7 +34,7 @@
 先从镜像取出默认 conf，再改三处：
 
 ```bash
-cd /Users/wenhuadong/docker/starrocks
+cd $(pwd)/olap/starrocks
 mkdir -p conf volumes/fe/meta volumes/be/storage
 
 docker create --name sr-conf-probe --platform linux/amd64 \
@@ -67,10 +67,10 @@ docker run -d \
   --ip 172.30.0.10 \
   -p 19030:9030 -p 18030:8030 -p 18040:8040 \
   --memory=8g \
-  -v /Users/wenhuadong/docker/starrocks/conf/fe.conf:/data/deploy/starrocks/fe/conf/fe.conf \
-  -v /Users/wenhuadong/docker/starrocks/conf/be.conf:/data/deploy/starrocks/be/conf/be.conf \
-  -v /Users/wenhuadong/docker/starrocks/volumes/fe/meta:/data/deploy/starrocks/fe/meta \
-  -v /Users/wenhuadong/docker/starrocks/volumes/be/storage:/data/deploy/starrocks/be/storage \
+  -v $(pwd)/olap/starrocks/conf/fe.conf:/data/deploy/starrocks/fe/conf/fe.conf \
+  -v $(pwd)/olap/starrocks/conf/be.conf:/data/deploy/starrocks/be/conf/be.conf \
+  -v $(pwd)/olap/starrocks/volumes/fe/meta:/data/deploy/starrocks/fe/meta \
+  -v $(pwd)/olap/starrocks/volumes/be/storage:/data/deploy/starrocks/be/storage \
   --health-cmd /data/deploy/health_check.sh \
   --health-interval 30s --health-timeout 10s \
   --health-start-period 180s --health-retries 5 \

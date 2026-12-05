@@ -2,36 +2,73 @@
 
 ## 1. 定位
 
-S3 兼容对象存储，是湖仓链路的**数据起点**与**湖表落点**：存放 ODS 原始文件、Paimon warehouse，供 Doris S3 Load、Flink Paimon、mc 等访问。
+MinIO 是 S3 兼容对象存储。
+本仓用 MinIO 作为湖仓数据起点。
+它也承载 Paimon warehouse。
+Doris、Flink 与 mc 都通过 S3 API 访问它。
 
-## 2. 部署形态
+## 2. 文档结构
+
+object-storage/minio/ 使用统一四册。
+
+| 文档 | 一级标题 | 职责 |
+| --- | --- | --- |
+| README.md | MinIO 对象存储 | 定位、基线、端口、目录与文档入口 |
+| 基本原理.md | 基本原理 | S3 API、Console 与引擎访问路径 |
+| 安装教程-mac.md | 安装教程 | macOS 安装、参数检查与验收 |
+| 基本使用.md | 基本使用 | 入口、脚本、Web、组件接入与对象操作 |
+
+基本使用按七章组织。
+
+| 章 | 内容 |
+| --- | --- |
+| 一 | 入口与凭据 |
+| 二 | 脚本连接 |
+| 三 | Web 端连接 |
+| 四 | 组件接入 |
+| 五 | 对象操作 |
+| 六 | 迁移备份 |
+| 七 | 操作验收 |
+
+截图目录为 images/object-storage/minio/。
+
+## 3. 部署形态
 
 | 项 | 值 |
 | --- | --- |
-| 目录 | minio/ |
-| 部署 | 单条 docker run，**不用 Compose** |
-| 镜像 | minio/minio:RELEASE.2025-02-07T23-21-09Z |
-| mc 镜像 | minio/mc:RELEASE.2025-08-13T08-35-41Z |
-| 平台 | linux/amd64（本机 arm64 需 --platform linux/amd64，E-06） |
-| 网络 | whd-net，别名 minio，固定 IP 172.30.0.3 |
-| 端口 | 9000 S3 API / 9001 Console |
-| 数据卷 | minio/data:/data |
+| 目录 | object-storage/minio/ |
+| 服务名 | minio |
+| 固定 IP | 172.30.0.3 |
+| 容器 S3 endpoint | http://minio:9000 |
+| 宿主 S3 endpoint | http://localhost:9000 |
+| Console | http://localhost:9001 |
+| 部署 | 单条 docker run，不用 Compose |
+| 镜像 tag | 固定在 object-storage/minio/.env |
+| 平台 | linux/amd64 |
+| 数据卷 | object-storage/minio/data:/data |
 
-## 3. 启动
+9000 是 S3 API。
+9001 是 Console。
+9001 不能作为 S3 endpoint。
+
+## 4. 启动
+
+命令从仓库根目录执行。
 
 ```bash
-mkdir -p /Users/wenhuadong/docker/object-storage/minio/data
-set -a; . /Users/wenhuadong/docker/object-storage/minio/.env; set +a
+mkdir -p $(pwd)/object-storage/minio/data
+set -a; . $(pwd)/object-storage/minio/.env; set +a
 
 docker run -d \
   --name minio \
-  --network whd-net --network-alias minio \
+  --network whd-net \
+  --network-alias minio \
   --ip 172.30.0.3 \
   --platform linux/amd64 \
   -p 9000:9000 -p 9001:9001 \
   -e MINIO_ROOT_USER="$MINIO_AK" \
   -e MINIO_ROOT_PASSWORD="$MINIO_SK" \
-  -v /Users/wenhuadong/docker/object-storage/minio/data:/data \
+  -v $(pwd)/object-storage/minio/data:/data \
   "minio/minio:$MINIO_TAG" \
   server /data --console-address ":9001"
 ```
@@ -39,17 +76,22 @@ docker run -d \
 | 参数 | 说明 |
 | --- | --- |
 | --network-alias minio | 容器内统一写 http://minio:9000 |
-| -p 9000 | S3 API，Doris / Flink / mc 全走这个 |
-| -p 9001 | Console，仅浏览器管理 |
-| --console-address ":9001" | 不写会让 Console 随机端口，映射失效 |
-| MINIO_ROOT_USER/PASSWORD | ≥8 位，不用默认值，真值在 .env |
-| -v .../data:/data | 删容器不丢数据 |
+| -p 9000 | S3 API |
+| -p 9001 | Console，仅浏览器使用 |
+| --console-address ":9001" | 固定 Console 端口 |
+| MINIO_ROOT_USER | 根账号，真值在 .env |
+| MINIO_ROOT_PASSWORD | 根口令，真值在 .env |
+| -v .../data:/data | 对象数据持久化 |
 
-## 4. 初始化
+## 5. 安装边界
 
-安装阶段**不建桶、不建前缀、不上传文件、不建 access key**。交付时 minio/data 应仅有 .minio.sys。
+安装阶段不建桶。
+安装阶段不建前缀。
+安装阶段不上传文件。
+安装阶段不建 access key。
+交付时 data/ 应仅有 .minio.sys。
 
-项目阶段示例（仅作约定，不在安装阶段执行）：
+项目阶段常用约定如下。
 
 | 约定 | 值 |
 | --- | --- |
@@ -58,59 +100,81 @@ docker run -d \
 | S3 Load endpoint | http://minio:9000 |
 | Paimon warehouse | s3://lakehouse/paimon |
 
-## 5. 验证
+## 6. 验证
 
 ```bash
-# 本机 health
-curl -fsS http://localhost:9000/minio/health/live -o /dev/null -w '%{http_code}\n'   # 200
+curl -fsS http://localhost:9000/minio/health/live \
+  -o /dev/null -w '%{http_code}\n'
 
-# Console
-curl -fsS -o /dev/null -w '%{http_code}\n' http://localhost:9001                      # 200
+curl -fsS -o /dev/null -w '%{http_code}\n' \
+  http://localhost:9001
 
-# 同网络 DNS + 端口
 docker run --rm --network whd-net busybox:1.36 \
-  sh -c 'nslookup minio && nc -zv minio 9000'
+  sh -c 'getent hosts minio && nc -zv minio 9000'
 
-# 必做：从 Doris BE 容器验证（S3 Load 实际下载方）
 docker exec doris-be sh -c \
   'getent hosts minio && wget -qO- http://minio:9000/minio/health/live && echo OK'
 ```
 
-## 6. 使用方式
+期望结果如下。
+
+| 检查 | 通过判据 |
+| --- | --- |
+| S3 API | 返回 200 |
+| Console | 返回 200 |
+| 同网络解析 | 解析到 172.30.0.3，端口 9000 可达 |
+| BE 侧访问 | 解析成功，健康接口返回内容 |
+
+## 7. 使用方式
 
 | 方式 | 适用 |
 | --- | --- |
-| Console localhost:9001 | 浏览器日常管理、建桶、看对象 |
-| mc 命令行 | 最推荐；批量上传、同步、策略 |
-| AWS CLI / boto3 / s3cmd / rclone | 通用 S3 客户端 |
-| 预签名 URL + curl | 临时下载 / 上传 |
+| Console 9001 | 浏览器管理 |
+| 宿主 mc | 日常运维与脚本 |
+| 同网络 mc 容器 | 验证跨容器 DNS |
+| AWS CLI / boto3 | 通用 S3 客户端 |
+| 预签名 URL | 临时下载或上传 |
+| Doris / Flink | Load 入仓与 Paimon 写湖 |
 
-三条铁律：
+三条口径如下。
 
-1. 9000 是 S3 API，9001 是 Console，不能混；
-2. 容器内 endpoint 用 http://minio:9000，不是 localhost；
-3. Doris **S3 Load** 的 path-style 属性是 use_path_style，Paimon 是 s3.path-style-access（连字符）。
+1. 9000 是 S3 API。
+2. 容器内 endpoint 写 http://minio:9000。
+3. path-style 属性按场景选择。
 
-## 7. 与其他组件的关系
+## 8. S3 参数口径
 
-| 调用方 | 地址 | 用途 |
-| --- | --- | --- |
-| Doris BE | http://minio:9000 | S3 Load 下载 |
-| Doris FE | http://minio:9000 | Paimon Catalog 元数据 |
-| Flink JM/TM | http://minio:9000 | Paimon warehouse 读写 |
-| mc / 本机 | http://localhost:9000 | 管理 |
+| 场景 | 凭据属性 | path-style 属性 | 本次状态 |
+| --- | --- | --- | --- |
+| Doris S3 Load | s3.access_key / s3.secret_key | use_path_style = "true" | 未验证 |
+| Doris Paimon Catalog | s3.access_key / s3.secret_key | s3.path-style-access = "true" | 未验证 |
+| Flink Paimon | s3.access-key / s3.secret-key | s3.path.style.access = 'true' | 未验证 |
+| Iceberg | 按 catalog 配置 | s3.path-style-access = "true" | 未验证 |
 
-## 8. 排障要点
+属性名不要互换。
+Doris Paimon Catalog 写 s3.path.style.access 会触发文件实现查找错误。
+手动验证命令本次未执行。
+
+## 9. 与其他组件的关系
+
+| 调用方 | 地址 | 用途 | 本次状态 |
+| --- | --- | --- | --- |
+| Doris BE | http://minio:9000 | S3 Load 下载 | 未验证 |
+| Doris FE | http://minio:9000 | Paimon Catalog 元数据 | 未验证 |
+| Flink | http://minio:9000 | Paimon warehouse 读写 | 未验证 |
+| Iceberg | http://minio:9000 | 表文件读写 | 未验证 |
+| Milvus | http://minio:9000 | 向量数据本体 | 已接入 |
+| mc 与本机客户端 | http://localhost:9000 | 对象管理 | 已接入 |
+
+## 10. 排障要点
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
-| S3 Load Connection refused / UnknownHost: minio | BE 未接入网络或 endpoint 写了 localhost | 改 http://minio:9000 |
+| S3 Load Connection refused | BE 未接入网络或 endpoint 写 localhost | 改 http://minio:9000 |
 | 本机 curl 通、导入失败 | 下载方是 BE | 做 BE 侧验证 |
-| 把 9001 写进 s3.endpoint | Console 口不是 API | 改 9000 |
-| AccessDenied / SignatureDoesNotMatch | AK/SK 错、特殊字符未转义、时间差大 | 核对凭据与时间 |
-| 签名不匹配且密钥没错 | 走了 virtual-host 风格 | 开 path-style |
-| bucket does not exist | 桶名/前缀写错 | mc ls 核对 |
-| 容器起不来 | 口令少于 8 位 | 换 ≥8 位 |
-| 挂载卷后反复重启 | 权限 / 磁盘满 | 看日志、df -h |
-| 删容器后数据还在 | 数据卷未删 | 只有 rm -rf minio/data/* 才清 |
-| 表头被当脏数据 | CSV 带表头 | 造数默认不带表头 |
+| 9001 写进 s3.endpoint | Console 口不是 API | 改 9000 |
+| AccessDenied | AK/SK 错或时间差大 | 核对凭据与时间 |
+| 签名不匹配且密钥正确 | 走了 virtual-host 风格 | 开启对应 path-style |
+| bucket does not exist | 桶名或前缀写错 | 用 mc ls 核对 |
+| 容器起不来 | 根口令少于 8 位 | 换 8 位以上口令 |
+| 删容器后数据还在 | 数据卷未删 | 只有显式清目录才清数据 |

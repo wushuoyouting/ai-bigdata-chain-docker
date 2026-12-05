@@ -42,7 +42,7 @@
 
 ```bash
 set -a
-. /Users/wenhuadong/docker/<组件>/.env
+. $(pwd)/<组件>/.env
 set +a
 ```
 

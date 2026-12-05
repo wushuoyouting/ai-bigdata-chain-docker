@@ -14,7 +14,7 @@
 | 必须遵守哪些规则？哪些是登记过的例外？ | [06-配置基线与例外](06-配置基线与例外.md) |
 | 怎么装、怎么起停、怎么重来、怎么省内存？ | [07-运行与运维手册](07-运行与运维手册.md) |
 | 怎么判验收通过？出问题先查哪里？ | [08-验收与排障FAQ](08-验收与排障FAQ.md) |
-| 单个组件的细节（镜像、参数、初始化、验证） | [components/](components/) 下 7 篇 |
+| 单个组件的细节（镜像、参数、初始化、验证） | [components/](components/) 下 8 篇；对象存储四套组件见仓库 object-storage/ |
 | 完整自检脚本（A/B/C 三组） | [appendix/A-自检脚本](appendix/A-自检脚本.md) |
 | 地址与账号占位符回填表 | [appendix/B-地址与账号回填表](appendix/B-地址与账号回填表.md) |
 | 交付物、验收与交接 | [appendix/C-交付物-验收与交接](appendix/C-交付物-验收与交接.md) |
@@ -36,7 +36,29 @@
 | 入库边界 | 运行时数据、日志、jar、上游源码副本不入库，由根 .gitignore 执行 |
 | 历史验收基线 | 自检脚本 A/B/C 组全 PASS，FAIL 合计: 0（2026-11 交付时点） |
 
-## 3. 阅读路径
+## 3. 对象存储入口
+
+四套组件共用 whd-net。
+容器内写服务名与容器内端口。
+宿主访问写 localhost 与宿主端口。
+
+| 组件 | 容器 S3 endpoint | 宿主 S3 endpoint | 管理入口 |
+| --- | --- | --- | --- |
+| MinIO | http://minio:9000 | http://localhost:9000 | Console 9001 |
+| RustFS | http://rustfs:9000 | http://localhost:19000 | 控制台 19001 |
+| SeaweedFS | http://seaweedfs:8333 | http://localhost:18330 | master 18331 / volume 18333 / filer 18335 / Admin UI 18336 |
+| Garage | http://garage:3900 | http://localhost:19390 | Admin UI 19393 |
+
+SeaweedFS 的 WebDAV 7333 与 Iceberg REST 8181 不映射宿主。
+
+每套组件目录按四册组织。
+四册为 README.md、基本原理.md、安装教程-mac.md、基本使用.md。
+README.md 说明定位、基线与目录。
+基本原理.md 说明服务模型与兼容边界。
+安装教程-mac.md 说明 macOS 安装与验收。
+基本使用.md 说明入口、脚本、Web、组件接入、对象操作、迁移备份与验收。
+
+## 4. 阅读路径
 
 **第一次接手（推荐）**
 
@@ -57,7 +79,7 @@
 - 必读 [06-配置基线与例外](06-配置基线与例外.md) 的「变更流程」；
 - 同步修改 [04-关键脚本与函数说明](04-关键脚本与函数说明.md) 中列出的五处网段对齐点。
 
-## 4. 最短可用命令
+## 5. 最短可用命令
 
 命令从仓库根目录执行。$(pwd) 即克隆目录。
 
@@ -80,7 +102,7 @@ docker network inspect whd-net \
   --format '{{range .Containers}}{{.Name}} | {{.IPv4Address}}{{println}}{{end}}'
 ```
 
-## 5. 文档维护约定
+## 6. 文档维护约定
 
 - 本 Wiki 与根目录 [README.md](../README.md) 同步演进：根 README 面向使用者，本 Wiki 面向全局认知与规则查询。
 - 修改端口、IP、网络名、Compose 项目名时，必须同时更新本 Wiki 的 02/05/06 三篇，避免口径分叉。
@@ -88,7 +110,7 @@ docker network inspect whd-net \
 - Wiki 内所有口令一律使用 &lt;FE_PWD&gt;、&lt;MINIO_AK&gt; 一类占位符；**禁止写入真实凭据**。
 - 每次结构或基线变更后，连同根 README 一并提交并推送 GitHub。
 
-## 6. 目录
+## 7. 目录
 
 ```text
 code-wiki/
@@ -101,7 +123,7 @@ code-wiki/
 ├── 06-配置基线与例外.md
 ├── 07-运行与运维手册.md
 ├── 08-验收与排障FAQ.md
-├── components/
+├── components/                     # 组件索引；对象存储见仓库 object-storage/
 │   ├── doris.md
 │   ├── dolphinscheduler.md
 │   ├── minio.md

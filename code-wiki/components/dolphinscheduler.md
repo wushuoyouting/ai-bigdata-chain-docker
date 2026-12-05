@@ -48,8 +48,8 @@
 ## 5. 启动与验证
 
 ```bash
-docker compose -f /Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/docker-compose.whd.yml up -d
-docker compose -f /Users/wenhuadong/docker/scheduling/dolphinscheduler/conf/docker-compose.whd.yml ps
+docker compose -f $(pwd)/scheduling/dolphinscheduler/conf/docker-compose.whd.yml up -d
+docker compose -f $(pwd)/scheduling/dolphinscheduler/conf/docker-compose.whd.yml ps
 ```
 
 UI：http://localhost:12345/dolphinscheduler/ui；默认账号 admin，口令见本机 dolphinscheduler/.env。

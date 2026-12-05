@@ -101,7 +101,7 @@ psql -h 127.0.0.1 -U root -d dolphinscheduler -c '\dt' | wc -l   # 64 张表口�
 | 对象存储 | 无业务桶 / 前缀 / 上传文件 |
 | OLAP | 无新增业务库表；game_db 是重装阶段历史库，如实标注 |
 | 计算 / BI / 调度 | 无 Catalog、作业、数据源、工作流、看板 |
-| 文档口径 | 别名、端口、静态 IP、三套 S3 参数、fenodes 无分叉 |
+| 文档口径 | 别名、端口、静态 IP、S3 参数基线、fenodes 无分叉 |
 | 自检 | A 组全 PASS、B 组 7 容器全 PASS、FAIL 合计: 0 |
 | 凭据 | 文档与项目侧无明文口令 / AK/SK / SECRET_KEY |
 
@@ -138,7 +138,13 @@ psql -h 127.0.0.1 -U root -d dolphinscheduler -c '\dt' | wc -l   # 64 张表口�
 | DS 重建后 FE 起不来 | DS 自动分配拿到 Doris FE 保留的地址 | DS 固定 .2 |
 | DS 元数据丢失 | 用默认 H2，或重跑带 DROP TABLE 的 SQL | 外置宿主 PG + SPRING_SQL_INIT_MODE=never |
 | 连 FE 报 Access denied | 误把 PG 的 trust 当成所有库都不校验 | 跨容器连接带 &lt;FE_PWD&gt; |
-| SignatureDoesNotMatch / AccessDenied | 三套 S3 参数名混用，或 endpoint 写成 Console 口 / localhost | 按参数对照表；endpoint 统一 http://minio:9000 |
+| SignatureDoesNotMatch / AccessDenied | S3 参数名混用，或 endpoint 写成 Console 口 / localhost | 按参数基线；MinIO endpoint 写 http://minio:9000 |
+| 9000 与 9001 混用 | Console 口被当 S3 endpoint | S3 写 9000，Console 只给浏览器 |
+| path-style 属性名写错 | Doris Load 用 use_path_style，Doris Paimon 与 Iceberg 用 s3.path-style-access | Flink Paimon 用 s3.path.style.access，不要互换 |
+| Garage 报 AuthorizationHeaderMalformed | region 与 garage 不一致 | 显式写 region 为 garage；mc 会自动重试 |
+| SeaweedFS 登录判断错 | 把 master UI 或 filer UI 当成受登录保护 | Admin UI 才登录；master 与 filer 无登录 |
+| SeaweedFS volume 端口写错 | 混用容器端口 9340 与宿主端口 18333 | 容器内写 9340，宿主访问写 18333 |
+| RustFS 控制台 curl 返回 S3 XML | 非浏览器请求从 19001 回落到 S3 | 用浏览器访问 19001，S3 API 用 19000 |
 | Flink ClassNotFoundException / No FileSystem for scheme "s3" | jar 未软链进 lib，或漏 S3 支持 jar | 确认 custom-jars 挂载与启动脚本软链执行成功 |
 | Flink 作业 RUNNING 但湖里没文件 | checkpoint 没开 | 设 execution.checkpointing.interval，等一个周期 |
 | fenodes 连不上 | 写成 doris-fe:9030 | 用 8030（HTTP） |
@@ -158,8 +164,10 @@ psql -h 127.0.0.1 -U root -d dolphinscheduler -c '\dt' | wc -l   # 64 张表口�
 | --- | --- | --- |
 | Doris | priority_networks、conf 可写、FE health、BE 注册、口令 | [components/doris.md](components/doris.md) |
 | DS | 宿主 PG 连通、JVM 堆、sql.init.mode、固定 IP | [components/dolphinscheduler.md](components/dolphinscheduler.md) |
-| MinIO | 9000 vs 9001、BE 侧可达、path-style、凭据 | [components/minio.md](components/minio.md) |
+| MinIO | 9000 与 9001、BE 侧可达、path-style、凭据 | [components/minio.md](components/minio.md) |
 | RustFS | 固定 IP、19000 与 19001、控制台登录、挂载目录属主 | [components/rustfs.md](components/rustfs.md) |
+| SeaweedFS | 端口映射、S3 身份、登录边界、数据目录 | object-storage/seaweedfs/ |
+| Garage | region、bucket allow、无 versioning、无 Object Lock | object-storage/garage/ |
 | Flink | 六个 jar、checkpoint、fenodes 端口、参数命名 | [components/flink.md](components/flink.md) |
 | Superset | SECRET_KEY、Talisman、PyMySQL / MySQLdb shim | [components/superset.md](components/superset.md) |
 | Kafka | listener / advertised、副本因子、CLI 路径 | [components/kafka.md](components/kafka.md) |
@@ -220,3 +228,18 @@ A：Kafka 只交付了文档与编排，属于可选组件，arm64 镜像尚未�
 
 **Q10：能不能把项目 SQL 挂进 Flink 容器？**
 A：不采用。实际部署未挂 /opt/sql，且镜像忽略 -e；项目 SQL 应通过 stdin 喂给 sql-client.sh embedded，凭据不落盘。
+
+**Q11：为什么 MinIO 的 9001 不能写进 endpoint？**
+A：9001 是 Console。S3 API 只走 9000。容器内写 http://minio:9000。
+
+**Q12：Doris Paimon 的 path-style 属性怎么写？**
+A：写 s3.path-style-access。Doris S3 Load 写 use_path_style。Flink Paimon 写 s3.path.style.access。
+
+**Q13：Garage 客户端为什么报区域错误？**
+A：Garage 的 region 固定 garage。aws 与 boto3 需显式指定。mc 会自动重试。
+
+**Q14：SeaweedFS 哪些界面需要登录？**
+A：只有 Admin UI 需要登录。master UI 与 filer UI 无登录。S3 网关走 AK/SK。
+
+**Q15：表格式接入是否已经验证？**
+A：本次未执行手动验证命令。Doris、Flink、Paimon 与 Iceberg 状态记为未验证。
