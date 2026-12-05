@@ -12,7 +12,7 @@
 | Docker | Docker Desktop 已安装且正在运行 |
 | RustFS | rustfs/rustfs:1.0.7 |
 | 形态 | standalone，单节点单盘 |
-| 固定 IP | 172.30.0.5 |
+| 固定 IP | 172.30.0.22 |
 | S3 API 宿主端口 | 19000 |
 | 控制台宿主端口 | 19001 |
 | 共享网络 | whd-net |
@@ -60,7 +60,35 @@ docker ps -a --format '{{.Names}}' | grep '^rustfs$'
 docker network inspect whd-net --format '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{println}}{{end}}'
 ```
 
-预期输出：无行包含 172.30.0.5。172.30.0.2 归 dolphinscheduler，172.30.0.3 归 MinIO，172.30.0.4 归 Polaris，均不许占用。
+预期输出：无行包含 172.30.0.22。下表为 code-wiki 登记的 whd-net 分配基线。RustFS 按新常驻组件规则从 .22 取号。
+
+| 地址 | 用途 | 类型 |
+| --- | --- | --- |
+| 172.30.0.1 | 网关 | Docker |
+| .2 | DolphinScheduler | 静态 |
+| .3 | MinIO | 静态 |
+| .4 | Iceberg / Polaris | 静态 |
+| .5 / .6 / .7 | Paimon / Hudi / Delta | 逻辑占号，不启容器 |
+| .8 / .9 | Doris FE / BE | 静态 |
+| .10 | StarRocks | 静态 |
+| .11 | Kafka | 静态 |
+| .12 | Kafbat UI | 静态 |
+| .13 | Fluss | 静态 |
+| .14 | Flink | 静态 |
+| .16 | Dinky | 静态 |
+| .17 | Superset | 静态 |
+| .18 | Mineru | 静态 |
+| .19 | SeaTunnel | 静态 |
+| .20 | ClickHouse | 静态 |
+| .21 | Spark | 静态 |
+| .22 | RustFS | 静态，本组件 |
+| .23 ~ .99 | 新常驻组件预留 | 登记后顺延取号 |
+| .100 ~ .199 | 临时 / 调试容器 | 显式取号，随用随删 |
+| .200 ~ .219 | 有状态组件预留 | 登记后使用 |
+| .220 ~ .239 | 数据库 / 元数据库预留 | 登记后使用 |
+| .240 ~ .254 | 保留不分配 | 不使用 |
+
+Milvus 的 standalone 与 etcd 是动态分配例外，依赖别名互访。临时容器显式指定 .100 ~ .199 段地址，随用随删。
 
 ## 三、安装步骤
 
@@ -69,6 +97,7 @@ docker network inspect whd-net --format '{{range .Containers}}{{.Name}} {{.IPv4A
 从项目根目录执行：
 
 ```bash
+cd "$(git rev-parse --show-toplevel)"
 mkdir -p object-storage/rustfs/volumes/data object-storage/rustfs/volumes/logs
 ```
 
@@ -115,7 +144,7 @@ docker run -d \
   --name rustfs \
   --restart unless-stopped \
   --network whd-net \
-  --ip 172.30.0.5 \
+  --ip 172.30.0.22 \
   -p "${RUSTFS_API_PORT}:9000" \
   -p "${RUSTFS_CONSOLE_PORT}:9001" \
   -v "$(pwd)/object-storage/rustfs/volumes/data:/data" \
@@ -154,22 +183,24 @@ curl -sS -o /dev/null -w '%{http_code}\n' http://localhost:19000/health
 ③ 容器间服务名互访。
 
 ```bash
-docker run --rm --network whd-net alpine:3.20 \
+docker run --rm --network whd-net --ip 172.30.0.100 alpine:3.20 \
   sh -c 'wget -q -S -O /dev/null http://rustfs:9000/health 2>&1 | head -1'
 ```
 
-预期输出：HTTP/1.1 200 OK。失败时检查目标容器是否接入 whd-net。
+预期输出：HTTP/1.1 200 OK。失败时检查目标容器是否接入 whd-net。.100 已被占用时顺延取号。
 
 ④ 打开控制台。浏览器访问 http://localhost:19001，页面自动跳转到 /rustfs/console/auth/login/。用 .env 中的凭据选择密钥登录。
 
 预期结果：控制台进入桶列表页。控制台路径为 /rustfs/console/，登录成功后直接落在存储桶页面。
+
+![00](../../images/object-storage/rustfs/00.png)
 
 ## 五、验收对照
 
 | 判据 | 检查方式 | 通过标准 |
 | --- | --- | --- |
 | 容器运行 | docker ps 查 rustfs | 状态为 Up |
-| 固定 IP | docker inspect rustfs | 地址为 172.30.0.5/24 |
+| 固定 IP | docker inspect rustfs | 地址为 172.30.0.22/24 |
 | 网络接入 | docker inspect rustfs | Networks 包含 whd-net |
 | 端口映射 | docker ps 查端口 | 19000 与 19001 均已映射 |
 | 健康接口 | curl 访问 /health | 返回 200 |
@@ -183,10 +214,10 @@ docker run --rm --network whd-net alpine:3.20 \
 | --- | --- | --- |
 | 容器启动即退出 | 挂载目录属主不匹配 | 用 alpine 容器对 volumes 目录执行 chown -R 10001:10001 |
 | 端口映射失败 | 19000 或 19001 被占用 | 处理占用进程或改用空闲宿主端口 |
-| 容器创建报 IP 已被占用 | 172.30.0.5 被其他容器动态占用 | 用 docker network inspect whd-net 找出占用容器并处理 |
+| 容器创建报 IP 已被占用 | 172.30.0.22 被其他容器动态占用 | 用 docker network inspect whd-net 找出占用容器并处理 |
 | 健康接口超时 | 容器未就绪或端口写错 | 查看 docker logs rustfs |
 | 用 curl 访问 19001 返回 S3 XML 错误 | 控制台对非浏览器请求回落到 S3 应答 | 属正常行为，用浏览器访问控制台 |
 | 控制台无法登录 | 凭据与 .env 不一致 | 确认变量已加载后重建容器 |
-| 其他容器访问失败 | 未接入 whd-net | 重建时保留 --network whd-net 与 --ip 172.30.0.5 |
+| 其他容器访问失败 | 未接入 whd-net | 重建时保留 --network whd-net 与 --ip 172.30.0.22 |
 
 2026-12-04 实测记录：第二章各复核命令、第三章安装命令、第四章验证命令在本机全部执行通过。
