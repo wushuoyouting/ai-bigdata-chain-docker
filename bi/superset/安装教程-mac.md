@@ -13,7 +13,7 @@
 > **核对时点**：2026-11-11。macOS arm64 / Docker Desktop；whd-net 已有 doris-fe .2、doris-be .3、ds-standalone .4、minio .5；8088 空闲。
 > **本机实测镜像**：apache/superset:4.1.4，linux/arm64 **原生**（无需 amd64 模拟）、Cmd=/usr/bin/run-server.sh、EXPOSE 8088；与 superset/.env 的 SUPERSET_TAG=4.1.4 一致。镜像**未内置 PyMySQL**，补装。
 > **需复核的版本项**：apache/superset 的固定 tag 与多平台构建、superset fab create-admin 是否被 flask fab create-admin 取代、TALISMAN_ENABLED 行为。官方入口：<https://superset.apache.org/docs/installation/docker-builds>。
-> **当前状态**：已安装并验收（规格书 6.3 五条全 PASS）；元数据库 dbs=0 / dashboards=0 / slices=0，**未创建任何业务资源**。
+> **当前状态**：已安装并验收（六条判据全 PASS）；元数据库 dbs=0 / dashboards=0 / slices=0，**未创建任何业务资源**。
 
 > **一句话结论**：一条 docker run + 三步初始化（db upgrade → create-admin → init），再确认 import pymysql 成功；验到「能登录、getent hosts doris-fe 通、stop/start 后密钥仍有效」即交付。**本次不配数据源**。
 
@@ -42,8 +42,9 @@
 | ③ | docker exec superset sh -c 'getent hosts doris-fe' 能解析 | 6.3 |
 | ④ | 容器内 import pymysql 成功 | 6.4 |
 | ⑤ | docker stop/start superset 后管理员与 SUPERSET_SECRET_KEY 仍有效 | 6.5 |
+| ⑥ | docker inspect superset 显示固定 IP 172.30.0.17/24 | 6.6 |
 
-**启动参数基线**（规格书 3.3 / 3.4 / 6.3）：单条 docker run、容器名与别名均 superset、**不手动指定 IP**、-p 8088:8088、SUPERSET_SECRET_KEY 固定、TALISMAN_ENABLED='False'、卷 bi/superset/home:/app/superset_home（默认 SQLite，**不额外起 PG**）。
+**启动参数基线**：单条 docker run、容器名与别名均 superset、固定 IP 172.30.0.17（code-wiki 登记）、-p 8088:8088、SUPERSET_SECRET_KEY 固定、TALISMAN_ENABLED='False'、卷 bi/superset/home:/app/superset_home（默认 SQLite，**不额外起 PG**）。
 
 ---
 
@@ -61,7 +62,8 @@ ls -la $(pwd)/bi/superset/home/
 
 | 检查项 | 期望 | 不满足时 |
 | --- | --- | --- |
-| whd-net | 已存在 172.30.0.0/24、含 doris-fe | 按 Doris 手册核对；FE 由编排直接落网，**不补接** |
+| whd-net | 已存在 172.30.0.0/24、含 doris-fe | 按 code-wiki 分配表核对；FE 由编排直接落网，**不补接** |
+| 固定 IP | 172.30.0.17 已登记 | 按 code-wiki 分配表核对；冲突时先改表再重建 |
 | 8088 | 空闲 | 冲突时只改 -p 左侧宿主端口，容器内部仍 8088 |
 | 同名容器 | 不存在 | 有残留则清理 |
 | home/ | 空目录 | 有旧元数据先确认是不是要保留 |
@@ -221,6 +223,10 @@ curl -s -X POST -H 'Content-Type: application/json' \
   http://localhost:8088/api/v1/security/login | grep -q 'access_token' \
   && echo '重启后管理员登录 OK' || echo '重启后管理员登录 FAIL'
 
+# ⑥ 固定 IP
+docker inspect superset --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{$v.IPAddress}}{{end}}'
+# 期望：whd-net 172.30.0.17
+
 # 网络全貌（规格书第 7 节）
 docker network inspect whd-net \
   --format '{{range .Containers}}{{.Name}} | {{.IPv4Address}}{{println}}{{end}}'
@@ -271,6 +277,7 @@ rm -rf $(pwd)/bi/superset/home/*
 | --- | --- | --- |
 | exec format error / 容器立刻退出 | arm64 上拉了 amd64 专属镜像 | 选 -arm 或 --platform linux/amd64 |
 | 浏览器自动跳 HTTPS | Talisman 强制安全头 | TALISMAN_ENABLED='False' |
+| 容器创建报 IP 已被占用 | 172.30.0.17 与已启动容器冲突 | 按 code-wiki 分配表核对；冲突时先改表再重建 |
 | 每次重启要重新登录、凭据失效 | SUPERSET_SECRET_KEY 没固定 | 从 .env 读取同一个值，长期复用 |
 | getent hosts doris-fe 失败 | 没接 whd-net | 启动命令带 --network whd-net；FE 由编排已落网 |
 | No module named pymysql | 镜像未带驱动 | pip install PyMySQL 后重启 |
@@ -290,10 +297,10 @@ rm -rf $(pwd)/bi/superset/home/*
 | SQL Lab 查表、建数据集、四张看板 | 项目仓库 06-Superset看板配置.md |
 | 口令特殊字符 URL 编码、sqlalchemy-doris 驱动 | 项目阶段按实际账号处理 |
 
-**回填（值一律占位符）**：&lt;SUPERSET_URL&gt; = http://localhost:8088、&lt;SUPERSET_ADMIN&gt; = admin、&lt;SUPERSET_ADMIN_PWD&gt; / &lt;SUPERSET_SECRET_KEY&gt; 见本机 superset/.env、&lt;FE_QUERY_HOST&gt; = doris-fe、&lt;FE_QUERY_PORT&gt; = 9030（容器内部端口）、别名 superset、端口 8088。实际 tag 登记到 组件手册。
+**回填（值一律占位符）**：&lt;SUPERSET_URL&gt; = http://localhost:8088、&lt;SUPERSET_ADMIN&gt; = admin、&lt;SUPERSET_ADMIN_PWD&gt; / &lt;SUPERSET_SECRET_KEY&gt; 见本机 superset/.env、&lt;FE_QUERY_HOST&gt; = doris-fe、&lt;FE_QUERY_PORT&gt; = 9030（容器内部端口）、别名 superset、固定 IP 172.30.0.17、端口 8088。实际 tag 登记到 组件手册。
 
 1. **最后一个装、最不必常驻**：一条 docker run，固定 SUPERSET_SECRET_KEY、TALISMAN_ENABLED=False、卷用绝对路径。
 2. **初始化三步不能跳**：db upgrade → create-admin → init，再确认 import pymysql（只验驱动能力，不建数据源）。
 3. **本次不建数据源、不连库、不建看板**；getent hosts doris-fe 只用于证明已接入共享网络。
-4. **验收 5 条逐项 PASS**，含 stop/start 后密钥与管理员仍有效；装完补全网互认、跑自检与公共性检查。
+4. **验收 6 条逐项 PASS**，含 stop/start 后密钥与管理员仍有效；装完补全网互认、跑自检与公共性检查。
 5. 默认 SQLite 挂在 bi/superset/home/，不额外引入 PG，保持单组件独立部署边界。
