@@ -1,0 +1,101 @@
+# ============================================================================
+# Doris FE + BE 编排文件（平替旧的手工 docker run）
+#
+# 前置：先创建 whd-net，再准备 volumes 空目录，然后执行本文件。
+#   1) docker network create --driver bridge --subnet 172.30.0.0/24 \
+#        --gateway 172.30.0.1 whd-net
+#   2) docker rm -f doris-fe doris-be
+#   3) mkdir -p 5-01-olap/doris/volumes/fe/{doris-meta,log} 5-01-olap/doris/volumes/be/{storage,log}
+#   4) docker compose -f 5-01-olap/doris/docker-compose.whd.yml up -d
+#
+# 【为什么必须固定 IP】
+#   镜像的 init_fe.sh / entry_point.sh 用正则校验 FE_SERVERS / BE_ADDR，
+#   第二段必须是点分十进制 IP，写容器名会判非法。四份配置里的
+#   172.30.0.x 与 priority_networks=172.30.0.0/24 必须同步改。
+#
+# 【为什么 whd-net 是 external】
+#   它是全项目唯一的共享网络，由外部一次性创建；DolphinScheduler 用
+#   docker network connect 补接，MinIO/Flink/Superset 用 --network 接入。
+#   compose down 不会删掉它。
+#
+# 【镜像固定小版本】
+#   FE、BE 都用 4.1.5 固定标签，不用 latest，避免拉镜像时被动跨版本。
+#   同 4.1.x 内小版本升级做法：compose down → 备份 5-01-olap/doris/volumes/fe/doris-meta
+#   与 5-01-olap/doris/volumes/be/storage → 改两处 image 标签 → compose up -d。
+#   元数据原地升级。数据全在宿主机 bind mount，重建容器不丢；不要删 volumes/ 目录。
+#
+# 【不要动 datapivot-doris-*】
+#   那是另一个项目的 Doris，同样映射 8030/9030，保持停止即可。
+#
+# 【Compose 项目名为什么叫 doris】
+#   这是全局公共组件，不是某个业务项目的附属；项目名与组件目录名一致，
+#   docker compose ps / 容器标签里一眼能看出属于哪个组件。
+#   项目约定写在项目根目录 README.md。
+# ============================================================================
+
+name: doris
+
+services:
+  fe:
+    image: apache/doris:fe-4.1.5
+    container_name: doris-fe
+    hostname: doris-fe
+    restart: unless-stopped
+    entrypoint: ["bash", "init_fe.sh"]
+    mem_limit: 3g
+    environment:
+      FE_SERVERS: "fe1:172.30.0.8:9010"
+      FE_ID: "1"
+    ports:
+      - "8030:8030"
+      - "9010:9010"
+      - "9030:9030"
+    volumes:
+      - ./conf/fe.conf:/opt/apache-doris/fe/conf/fe.conf
+      - ./jdbc_drivers:/opt/apache-doris/fe/jdbc_drivers:ro
+      - ./volumes/fe/doris-meta:/opt/apache-doris/fe/doris-meta
+      - ./volumes/fe/log:/opt/apache-doris/fe/log
+    networks:
+      whd-net:
+        ipv4_address: 172.30.0.8
+        aliases:
+          - doris-fe
+          - fe1
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/9030' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  be:
+    image: apache/doris:be-4.1.5
+    container_name: doris-be
+    hostname: doris-be
+    restart: unless-stopped
+    entrypoint: ["bash", "entry_point.sh"]
+    mem_limit: 6g
+    depends_on:
+      fe:
+        condition: service_healthy
+    environment:
+      FE_SERVERS: "fe1:172.30.0.8:9010"
+      BE_ADDR: "172.30.0.9:9050"
+    ports:
+      - "8040:8040"
+      - "9050:9050"
+    volumes:
+      - ./conf/be.conf:/opt/apache-doris/be/conf/be.conf
+      - ./conf/entry_point.sh:/usr/local/bin/entry_point.sh:ro
+      - ./jdbc_drivers:/opt/apache-doris/be/jdbc_drivers:ro
+      - ./volumes/be/storage:/opt/apache-doris/be/storage
+      - ./volumes/be/log:/opt/apache-doris/be/log
+    networks:
+      whd-net:
+        ipv4_address: 172.30.0.9
+        aliases:
+          - doris-be
+
+networks:
+  whd-net:
+    external: true

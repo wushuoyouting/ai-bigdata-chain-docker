@@ -59,26 +59,42 @@ cd "$(git rev-parse --show-toplevel)"
 
 ## 三、组件清单
 
-组件按功能域归入一级目录。一级目录名小写英文。
+组件按功能域归入一级目录。目录名格式为段位-序号-名称。段位表达数据链路，序号表达域内顺序，名称表达功能域。
+
+| 段位 | 含义 | 目录 |
+| --- | --- | --- |
+| 0 | 文档与资源 | 0-01-code-wiki、0-02-references、0-03-images |
+| 1 | 底座与存储 | 1-01-hadoop、1-02-object-storage |
+| 2 | 接入与集成 | 2-01-messaging、2-02-integration |
+| 3 | 计算开发与调度 | 3-01-streaming、3-02-development、3-03-scheduling |
+| 4 | 湖仓表格式 | 4-01-table-formats |
+| 5 | 查询与展示 | 5-01-olap、5-02-bi |
+| 6 | 治理 | 6-01-governance |
+| 7 | 向量与智能 | 7-01-vector、7-02-ai |
+
+组件清单按段位排序。
 
 | 功能域 | 目录 | 组件 |
 | --- | --- | --- |
-| 对象存储 | object-storage | [minio](object-storage/minio)、[garage](object-storage/garage)、[seaweedfs](object-storage/seaweedfs)、[rustfs](object-storage/rustfs) |
-| 消息总线 | messaging | [kafka](messaging/kafka)、[flume](messaging/flume)、[pulsar](messaging/pulsar)、[rocketmq](messaging/rocketmq) |
-| 流计算 | streaming | [flink](streaming/flink)、[fluss](streaming/fluss)、[spark](streaming/spark) |
-| 分析查询 | olap | [doris](olap/doris)、[starrocks](olap/starrocks)、[clickhouse](olap/clickhouse)、[hive](olap/hive)、[trino](olap/trino)、[prestodb](olap/prestodb)、[impala](olap/impala)、[elasticsearch](olap/elasticsearch)、[opensearch](olap/opensearch)、[duckdb](olap/duckdb) |
-| 可视化 | bi | [superset](bi/superset)、[metabase](bi/metabase) |
-| 数据集成 | integration | [seatunnel](integration/seatunnel)、[filebeat](integration/filebeat)、[fluentd](integration/fluentd) |
-| 数据开发 | development | [dinky](development/dinky)、[dbt](development/dbt) |
-| 湖仓表格式 | table-formats | [paimon](table-formats/paimon)、[iceberg](table-formats/iceberg)、[hudi](table-formats/hudi)、[delta](table-formats/delta)、[lance](table-formats/lance) |
-| 分布式底座 | hadoop | [hdfs](hadoop/hdfs) |
-| 向量检索 | vector | [milvus](vector/milvus)、[pgvector](vector/pgvector) |
-| 调度编排 | scheduling | [dolphinscheduler](scheduling/dolphinscheduler)、[airflow](scheduling/airflow) |
-| 智能工具 | ai | [mineru](ai/mineru)、[ray](ai/ray)、[bge-m3](ai/bge-m3)、[clip](ai/clip)、[whisper](ai/whisper)、[pytorch](ai/pytorch)、[tensorflow](ai/tensorflow)、[mlflow](ai/mlflow)、[kubeflow](ai/kubeflow)、[spark-mllib](ai/spark-mllib) |
-| 数据治理 | governance | [dg-meta](governance/dg-meta)、[dg-dqc](governance/dg-dqc)、[dg-safe](governance/dg-safe) |
+| 工程文档 | 0-01-code-wiki | [Wiki](0-01-code-wiki/README.md) |
+| 选型参考 | 0-02-references | [stable-combinations](0-02-references/stable-combinations)、[向量检索选型](0-02-references/vector-search/向量检索选型.md)、[大数据架构模式](0-02-references/大数据架构模式.md)、[数仓分层](0-02-references/数仓分层.md)、[组件覆盖率](0-02-references/组件覆盖率.md)、[云厂商技术栈对照](0-02-references/云厂商技术栈对照.md) |
+| 图片资源 | 0-03-images | [图片清单](0-03-images/README.md) |
+| 分布式底座 | 1-01-hadoop | [hdfs](1-01-hadoop/hdfs) |
+| 对象存储 | 1-02-object-storage | [minio](1-02-object-storage/minio)、[garage](1-02-object-storage/garage)、[seaweedfs](1-02-object-storage/seaweedfs)、[rustfs](1-02-object-storage/rustfs) |
+| 消息总线 | 2-01-messaging | [kafka](2-01-messaging/kafka)、[flume](2-01-messaging/flume)、[pulsar](2-01-messaging/pulsar)、[rocketmq](2-01-messaging/rocketmq) |
+| 数据集成 | 2-02-integration | [seatunnel](2-02-integration/seatunnel)、[filebeat](2-02-integration/filebeat)、[fluentd](2-02-integration/fluentd) |
+| 流计算 | 3-01-streaming | [flink](3-01-streaming/flink)、[fluss](3-01-streaming/fluss)、[spark](3-01-streaming/spark) |
+| 数据开发 | 3-02-development | [dinky](3-02-development/dinky)、[dbt](3-02-development/dbt) |
+| 调度编排 | 3-03-scheduling | [dolphinscheduler](3-03-scheduling/dolphinscheduler)、[airflow](3-03-scheduling/airflow) |
+| 湖仓表格式 | 4-01-table-formats | [paimon](4-01-table-formats/paimon)、[iceberg](4-01-table-formats/iceberg)、[hudi](4-01-table-formats/hudi)、[delta](4-01-table-formats/delta)、[lance](4-01-table-formats/lance) |
+| 分析查询 | 5-01-olap | [doris](5-01-olap/doris)、[starrocks](5-01-olap/starrocks)、[clickhouse](5-01-olap/clickhouse)、[hive](5-01-olap/hive)、[trino](5-01-olap/trino)、[prestodb](5-01-olap/prestodb)、[impala](5-01-olap/impala)、[elasticsearch](5-01-olap/elasticsearch)、[opensearch](5-01-olap/opensearch)、[duckdb](5-01-olap/duckdb) |
+| 可视化 | 5-02-bi | [superset](5-02-bi/superset)、[metabase](5-02-bi/metabase) |
+| 数据治理 | 6-01-governance | [dg-meta](6-01-governance/dg-meta)、[dg-dqc](6-01-governance/dg-dqc)、[dg-safe](6-01-governance/dg-safe) |
+| 向量检索 | 7-01-vector | [milvus](7-01-vector/milvus)、[pgvector](7-01-vector/pgvector) |
+| 智能工具 | 7-02-ai | [mineru](7-02-ai/mineru)、[ray](7-02-ai/ray)、[bge-m3](7-02-ai/bge-m3)、[clip](7-02-ai/clip)、[whisper](7-02-ai/whisper)、[pytorch](7-02-ai/pytorch)、[tensorflow](7-02-ai/tensorflow)、[mlflow](7-02-ai/mlflow)、[kubeflow](7-02-ai/kubeflow)、[spark-mllib](7-02-ai/spark-mllib) |
 | 运维可观测 | ops | [yarn](ops/yarn)、[kubernetes](ops/kubernetes)、[zookeeper](ops/zookeeper)、[etcd](ops/etcd)、[prometheus](ops/prometheus)、[grafana](ops/grafana)、[opentelemetry](ops/opentelemetry) |
-| 图片资源 | images | [图片清单](images/README.md) |
-| 选型参考 | references | [stable-combinations](references/stable-combinations)、[向量检索选型](references/vector-search/向量检索选型.md)、[大数据架构模式](references/大数据架构模式.md)、[数仓分层](references/数仓分层.md)、[组件覆盖率](references/组件覆盖率.md)、[云厂商技术栈对照](references/云厂商技术栈对照.md) |
+
+运维可观测是登记域，暂无物理目录。
 
 ## 五、文档结构
 
@@ -94,7 +110,7 @@ cd "$(git rev-parse --show-toplevel)"
 目录示意：
 
 ```text
-/olap/clickhouse/
+5-01-olap/clickhouse/
 ├── README.md
 ├── 基本原理.md
 ├── 基本使用.md
@@ -107,11 +123,11 @@ cd "$(git rev-parse --show-toplevel)"
 
 ## 5.1 项目说明入口 code-wiki
 
-[code-wiki/](code-wiki) 是本仓库的全局说明目录，面向初次接触本仓库的用户与其 AI 助手。读完即可建立对整个项目的全局认知，不需要逐个组件翻文档。
+[0-01-code-wiki/](0-01-code-wiki/) 是本仓库的全局说明目录，面向初次接触本仓库的用户与其 AI 助手。读完即可建立对整个项目的全局认知，不需要逐个组件翻文档。
 
 | 文档 | 回答什么 |
 | --- | --- |
-| [code-wiki/README.md](code-wiki/README.md) | 索引、快速事实卡与阅读路径 |
+| [0-01-code-wiki/README.md](0-01-code-wiki/README.md) | 索引、快速事实卡与阅读路径 |
 | 01~08 八篇主文档 | 项目总览、整体架构、目录结构、关键脚本、依赖与端口、配置基线、运维手册、验收排障 |
 | components/ | 核心组件的结构化整理 |
 | appendix/ | 自检脚本、地址回填表与历史交付物 |
@@ -122,7 +138,7 @@ cd "$(git rev-parse --show-toplevel)"
 
 ### 6.1 目录命名
 
-文件夹名统一小写英文。禁止大写字母与中文目录名。版本号用 v 加数字。形态名只用三种取值。standalone 表示单机。pseudo-cluster 表示伪集群。cluster 表示集群。
+一级目录名格式为段位-序号-名称，名称部分小写英文。组件子目录名统一小写英文。禁止大写字母与中文目录名。版本号用 v 加数字。形态名只用三种取值。standalone 表示单机。pseudo-cluster 表示伪集群。cluster 表示集群。
 
 | 形态   | 实例数   | 机器数 | 用途                |
 | ------ | -------- | ------ | ------------------- |
@@ -136,7 +152,7 @@ cd "$(git rev-parse --show-toplevel)"
 
 ### 6.2 固定 IP 分配
 
-固定 IP 以 code-wiki 的 whd-net 分配表为唯一依据。分配表在 code-wiki/06-配置基线与例外.md 与 code-wiki/02-整体架构.md。
+固定 IP 以 code-wiki 的 whd-net 分配表为唯一依据。分配表在 0-01-code-wiki/06-配置基线与例外.md 与 0-01-code-wiki/02-整体架构.md。
 
 原因是本机不会同时启动全部容器。未启动的容器不出现在 docker network inspect 的输出里。按运行时结果取号会撞上已登记但停机的组件地址。
 
@@ -172,9 +188,9 @@ cd "$(git rev-parse --show-toplevel)"
 | 类别 | 典型路径 |
 | --- | --- |
 | 系统与工具目录 | .DS_Store、.codebuddy、.mimosa |
-| Python 虚拟环境 | ai/mineru/.mineru |
-| 上游源码副本 | table-formats/iceberg/iceberg、scheduling/dolphinscheduler/flink |
-| 运行时数据 | olap/doris/volumes、messaging/kafka/data、vector/milvus/volumes |
+| Python 虚拟环境 | 7-02-ai/mineru/.mineru |
+| 上游源码副本 | 4-01-table-formats/iceberg/iceberg、3-03-scheduling/dolphinscheduler/flink |
+| 运行时数据 | 5-01-olap/doris/volumes、2-01-messaging/kafka/data、7-01-vector/milvus/volumes |
 | 日志 | 所有 .log 文件 |
 | 大依赖包与本地配置 | 所有 .jar、非 Doris 的 docker-compose.whd.yml |
 

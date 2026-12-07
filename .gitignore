@@ -6,74 +6,74 @@ Thumbs.db
 .screenshots/
 
 # Python 虚拟环境
-ai/mineru/.mineru/
+7-02-ai/mineru/.mineru/
 __pycache__/
 *.pyc
 *.pyo
 
 # 上游源码副本
-table-formats/iceberg/iceberg/
+4-01-table-formats/iceberg/iceberg/
 # Flink 发行版解压副本。用 /* 而非 /，让下面的否定规则能进入目录生效
-scheduling/dolphinscheduler/flink/*
-!scheduling/dolphinscheduler/flink/ds-flink-env.sh
+3-03-scheduling/dolphinscheduler/flink/*
+!3-03-scheduling/dolphinscheduler/flink/ds-flink-env.sh
 
 # 运行时数据目录
 # Doris 保留空目录占位，目录内文件不入库
-olap/doris/be/*
-!olap/doris/be/.gitkeep
-olap/doris/fe/*
-!olap/doris/fe/.gitkeep
-olap/doris/volumes/*
-!olap/doris/volumes/.gitkeep
-olap/doris/data/*
-!olap/doris/data/.gitkeep
-olap/doris/jar/*
-!olap/doris/jar/.gitkeep
-olap/doris/jdbc_drivers/*
-!olap/doris/jdbc_drivers/.gitkeep
-olap/starrocks/be/
-olap/starrocks/volumes/
-olap/starrocks/data/
-olap/hive/data/
-hadoop/hdfs/data/
-messaging/kafka/data/
-messaging/flume/data/
-integration/filebeat/data/
-integration/fluentd/data/
-vector/milvus/volumes/
-scheduling/dolphinscheduler/volumes/
-object-storage/minio/data/
-object-storage/rustfs/volumes/
-object-storage/seaweedfs/data/
-object-storage/garage/data/
-messaging/pulsar/volumes/
-messaging/rocketmq/volumes/
-olap/trino/volumes/
-olap/prestodb/volumes/
-olap/impala/volumes/
-olap/elasticsearch/volumes/
-olap/opensearch/volumes/
-olap/duckdb/data/
-bi/metabase/volumes/
-development/dbt/data/
-scheduling/airflow/volumes/
-ai/pytorch/.venv/
-ai/pytorch/cache/
-ai/tensorflow/.venv/
-ai/tensorflow/cache/
-ai/mlflow/.venv/
-ai/mlflow/volumes/
-ai/kubeflow/.venv/
-ai/kubeflow/cache/
-ai/spark-mllib/.venv/
-ai/spark-mllib/cache/
-governance/dg-meta/datahub/volumes/
-governance/dg-meta/openmetadata/volumes/
-governance/dg-meta/atlas/volumes/
-governance/dg-meta/openlineage/cache/
-governance/dg-dqc/.venv/
-governance/dg-dqc/data/
-governance/dg-safe/volumes/
+5-01-olap/doris/be/*
+!5-01-olap/doris/be/.gitkeep
+5-01-olap/doris/fe/*
+!5-01-olap/doris/fe/.gitkeep
+5-01-olap/doris/volumes/*
+!5-01-olap/doris/volumes/.gitkeep
+5-01-olap/doris/data/*
+!5-01-olap/doris/data/.gitkeep
+5-01-olap/doris/jar/*
+!5-01-olap/doris/jar/.gitkeep
+5-01-olap/doris/jdbc_drivers/*
+!5-01-olap/doris/jdbc_drivers/.gitkeep
+5-01-olap/starrocks/be/
+5-01-olap/starrocks/volumes/
+5-01-olap/starrocks/data/
+5-01-olap/hive/data/
+1-01-hadoop/hdfs/data/
+2-01-messaging/kafka/data/
+2-01-messaging/flume/data/
+2-02-integration/filebeat/data/
+2-02-integration/fluentd/data/
+7-01-vector/milvus/volumes/
+3-03-scheduling/dolphinscheduler/volumes/
+1-02-object-storage/minio/data/
+1-02-object-storage/rustfs/volumes/
+1-02-object-storage/seaweedfs/data/
+1-02-object-storage/garage/data/
+2-01-messaging/pulsar/volumes/
+2-01-messaging/rocketmq/volumes/
+5-01-olap/trino/volumes/
+5-01-olap/prestodb/volumes/
+5-01-olap/impala/volumes/
+5-01-olap/elasticsearch/volumes/
+5-01-olap/opensearch/volumes/
+5-01-olap/duckdb/data/
+5-02-bi/metabase/volumes/
+3-02-development/dbt/data/
+3-03-scheduling/airflow/volumes/
+7-02-ai/pytorch/.venv/
+7-02-ai/pytorch/cache/
+7-02-ai/tensorflow/.venv/
+7-02-ai/tensorflow/cache/
+7-02-ai/mlflow/.venv/
+7-02-ai/mlflow/volumes/
+7-02-ai/kubeflow/.venv/
+7-02-ai/kubeflow/cache/
+7-02-ai/spark-mllib/.venv/
+7-02-ai/spark-mllib/cache/
+6-01-governance/dg-meta/datahub/volumes/
+6-01-governance/dg-meta/openmetadata/volumes/
+6-01-governance/dg-meta/atlas/volumes/
+6-01-governance/dg-meta/openlineage/cache/
+6-01-governance/dg-dqc/.venv/
+6-01-governance/dg-dqc/data/
+6-01-governance/dg-safe/volumes/
 ops/yarn/volumes/
 ops/kubernetes/volumes/
 ops/zookeeper/volumes/
@@ -81,24 +81,24 @@ ops/etcd/volumes/
 ops/prometheus/volumes/
 ops/grafana/volumes/
 ops/opentelemetry/volumes/
-ai/ray/.venv/
-ai/bge-m3/.venv/
-ai/bge-m3/cache/
-ai/clip/.venv/
-ai/clip/cache/
-ai/whisper/.venv/
-ai/whisper/cache/
-table-formats/lance/.venv/
-table-formats/lance/data/
-bi/superset/home/
-ai/mineru/output/
-ai/mineru/.mineru/
+7-02-ai/ray/.venv/
+7-02-ai/bge-m3/.venv/
+7-02-ai/bge-m3/cache/
+7-02-ai/clip/.venv/
+7-02-ai/clip/cache/
+7-02-ai/whisper/.venv/
+7-02-ai/whisper/cache/
+4-01-table-formats/lance/.venv/
+4-01-table-formats/lance/data/
+5-02-bi/superset/home/
+7-02-ai/mineru/output/
+7-02-ai/mineru/.mineru/
 **/logs/
 **/checkpoints/
 **/data-standalone/
 **/logs-standalone/
 
-integration/seatunnel/jobs/
+2-02-integration/seatunnel/jobs/
 
 # 运行时数据文件
 
@@ -109,9 +109,9 @@ integration/seatunnel/jobs/
 *.metadata
 *.jdb
 *.sst
-olap/starrocks/**/*.0
-olap/starrocks/**/*.1
-olap/starrocks/**/*.4
+5-01-olap/starrocks/**/*.0
+5-01-olap/starrocks/**/*.1
+5-01-olap/starrocks/**/*.4
 
 
 
@@ -127,4 +127,4 @@ olap/starrocks/**/*.4
 docker-compose.whd.yml
 
 # Doris 编排文件是教程交付物，随仓库发布
-!olap/doris/docker-compose.whd.yml
+!5-01-olap/doris/docker-compose.whd.yml
