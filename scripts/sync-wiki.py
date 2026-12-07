@@ -39,14 +39,16 @@ def build_pages() -> dict[Path, str]:
                 base = index
             elif (base.parent / (base.name + ".md")).is_file():
                 base = base.parent / (base.name + ".md")
-            elif base.is_dir():
-                return flat_name(Path(target.rstrip("/")))
-            else:
-                return None
         try:
             dep = base.relative_to(SOURCE.resolve())
         except ValueError:
-            return None
+            try:
+                repo_rel = base.relative_to(ROOT.resolve())
+            except ValueError:
+                return None
+            kind = "tree" if base.is_dir() else "blob"
+            url = f"https://github.com/wushuoyouting/ai-bigdata-chain-docker/{kind}/main/{repo_rel.as_posix()}"
+            return url
         return mapping.get(dep)
 
     for src in sorted(SOURCE.rglob("*.md")):
@@ -65,18 +67,9 @@ def build_pages() -> dict[Path, str]:
 
         pages[rel] = LINK_RE.sub(repl, text)
 
-    if (SOURCE / "components").is_dir() and not (SOURCE / "components/README.md").is_file():
-        lines = ["# 组件目录", ""]
-        for rel in sorted(pages):
-            if rel.parent == Path("components"):
-                lines.append(f"- [{rel.stem}]({flat_name(rel)})")
-        pages[Path("components/README.md")] = "\n".join(lines) + "\n"
-        mapping[Path("components/README.md")] = "components"
-
     sidebar = []
     groups = {
         "总览": [r for r in pages if r.parent == Path(".")],
-        "组件": [r for r in pages if r.parent == Path("components")],
         "附录": [r for r in pages if r.parent == Path("appendix")],
     }
     for title, items in groups.items():
@@ -89,7 +82,7 @@ def build_pages() -> dict[Path, str]:
             if name == "Home":
                 label = "项目说明"
             elif rel.name == "README.md":
-                label = "组件目录" if title == "组件" else "附录说明"
+                label = "附录说明"
             else:
                 label = rel.stem
             sidebar.append(f"- [{label}]({name})")

@@ -14,7 +14,7 @@
 | 必须遵守哪些规则？哪些是登记过的例外？ | [06-配置基线与例外](06-配置基线与例外.md) |
 | 怎么装、怎么起停、怎么重来、怎么省内存？ | [07-运行与运维手册](07-运行与运维手册.md) |
 | 怎么判验收通过？出问题先查哪里？ | [08-验收与排障FAQ](08-验收与排障FAQ.md) |
-| 单个组件的细节（镜像、参数、初始化、验证） | [components/](components/) 下 8 篇；对象存储四套组件见仓库 1-02-object-storage/ |
+| 单个组件的细节（镜像、参数、初始化、验证） | 在各自组件目录 README.md 查看；对象存储见仓库 1-02-object-storage/ |
 | 完整自检脚本（A/B/C 三组） | [appendix/A-自检脚本](appendix/A-自检脚本.md) |
 | 地址与账号占位符回填表 | [appendix/B-地址与账号回填表](appendix/B-地址与账号回填表.md) |
 | 交付物、验收与交接 | [appendix/C-交付物-验收与交接](appendix/C-交付物-验收与交接.md) |
@@ -71,7 +71,7 @@ README.md 说明定位、基线与目录。
 **排障时**
 
 - 先看 [08-验收与排障FAQ](08-验收与排障FAQ.md) 的跨组件踩坑表；
-- 再看对应 [components/](components/) 文档的「排障要点」；
+- 再看对应组件目录 README.md 的排障章节；
 - 涉及规则冲突时回 [06-配置基线与例外](06-配置基线与例外.md)。
 
 **改配置时**
@@ -123,15 +123,6 @@ docker network inspect whd-net \
 ├── 06-配置基线与例外.md
 ├── 07-运行与运维手册.md
 ├── 08-验收与排障FAQ.md
-├── components/                     # 组件索引；对象存储见仓库 1-02-object-storage/
-│   ├── doris.md
-│   ├── dolphinscheduler.md
-│   ├── minio.md
-│   ├── rustfs.md
-│   ├── flink.md
-│   ├── superset.md
-│   ├── kafka.md
-│   └── starrocks.md
 └── appendix/                       # 历史交付与原文级完整信息
     ├── README.md
     ├── A-自检脚本.md
