@@ -83,7 +83,8 @@ docker pull apache/spark:3.5.10
 ### 3.2 创建挂载目录
 
 ```bash
-cd /Users/wenhuadong/ai-bigdata-docker/streaming/spark
+cd "$(git rev-parse --show-toplevel)"
+cd 3-01-streaming/spark
 mkdir -p conf jars events warehouse
 chmod 777 events  warehouse
 ```

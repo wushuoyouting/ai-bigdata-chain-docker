@@ -1,6 +1,6 @@
 # Code Wiki
 
-> 本目录是 ai-bigdata-docker 仓库的**项目说明入口**：面向其他用户与其 AI 助手，快速建立对整个项目的全局认知。内容随仓库演进定期更新，并不入库到 GitHub。
+> 本目录是 ai-bigdata-chain-docker 仓库的**项目说明入口**：面向其他用户与其 AI 助手，快速建立对整个项目的全局认知。内容随仓库演进定期更新，并不入库到 GitHub。
 
 ## 1. 这套文档回答什么
 
@@ -24,7 +24,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 仓库性质 | 个人电脑 AI 与大数据容器学习仓库，开源在 GitHub：wushuoyouting/ai-bigdata-docker |
+| 仓库性质 | 个人电脑 AI 与大数据容器学习仓库，开源在 GitHub：wushuoyouting/ai-bigdata-chain-docker |
 | 仓库组织 | 组件按功能域归入一级目录，目录名为段位-序号-名称 |
 | 功能域 | object-storage、messaging、streaming、olap、bi、integration、development、table-formats、hadoop、vector、scheduling、ai、governance、ops、references |
 | 目标平台 | macOS arm64 + Docker Desktop，内存下限 16G |

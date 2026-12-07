@@ -1,4 +1,4 @@
-> **如果本仓库对你有帮助，点 [Star](https://github.com/wushuoyouting/ai-bigdata-docker/stargazers)、点 [Watch](https://github.com/wushuoyouting/ai-bigdata-docker/watchers)、提 [Issue](https://github.com/wushuoyouting/ai-bigdata-docker/issues) 支持本项目。**
+> **如果本仓库对你有帮助，点 [Star](https://github.com/wushuoyouting/ai-bigdata-chain-docker/stargazers)、点 [Watch](https://github.com/wushuoyouting/ai-bigdata-chain-docker/watchers)、提 [Issue](https://github.com/wushuoyouting/ai-bigdata-chain-docker/issues) 支持本项目。**
 
 # AI 大数据容器栈
 
@@ -33,8 +33,8 @@
 ② 克隆仓库并进入克隆目录。
 
 ```bash
-git clone https://github.com/wushuoyouting/ai-bigdata-docker.git
-cd ai-bigdata-docker
+git clone https://github.com/wushuoyouting/ai-bigdata-chain-docker.git
+cd ai-bigdata-chain-docker
 ```
 
 ④ 创建共享网络。已有网络保留。
