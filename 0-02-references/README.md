@@ -20,3 +20,4 @@
 | 数仓分层.md | ODS、DWD、DWS、ADS 与 DIM 的职责 |
 | 组件覆盖率.md | 文章组件与仓库目录的对照 |
 | 云厂商技术栈对照.md | 四家云厂商与开源栈的逐层对应 |
+| [Databricks 与湖仓平台.md](Databricks%20与湖仓平台.md) | EMR、Databricks、Delta Lake 的分层关系，以及 Spark 优化与平台对比 |

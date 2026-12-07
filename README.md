@@ -77,7 +77,7 @@ cd "$(git rev-parse --show-toplevel)"
 | 功能域 | 目录 | 组件 |
 | --- | --- | --- |
 | 工程文档 | 0-01-code-wiki | [Wiki](0-01-code-wiki/README.md) |
-| 选型参考 | 0-02-references | [stable-combinations](0-02-references/stable-combinations)、[向量检索选型](0-02-references/vector-search/向量检索选型.md)、[大数据架构模式](0-02-references/大数据架构模式.md)、[数仓分层](0-02-references/数仓分层.md)、[组件覆盖率](0-02-references/组件覆盖率.md)、[云厂商技术栈对照](0-02-references/云厂商技术栈对照.md) |
+| 选型参考 | 0-02-references | [stable-combinations](0-02-references/stable-combinations)、[向量检索选型](0-02-references/vector-search/向量检索选型.md)、[大数据架构模式](0-02-references/大数据架构模式.md)、[数仓分层](0-02-references/数仓分层.md)、[组件覆盖率](0-02-references/组件覆盖率.md)、[云厂商技术栈对照](0-02-references/云厂商技术栈对照.md)、[Databricks 与湖仓平台](0-02-references/Databricks%20与湖仓平台.md) |
 | 图片资源 | 0-03-images | [图片清单](0-03-images/README.md) |
 | 分布式底座 | 1-01-hadoop | [hdfs](1-01-hadoop/hdfs) |
 | 对象存储 | 1-02-object-storage | [minio](1-02-object-storage/minio)、[garage](1-02-object-storage/garage)、[seaweedfs](1-02-object-storage/seaweedfs)、[rustfs](1-02-object-storage/rustfs) |
