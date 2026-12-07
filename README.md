@@ -64,11 +64,11 @@ cd "$(git rev-parse --show-toplevel)"
 | 功能域 | 目录 | 组件 |
 | --- | --- | --- |
 | 对象存储 | object-storage | [minio](object-storage/minio)、[garage](object-storage/garage)、[seaweedfs](object-storage/seaweedfs)、[rustfs](object-storage/rustfs) |
-| 消息总线 | messaging | [kafka](messaging/kafka)、[pulsar](messaging/pulsar)、[rocketmq](messaging/rocketmq) |
+| 消息总线 | messaging | [kafka](messaging/kafka)、[flume](messaging/flume)、[pulsar](messaging/pulsar)、[rocketmq](messaging/rocketmq) |
 | 流计算 | streaming | [flink](streaming/flink)、[fluss](streaming/fluss)、[spark](streaming/spark) |
 | 分析查询 | olap | [doris](olap/doris)、[starrocks](olap/starrocks)、[clickhouse](olap/clickhouse)、[hive](olap/hive)、[trino](olap/trino)、[prestodb](olap/prestodb)、[impala](olap/impala)、[elasticsearch](olap/elasticsearch)、[opensearch](olap/opensearch)、[duckdb](olap/duckdb) |
 | 可视化 | bi | [superset](bi/superset)、[metabase](bi/metabase) |
-| 数据集成 | integration | [seatunnel](integration/seatunnel) |
+| 数据集成 | integration | [seatunnel](integration/seatunnel)、[filebeat](integration/filebeat)、[fluentd](integration/fluentd) |
 | 数据开发 | development | [dinky](development/dinky)、[dbt](development/dbt) |
 | 湖仓表格式 | table-formats | [paimon](table-formats/paimon)、[iceberg](table-formats/iceberg)、[hudi](table-formats/hudi)、[delta](table-formats/delta)、[lance](table-formats/lance) |
 | 分布式底座 | hadoop | [hdfs](hadoop/hdfs) |

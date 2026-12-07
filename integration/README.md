@@ -1,6 +1,6 @@
 # 数据采集与同步
 
-> **一句话定位**：本目录只保留 SeaTunnel。文章中的其他采集组件写成本文参考表，不建组件目录。
+> **一句话定位**：本目录按数据去向选采集器：Filebeat 采集日志进 Kafka 转 Doris，Fluentd 归档日志写对象存储，SeaTunnel 承接批量数据集成。
 
 > **本文解决什么**：说明采集层的职责、组件参考与本仓落点。
 >
@@ -31,6 +31,10 @@
 | 组件 | 主要用途 | 本仓处理 |
 | --- | --- | --- |
 | SeaTunnel | 批量与流式数据集成 | 已有目录 |
+| Filebeat | 日志文件采集进 Kafka | 已建目录，链路经 Kafka 转 Doris |
+| Fluentd | 日志归档写 S3 兼容存储 | 已建目录，链路写 MinIO |
+| Fluent Bit | 日志采集与 Doris Stream Load | 只写参考 |
+| Logstash | 日志处理与转发 | 只写参考 |
 | DataX | 定时批量同步 | 只写参考 |
 | Flink CDC | 捕获数据库变化 | 只写参考 |
 | Debezium | 捕获数据库变更事件 | 只写参考 |
@@ -38,22 +42,27 @@
 | Airbyte | 多数据源集成 | 只写参考 |
 | Apache NiFi | 数据流管理 | 只写参考 |
 | Kafka Connect | Kafka 外部系统连接 | 只写参考 |
-| Fluent Bit | 日志采集与转发 | 只写参考 |
-| Filebeat | 日志文件采集 | 只写参考 |
-| Logstash | 日志处理与转发 | 只写参考 |
 
-## 三、本机选择
+## 三、按数据去向的分工
 
-本机使用 SeaTunnel 承接数据集成。它自带 Zeta 引擎，单容器部署。
+| 数据去向 | 首选采集器 | 本仓组件 |
+| --- | --- | --- |
+| HDFS | Flume | messaging/flume |
+| Doris | Filebeat 或 Fluent Bit | integration/filebeat |
+| S3 兼容对象存储 | Fluentd | integration/fluentd |
 
-其他采集组件不建目录。需要时再按具体场景扩展。
+多去向并存的形态是 Filebeat 采集进 Kafka，各消费端分别落 Doris、HDFS 与对象存储。Filebeat 无内置 Doris 输出，Doris 侧用 Routine Load 消费 topic。Filebeat 的 S3 是输入端不是输出端，Flume 无 S3 sink，写对象存储只用 Fluentd。
 
-## 四、本篇小结
+## 四、本机选择
+
+SeaTunnel 承接批量与流式数据集成。Filebeat 与 Fluentd 各承担一条日志链路，均为单容器样例组件。其余采集组件需要时再按具体场景扩展。
+
+## 五、本篇小结
 
 ① 采集层负责把数据接入目标系统。
 
 ② 全量、增量与 CDC 是三种常见方式。
 
-③ 本仓只保留 SeaTunnel 组件目录。
+③ 采集器按数据去向分工：HDFS 用 Flume，Doris 用 Filebeat，对象存储用 Fluentd。
 
-④ 其他写入参考表，不建目录。
+④ SeaTunnel、Filebeat 与 Fluentd 已建目录，其余写参考表。

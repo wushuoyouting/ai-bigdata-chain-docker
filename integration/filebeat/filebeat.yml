@@ -1,0 +1,18 @@
+# Filebeat 配置：tail 宿主日志文件，输出到 Kafka
+# 链路：/logs/app.log → topic filebeat-demo（JSON 行）→ Doris Routine Load（可选）
+filebeat.inputs:
+  - type: filestream
+    id: applog-tail
+    enabled: true
+    paths:
+      - /logs/app.log
+
+output.kafka:
+  hosts: ["kafka:29092"]
+  topic: filebeat-demo
+  required_acks: 1
+  compression: gzip
+
+# 容器内日志打到控制台，便于 docker logs 查看
+logging.level: info
+logging.to_files: false

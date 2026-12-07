@@ -37,6 +37,9 @@ olap/starrocks/data/
 olap/hive/data/
 hadoop/hdfs/data/
 messaging/kafka/data/
+messaging/flume/data/
+integration/filebeat/data/
+integration/fluentd/data/
 vector/milvus/volumes/
 scheduling/dolphinscheduler/volumes/
 object-storage/minio/data/
