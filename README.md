@@ -24,7 +24,7 @@
 
 **文档分工**：基本原理讲取舍。安装教程带部署。基本使用讲操作。外部对接讲联动。
 
-> 实测环境为 Docker Desktop。安装教程文件名带 -mac/win 后缀。数据目录与日志不进仓库。所有 .env 随仓库发布，仅用于本机容器。
+> 实测环境为 Docker Desktop。安装教程文件名带 -mac/win 后缀。数据目录与日志不进仓库。所有 .env 不入库，由 .env.example 复制填写，仅用于本机容器。
 
 ## 二、快速开始
 
@@ -101,8 +101,6 @@ cd "$(git rev-parse --show-toplevel)"
 | 运维可观测 | ops | [yarn](ops/yarn)、[kubernetes](ops/kubernetes)、[zookeeper](ops/zookeeper)、[etcd](ops/etcd)、[prometheus](ops/prometheus)、[grafana](ops/grafana)、[opentelemetry](ops/opentelemetry) |
 
 纯文本组件为只写参考或文档登记项，本仓未建目录。
-
-DataHub、OpenMetadata、Atlas、OpenLineage 已有目录并保留链接。
 
 运维可观测是登记域，暂无物理目录。
 
@@ -203,10 +201,11 @@ DataHub、OpenMetadata、Atlas、OpenLineage 已有目录并保留链接。
 | 运行时数据 | 5-01-olap/doris/volumes、2-01-messaging/kafka/data、7-01-vector/milvus/volumes |
 | 日志 | 所有 .log 文件 |
 | 大依赖包与本地配置 | 所有 .jar、非 Doris 的 docker-compose.whd.yml |
+| 本机凭据 | 所有 .env、dolphinscheduler.env |
 
 ### 6.5 写作基线
 
-中文内容遵守写作统一规范。代码块外不用行内反引号。代码块外尖括号占位符转 HTML 实体。标题宽度小于十五个汉字。句长不超过三十字。一句只写一件事。同物全程同词。不写跨章节或跨文档的位置引用。文档正文的口令用占位符。个人学习项目的 .env 随仓库发布。
+中文内容遵守写作统一规范。代码块外不用行内反引号。代码块外尖括号占位符转 HTML 实体。标题宽度小于十五个汉字。句长不超过三十字。一句只写一件事。同物全程同词。不写跨章节或跨文档的位置引用。文档正文的口令用占位符。个人学习项目的 .env 不入库，由 .env.example 复制填写。
 
 ### 6.6 提交约定
 

@@ -31,7 +31,7 @@ CREATE TABLE cart_info_full_mq (
     'hostname' = 'host.docker.internal',
     'port' = '3306',
     'username' = 'root',
-    'password' = '123456',
+    'password' = '${JDBC_PWD}',
     'database-name' = 'gmall',
     'table-name' = 'cart_info',
     'server-time-zone' = 'Asia/Shanghai'

@@ -227,7 +227,7 @@ A：容器可写层。Superset 的 pip install（部分落在挂载卷则保留�
 A：Kafka 只交付了文档与编排，属于可选组件，arm64 镜像尚未拉取。StarRocks 与 Milvus 已实测。
 
 **Q10：能不能把项目 SQL 挂进 Flink 容器？**
-A：不采用。实际部署未挂 /opt/sql，且镜像忽略 -e；项目 SQL 应通过 stdin 喂给 sql-client.sh embedded，凭据不落盘。
+A：不采用。实际部署未挂 /opt/sql，且镜像忽略 -e；项目 SQL 通过 scripts/run-with-env.sh 展开变量后，通过 stdin 喂给 sql-client.sh embedded，凭据不落盘。
 
 **Q11：为什么 MinIO 的 9001 不能写进 endpoint？**
 A：9001 是 Console。S3 API 只走 9000。容器内写 http://minio:9000。

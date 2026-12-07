@@ -23,7 +23,7 @@ CREATE TABLE sku_attr_value_full_mq (
     'hostname' = 'host.docker.internal',
     'port' = '3306',
     'username' = 'root',
-    'password' = '123456',
+    'password' = '${JDBC_PWD}',
     'database-name' = 'gmall',
     'table-name' = 'sku_attr_value',
     'server-time-zone' = 'Asia/Shanghai'

@@ -62,7 +62,7 @@
 | REST API 与 Web UI | http://localhost:18081 |
 | 网络 | whd-net，容器别名 seatunnel，固定 IP 172.30.0.19 |
 | 作业目录 | jobs/ 目录绑定挂载到容器 /jobs |
-| 客户端 | docker exec 进容器调 seatunnel.sh |
+| 客户端 | 通过 scripts/run-with-env.sh 调 seatunnel.sh |
 
 ## 六、端口与目录
 

@@ -43,7 +43,7 @@
 | 网络 | whd-net，容器别名 flink |
 | 槽位 | 2 |
 | 元数据持久化 | checkpoints/ 目录绑定挂载 |
-| 客户端 | docker exec 进容器调 sql-client.sh |
+| 客户端 | 通过 scripts/run-with-env.sh 调 sql-client.sh |
 
 > **历史状态**：此前用 flink-jobmanager 与 flink-taskmanager 两个容器。本次整理后改为单容器。旧容器名不再使用。若本机仍存在旧容器，先按安装教程清理。
 

@@ -28,7 +28,7 @@ CREATE TABLE dim_date_full (
       'hostname' = 'host.docker.internal',
       'port' = '3306',
       'username' = 'root',
-      'password' = '123456',
+      'password' = '${JDBC_PWD}',
       'database-name' = 'gmall',
       'table-name' = 'dim_date',
       'server-time-zone' = 'Asia/Shanghai'

@@ -21,7 +21,7 @@ CREATE TABLE spu_sale_attr_full_mq (
     'hostname' = 'host.docker.internal',
     'port' = '3306',
     'username' = 'root',
-    'password' = '123456',
+    'password' = '${JDBC_PWD}',
     'database-name' = 'gmall',
     'table-name' = 'spu_sale_attr',
     'server-time-zone' = 'Asia/Shanghai'

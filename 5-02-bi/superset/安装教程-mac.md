@@ -91,7 +91,7 @@ echo "SUPERSET_TAG=$SUPERSET_TAG  SECRET_KEY已加载=${SUPERSET_SECRET_KEY:+yes
 | SUPERSET_SECRET_KEY | openssl rand -base64 42 生成一次并**长期复用**；不设会每次启动随机，重启后登录态与加密凭据失效 |
 | SUPERSET_ADMIN_PWD | 自设、非默认；特殊字符在 .env 里要避免引号冲突 |
 
-> .env 是本机凭据文件：chmod 600、不写进文档、不贴进日志。该文件随仓库发布。文档只出现占位符 &lt;SUPERSET_SECRET_KEY&gt;、&lt;SUPERSET_ADMIN_PWD&gt。装完把实际 tag 与环境变量名记入本文，值仍用占位符。
+> .env 是本机凭据文件：chmod 600、不写进文档、不贴进日志。该文件不入库，由 .env.example 复制填写。文档只出现占位符 &lt;SUPERSET_SECRET_KEY&gt;、&lt;SUPERSET_ADMIN_PWD&gt。装完把实际 tag 与环境变量名记入本文，值仍用占位符。
 
 ### 3.2 arm64 镜像
 

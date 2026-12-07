@@ -1,6 +1,6 @@
 # Code Wiki
 
-> 本目录是 ai-bigdata-docker 仓库的**项目说明入口**：面向其他用户与其 AI 助手，快速建立对整个项目的全局认知。内容随仓库演进定期更新，并随仓库发布到 GitHub。
+> 本目录是 ai-bigdata-docker 仓库的**项目说明入口**：面向其他用户与其 AI 助手，快速建立对整个项目的全局认知。内容随仓库演进定期更新，并不入库到 GitHub。
 
 ## 1. 这套文档回答什么
 
@@ -31,7 +31,7 @@
 | 唯一共享网络 | whd-net，bridge，172.30.0.0/24，网关 172.30.0.1 |
 | 固定 IP | 常驻组件静态固定，已登记到 .27（ClickHouse .20、Spark .21、RustFS .22、SeaweedFS .23、Garage .24、Hadoop .25、Hive .26/.27），新组件从 .28 起顺延取号（基线见 06） |
 | Milvus 例外 | milvus-standalone 与 milvus-etcd 为动态分配，未固定 IP |
-| 版本策略 | 固定 release tag，不用 latest；.env 与 .env.example 随仓库发布 |
+| 版本策略 | 固定 release tag，不用 latest；.env.example 不入库，.env 不入库 |
 | 凭据策略 | 文档一律占位符；.env 内为学习用真实值，仅限本机容器使用 |
 | 入库边界 | 运行时数据、日志、jar、上游源码副本不入库，由根 .gitignore 执行 |
 | 历史验收基线 | 自检脚本 A/B/C 组全 PASS，FAIL 合计: 0（2026-11 交付时点） |

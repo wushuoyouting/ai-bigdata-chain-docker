@@ -89,7 +89,7 @@ printf 'SHOW CATALOGS;\nQUIT;\n' | \
 | sql/01_paimon_catalog.sql | 开 checkpoint；建 paimon_lake Catalog（filesystem，warehouse s3://lakehouse/paimon）；建 game_db.ADS_USER_PURCHASE_TRENDS |
 | sql/02_ads_to_paimon.sql | 建 Doris 源表（fenodes=doris-fe:8030）；建 Paimon Catalog；INSERT INTO ... SELECT 写回 |
 
-> 本机容器**未挂载 /opt/sql**，且镜像忽略 -e；项目 SQL 一律用 stdin 喂进 sql-client.sh embedded，凭据不落盘。
+> 本机容器**未挂载 /opt/sql**，且镜像忽略 -e；项目 SQL 通过 scripts/run-with-env.sh 展开变量后，用 stdin 喂进 sql-client.sh embedded，凭据不落盘。
 
 ## 8. 参数命名
 

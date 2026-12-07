@@ -39,8 +39,8 @@ CREATE CATALOG paimon_minio WITH (
     'metastore' = 'filesystem',
     'warehouse' = 's3://lakehouse/paimon',
     's3.endpoint' = 'http://minio:9000',
-    's3.access-key' = 'ak6c52d75066d96ddd',
-    's3.secret-key' = '5cf0fa1d0e1fd9bf182be642beca1a15',
+    's3.access-key' = '${MINIO_AK}',
+    's3.secret-key' = '${MINIO_SK}',
     's3.path.style.access' = 'true'
 );
 USE CATALOG paimon_minio;

@@ -66,7 +66,7 @@ MinIO 在本仓承担湖仓数据起点。它提供 S3 API 与 Web Console 两�
 | 根凭据 | MINIO_AK 与 MINIO_SK 注入容器 |
 | 口令长度 | 至少 8 位 |
 
-真值只存本机 .env。该 .env 随仓库发布。文档正文只写占位符。日志与截图不写真值。Console 支持另建 Access Key。多项目接入时使用专用密钥。
+真值只存本机 .env。该 .env 不入库，由 .env.example 复制填写。文档正文只写占位符。日志与截图不写真值。Console 支持另建 Access Key。多项目接入时使用专用密钥。
 
 ## 六、文档清单
 

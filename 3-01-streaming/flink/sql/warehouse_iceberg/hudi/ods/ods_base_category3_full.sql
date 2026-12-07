@@ -20,7 +20,7 @@ CREATE TABLE base_category3_full_mq (
       'hostname' = 'host.docker.internal',
       'port' = '3306',
       'username' = 'root',
-      'password' = '123456',
+      'password' = '${JDBC_PWD}',
       'database-name' = 'gmall',
       'table-name' = 'base_category3',
       'server-time-zone' = 'Asia/Shanghai'

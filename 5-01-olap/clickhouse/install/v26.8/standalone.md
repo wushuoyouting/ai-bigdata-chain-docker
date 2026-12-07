@@ -143,7 +143,7 @@ chmod 600 $(pwd)/5-01-olap/clickhouse/.env
 vi $(pwd)/5-01-olap/clickhouse/.env
 ```
 
-把 CLICKHOUSE_USER 改为登录账号，把 CLICKHOUSE_PASSWORD 的占位符替换为本地口令，保存退出。.env 文件随仓库发布。
+把 CLICKHOUSE_USER 改为登录账号，把 CLICKHOUSE_PASSWORD 的占位符替换为本地口令，保存退出。.env 文件不入库，由 .env.example 复制填写。
 
 | 变量 | 取值 | 作用 |
 | --- | --- | --- |

@@ -21,7 +21,7 @@ CREATE TABLE order_status_log_full_mq (
       'hostname' = 'host.docker.internal',
       'port' = '3306',
       'username' = 'root',
-      'password' = '123456',
+      'password' = '${JDBC_PWD}',
       'database-name' = 'gmall',
       'table-name' = 'order_status_log',
       'server-time-zone' = 'Asia/Shanghai'

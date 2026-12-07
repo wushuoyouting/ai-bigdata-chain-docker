@@ -37,7 +37,7 @@
 | --- | --- |
 | volumes/etcd | etcd 元数据落盘 |
 | volumes/milvus | Milvus 本地运行时数据 |
-| docker-compose.whd.yml | 编排文件，本地保留不随仓库发布 |
+| docker-compose.whd.yml | 编排文件，本地保留不不入库 |
 | .env | 桶名、前缀与 MinIO 口令 |
 
 两个 volumes 目录为运行时数据，不入库，由 .gitignore 排除。

@@ -21,7 +21,7 @@ CREATE TABLE order_status_log_full_mq (
       'hostname' = 'host.docker.internal',
       'port' = '3306',
       'username' = 'root',
-      'password' = '123456',
+      'password' = '${JDBC_PWD}',
       'database-name' = 'gmall',
       'table-name' = 'order_status_log',
       'server-time-zone' = 'Asia/Shanghai'
@@ -32,12 +32,12 @@ CREATE CATALOG iceberg_catalog WITH (
     'catalog-impl' = 'org.apache.iceberg.jdbc.JdbcCatalog',
     'uri' = 'jdbc:postgresql://host.docker.internal:5432/iceberg_meta',
     'jdbc.user' = 'root',
-    'jdbc.password' = '123456',
+    'jdbc.password' = '${JDBC_PWD}',
     'warehouse' = 's3://lakehouse/iceberg/',
     'io-impl' = 'org.apache.iceberg.aws.s3.S3FileIO',
     's3.endpoint' = 'http://minio:9000',
-    's3.access-key-id' = 'ak6c52d75066d96ddd',
-    's3.secret-access-key' = '5cf0fa1d0e1fd9bf182be642beca1a15',
+    's3.access-key-id' = '${MINIO_AK}',
+    's3.secret-access-key' = '${MINIO_SK}',
     's3.region' = 'us-east-1',
     's3.path-style-access' = 'true'
 );

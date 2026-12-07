@@ -62,7 +62,7 @@
 | 安装目录 | install/v1.10.1/ |
 | 数据目录 | 复用 MinIO 的 1-02-object-storage/minio/data，前缀 lakehouse/iceberg |
 
-本机不再为 Iceberg 分配 whd-net 静态地址。凭据从环境变量与 minio/.env 读取。所有 .env 随仓库发布。
+本机不再为 Iceberg 分配 whd-net 静态地址。凭据从环境变量与 minio/.env 读取。所有 .env 不入库，由 .env.example 复制填写。
 
 ## 五、来源与约定
 
