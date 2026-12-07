@@ -13,7 +13,7 @@
 | 镜像 | apache/atlas:待确认 |
 | 版本 | 待确认 |
 | 宿主端口 | 21000 |
-| 数据目录 | 6-01-governance/dg-meta/atlas/volumes |
+| 数据目录 | 6-01-dg-meta/atlas/volumes |
 
 ## 二、安装前复核
 
@@ -48,7 +48,7 @@ lsof -nP -iTCP:21000 -sTCP:LISTEN
 从项目根目录执行：
 
 ```bash
-mkdir -p 6-01-governance/dg-meta/atlas/volumes
+mkdir -p 6-01-dg-meta/atlas/volumes
 ```
 
 预期输出：无报错。
@@ -61,7 +61,7 @@ docker run -d \
   --restart unless-stopped \
   --network whd-net \
   -p 21000:21000 \
-  -v "$(pwd)/6-01-governance/dg-meta/atlas/volumes:/data" \
+  -v "$(pwd)/6-01-dg-meta/atlas/volumes:/data" \
   apache/atlas:待确认 \
   --data-dir /data
 ```

@@ -8,7 +8,9 @@
 >
 > **读完能做什么**：选择质量工具，设计最小规则并解释结果。
 
-![元数据、质量与安全](../../0-03-images/governance/00.jpg)
+dg 是 Data Governance 的缩写。
+
+![元数据、质量与安全](../0-03-images/governance/00.jpg)
 
 ---
 

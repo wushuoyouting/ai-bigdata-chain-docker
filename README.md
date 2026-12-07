@@ -16,6 +16,8 @@
 
 本仓库不是生产方案。它面向本机学习与功能验证。
 
+本仓库只介绍组件、Docker 安装、使用与相关原理。本机只做部分组件介绍。内容不面向具体项目或业务场景。
+
 **轻量部署**：每个组件优先单容器。不引入多机编排。内存下限 16G。
 
 **统一底座**：所有容器接入 whd-net。端口与 IP 统一分配。组件按服务名互访。
@@ -69,7 +71,7 @@ cd "$(git rev-parse --show-toplevel)"
 | 3 | 计算开发与调度 | 3-01-streaming、3-02-development、3-03-scheduling |
 | 4 | 湖仓表格式 | 4-01-table-formats |
 | 5 | 查询与展示 | 5-01-olap、5-02-bi |
-| 6 | 治理 | 6-01-governance |
+| 6 | 治理 | 6-01-dg-meta、6-02-dg-dqc、6-03-dg-safe、6-04-dg-mdm |
 | 7 | 向量与智能 | 7-01-vector、7-02-ai |
 
 组件清单按段位排序。
@@ -77,22 +79,30 @@ cd "$(git rev-parse --show-toplevel)"
 | 功能域 | 目录 | 组件 |
 | --- | --- | --- |
 | 工程文档 | 0-01-code-wiki | [Wiki](0-01-code-wiki/README.md) |
-| 选型参考 | 0-02-references | [stable-combinations](0-02-references/stable-combinations)、[向量检索选型](0-02-references/vector-search/向量检索选型.md)、[大数据架构模式](0-02-references/大数据架构模式.md)、[数仓分层](0-02-references/数仓分层.md)、[组件覆盖率](0-02-references/组件覆盖率.md)、[云厂商技术栈对照](0-02-references/云厂商技术栈对照.md)、[Databricks 与湖仓平台](0-02-references/Databricks%20与湖仓平台.md)、[商业平台产品对比](0-02-references/商业平台产品对比.md) |
+| 选型参考 | 0-02-references | [stable-combinations](0-02-references/stable-combinations)、[向量检索选型](0-02-references/vector-search/向量检索选型.md)、[大数据架构模式](0-02-references/大数据架构模式.md)、[数仓分层](0-02-references/数仓分层.md)、[组件覆盖率](0-02-references/组件覆盖率.md)、[云厂商技术栈对照](0-02-references/云厂商技术栈对照.md)、[Databricks 与湖仓平台](0-02-references/Databricks%20与湖仓平台.md)、[商业平台产品对比](0-02-references/商业平台产品对比.md)、[主数据产品与组件](0-02-references/主数据产品与组件.md) |
 | 图片资源 | 0-03-images | [图片清单](0-03-images/README.md) |
 | 分布式底座 | 1-01-hadoop | [hdfs](1-01-hadoop/hdfs) |
-| 对象存储 | 1-02-object-storage | [minio](1-02-object-storage/minio)、[garage](1-02-object-storage/garage)、[seaweedfs](1-02-object-storage/seaweedfs)、[rustfs](1-02-object-storage/rustfs) |
+| 数据源 | 0-02-references | MySQL、PostgreSQL、Oracle、MongoDB、Redis |
+| 对象存储 | 1-02-object-storage | [minio](1-02-object-storage/minio)、[garage](1-02-object-storage/garage)、[seaweedfs](1-02-object-storage/seaweedfs)、[rustfs](1-02-object-storage/rustfs)、Amazon S3、阿里云 OSS、Azure Blob Storage、Google Cloud Storage、HBase、Cassandra |
 | 消息总线 | 2-01-messaging | [kafka](2-01-messaging/kafka)、[flume](2-01-messaging/flume)、[pulsar](2-01-messaging/pulsar)、[rocketmq](2-01-messaging/rocketmq) |
-| 数据集成 | 2-02-integration | [seatunnel](2-02-integration/seatunnel)、[filebeat](2-02-integration/filebeat)、[fluentd](2-02-integration/fluentd) |
-| 流计算 | 3-01-streaming | [flink](3-01-streaming/flink)、[fluss](3-01-streaming/fluss)、[spark](3-01-streaming/spark) |
+| 数据集成 | 2-02-integration | [seatunnel](2-02-integration/seatunnel)、[filebeat](2-02-integration/filebeat)、[fluentd](2-02-integration/fluentd)、Fluent Bit、Logstash、DataX、Sqoop、Flink CDC、Debezium、Canal、Airbyte、NiFi、Kafka Connect |
+| 流计算 | 3-01-streaming | [flink](3-01-streaming/flink)、[fluss](3-01-streaming/fluss)、[spark](3-01-streaming/spark)、MapReduce、Kafka Streams |
 | 数据开发 | 3-02-development | [dinky](3-02-development/dinky)、[dbt](3-02-development/dbt) |
-| 调度编排 | 3-03-scheduling | [dolphinscheduler](3-03-scheduling/dolphinscheduler)、[airflow](3-03-scheduling/airflow) |
+| 调度编排 | 3-03-scheduling | [dolphinscheduler](3-03-scheduling/dolphinscheduler)、[airflow](3-03-scheduling/airflow)、Dagster、Prefect |
 | 湖仓表格式 | 4-01-table-formats | [paimon](4-01-table-formats/paimon)、[iceberg](4-01-table-formats/iceberg)、[hudi](4-01-table-formats/hudi)、[delta](4-01-table-formats/delta)、[lance](4-01-table-formats/lance) |
 | 分析查询 | 5-01-olap | [doris](5-01-olap/doris)、[starrocks](5-01-olap/starrocks)、[clickhouse](5-01-olap/clickhouse)、[hive](5-01-olap/hive)、[trino](5-01-olap/trino)、[prestodb](5-01-olap/prestodb)、[impala](5-01-olap/impala)、[elasticsearch](5-01-olap/elasticsearch)、[opensearch](5-01-olap/opensearch)、[duckdb](5-01-olap/duckdb) |
-| 可视化 | 5-02-bi | [superset](5-02-bi/superset)、[metabase](5-02-bi/metabase) |
-| 数据治理 | 6-01-governance | [dg-meta](6-01-governance/dg-meta)、[dg-dqc](6-01-governance/dg-dqc)、[dg-safe](6-01-governance/dg-safe) |
-| 向量检索 | 7-01-vector | [milvus](7-01-vector/milvus)、[pgvector](7-01-vector/pgvector) |
+| 可视化 | 5-02-bi | [superset](5-02-bi/superset)、[metabase](5-02-bi/metabase)、Power BI、Tableau、FineBI、Looker |
+| 元数据管理 | 6-01-dg-meta | [atlas](6-01-dg-meta/atlas)、[datahub](6-01-dg-meta/datahub)、[openlineage](6-01-dg-meta/openlineage)、[openmetadata](6-01-dg-meta/openmetadata) |
+| 数据质量 | 6-02-dg-dqc | Great Expectations、Soda |
+| 安全管理 | 6-03-dg-safe | Ranger、Kerberos |
+| 主数据管理 | 6-04-dg-mdm | Pimcore、AtroCore、Zingg、Splink、qData、OpenRefine、GoldenMatch、miniMDM、fuyuko |
+| 向量检索 | 7-01-vector | [milvus](7-01-vector/milvus)、[pgvector](7-01-vector/pgvector)、Qdrant、Weaviate、Chroma、Vespa、LanceDB |
 | 智能工具 | 7-02-ai | [mineru](7-02-ai/mineru)、[ray](7-02-ai/ray)、[bge-m3](7-02-ai/bge-m3)、[clip](7-02-ai/clip)、[whisper](7-02-ai/whisper)、[pytorch](7-02-ai/pytorch)、[tensorflow](7-02-ai/tensorflow)、[mlflow](7-02-ai/mlflow)、[kubeflow](7-02-ai/kubeflow)、[spark-mllib](7-02-ai/spark-mllib) |
 | 运维可观测 | ops | [yarn](ops/yarn)、[kubernetes](ops/kubernetes)、[zookeeper](ops/zookeeper)、[etcd](ops/etcd)、[prometheus](ops/prometheus)、[grafana](ops/grafana)、[opentelemetry](ops/opentelemetry) |
+
+纯文本组件为只写参考或文档登记项，本仓未建目录。
+
+DataHub、OpenMetadata、Atlas、OpenLineage 已有目录并保留链接。
 
 运维可观测是登记域，暂无物理目录。
 

@@ -1,6 +1,6 @@
-# OpenMetadata
+# DataHub
 
-> **一句话结论**：OpenMetadata用于元数据、目录与协作。本目录提供四册草案，命令尚未实测。
+> **一句话结论**：DataHub用于元数据平台与数据目录。本目录提供四册草案，命令尚未实测。
 
 > **本文解决什么**：说明组件定位、版本基线与目录约定。
 >
@@ -14,12 +14,12 @@
 
 | 项 | 取值 |
 | --- | --- |
-| 组件 | OpenMetadata |
+| 组件 | DataHub |
 | 归属域 | 元数据管理 |
 | 形态 | docker |
 | 版本 | 待确认 |
-| 制品 | openmetadata/server:待确认 |
-| 目录 | 6-01-governance/dg-meta/openmetadata |
+| 制品 | acryldata/datahub:待确认 |
+| 目录 | 6-01-dg-meta/datahub |
 
 本组件在文章架构中属于元数据管理。
 
@@ -33,11 +33,11 @@
 
 ## 三、边界
 
-OpenMetadata 通过采集器对接数据库与湖表。采集是只读旁路。
+DataHub 重在发现与治理。提交事务仍由 Iceberg Catalog 负责。
 
-OpenMetadata 不参与查询提交。
+DataHub 不替代 Polaris。
 
 ## 四、文章对应章节
 
-文章把本组件列入元数据管理。元数据、目录与协作。相邻组件按职责协作，不按名称混用。
+文章把本组件列入元数据管理。元数据平台与数据目录。相邻组件按职责协作，不按名称混用。
 

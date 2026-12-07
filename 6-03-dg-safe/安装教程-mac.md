@@ -13,7 +13,7 @@
 | Ranger | 官方镜像，版本待确认 |
 | Kerberos | 官方镜像，版本待确认 |
 | 宿主端口 | 6080、8080、88 |
-| 数据目录 | 6-01-governance/dg-safe/volumes |
+| 数据目录 | 6-03-dg-safe/volumes |
 
 ## 二、安装前复核
 
@@ -36,7 +36,7 @@ lsof -nP -iTCP:6080 -iTCP:8080 -iTCP:88 -sTCP:LISTEN
 ③ 检查数据目录。
 
 ```bash
-ls -d 6-01-governance/dg-safe/volumes 2>/dev/null
+ls -d 6-03-dg-safe/volumes 2>/dev/null
 ```
 
 预期输出：无行或空目录。
@@ -48,7 +48,7 @@ ls -d 6-01-governance/dg-safe/volumes 2>/dev/null
 从项目根目录执行：
 
 ```bash
-mkdir -p 6-01-governance/dg-safe/volumes/ranger 6-01-governance/dg-safe/volumes/kerberos
+mkdir -p 6-03-dg-safe/volumes/ranger 6-03-dg-safe/volumes/kerberos
 ```
 
 预期输出：无报错。
@@ -60,7 +60,7 @@ docker run -d \
   --name kerberos \
   --network whd-net \
   -p 88:88 \
-  -v "$(pwd)/6-01-governance/dg-safe/volumes/kerberos:/var/kerberos" \
+  -v "$(pwd)/6-03-dg-safe/volumes/kerberos:/var/kerberos" \
   ranger/kerberos:待确认
 ```
 
@@ -73,7 +73,7 @@ docker run -d \
   --name ranger \
   --network whd-net \
   -p 6080:6080 -p 8080:8080 \
-  -v "$(pwd)/6-01-governance/dg-safe/volumes/ranger:/data" \
+  -v "$(pwd)/6-03-dg-safe/volumes/ranger:/data" \
   ranger/ranger:待确认
 ```
 

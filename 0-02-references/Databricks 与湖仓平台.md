@@ -101,21 +101,3 @@ Broadcast Join 把小表发到各执行器。大表保持不动，省掉 shuffle
 | 开源表格式 | Delta Lake、Iceberg、Hudi、Paimon | 定义湖上事务与版本管理 |
 
 表格式不是完整平台。它只定义存储规范。平台负责计算、调度与治理。
-
-## 七、本仓开源对应
-
-| 云上角色 | 本仓组件 |
-| --- | --- |
-| 计算集群 | [Spark](../3-01-streaming/spark/)、[Flink](../3-01-streaming/flink/) |
-| 湖表格式 | [Delta Lake](../4-01-table-formats/delta/)、[Paimon](../4-01-table-formats/paimon/)、[Iceberg](../4-01-table-formats/iceberg/) |
-| 对象存储 | [MinIO](../1-02-object-storage/minio/) |
-| 查询服务 | [Doris](../5-01-olap/doris/) |
-| 调度 | [Airflow](../3-03-scheduling/airflow/)、[DolphinScheduler](../3-03-scheduling/dolphinscheduler/) |
-
-本仓用开源组件复现同一条链路。换到云上时，分层与职责不变。
-
-## 八、边界声明
-
-本文只做概念层对照。文中不写版本、价格与性能数字。
-
-云产品能力随地域与版本变化。选型时以云厂商官方文档为准。

@@ -19,7 +19,7 @@
 | 形态 | python |
 | 版本 | 待确认 |
 | 制品 | openlineage-python |
-| 目录 | 6-01-governance/dg-meta/openlineage |
+| 目录 | 6-01-dg-meta/openlineage |
 
 本组件在文章架构中属于血缘采集。
 

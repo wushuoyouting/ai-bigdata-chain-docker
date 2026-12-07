@@ -2,7 +2,7 @@
 
 > **本文为草案**：命令按官方镜像约定整理，命令尚未实测。版本以官方发布页为准。
 
-本文是 macOS 与 Docker Desktop 的 DataHub 单节点安装流程。容器接入 whd-net。
+本文是 macOS 与 Docker Desktop 的 OpenMetadata 单节点安装流程。容器接入 whd-net。
 
 ## 一、适用范围
 
@@ -10,10 +10,10 @@
 | --- | --- |
 | 操作系统 | macOS |
 | Docker | Docker Desktop 已安装 |
-| 镜像 | acryldata/datahub:待确认 |
+| 镜像 | openmetadata/server:待确认 |
 | 版本 | 待确认 |
-| 宿主端口 | 9002 |
-| 数据目录 | 6-01-governance/dg-meta/datahub/volumes |
+| 宿主端口 | 8585 |
+| 数据目录 | 6-01-dg-meta/openmetadata/volumes |
 
 ## 二、安装前复核
 
@@ -36,7 +36,7 @@ docker network inspect whd-net >/dev/null 2>&1 && echo ok
 ③ 查询端口占用。
 
 ```bash
-lsof -nP -iTCP:9002 -sTCP:LISTEN
+lsof -nP -iTCP:8585 -sTCP:LISTEN
 ```
 
 预期输出：无行。
@@ -48,7 +48,7 @@ lsof -nP -iTCP:9002 -sTCP:LISTEN
 从项目根目录执行：
 
 ```bash
-mkdir -p 6-01-governance/dg-meta/datahub/volumes
+mkdir -p 6-01-dg-meta/openmetadata/volumes
 ```
 
 预期输出：无报错。
@@ -57,12 +57,12 @@ mkdir -p 6-01-governance/dg-meta/datahub/volumes
 
 ```bash
 docker run -d \
-  --name datahub \
+  --name openmetadata \
   --restart unless-stopped \
   --network whd-net \
-  -p 9002:9002 \
-  -v "$(pwd)/6-01-governance/dg-meta/datahub/volumes:/data" \
-  acryldata/datahub:待确认 \
+  -p 8585:8585 \
+  -v "$(pwd)/6-01-dg-meta/openmetadata/volumes:/data" \
+  openmetadata/server:待确认 \
   --data-dir /data
 ```
 
@@ -71,7 +71,7 @@ docker run -d \
 ## 四、启动与验证
 
 ```bash
-docker ps --filter name=datahub --format '{{.Names}}\t{{.Status}}'
+docker ps --filter name=openmetadata --format '{{.Names}}\t{{.Status}}'
 ```
 
 预期输出：容器名与 Up 状态。

@@ -62,7 +62,10 @@
 ├── 5-01-olap/           # 分析查询：00~01
 ├── 5-02-bi/             # 可视化：00
 ├── 3-03-scheduling/     # 调度：00
-├── 6-01-governance/     # 治理：00
+├── 6-01-dg-meta/       # 元数据管理：00
+├── 6-02-dg-dqc/        # 数据质量：00
+├── 6-03-dg-safe/       # 安全管理：00
+├── 6-04-dg-mdm/        # 主数据管理：00
 ├── ops/            # 运维可观测：00
 └── 7-02-ai/             # 智能工具：00
 ```
@@ -96,7 +99,7 @@
 | 01 | 5-01-olap/01.jpg | 数据查询与服务层 | 5-01-olap/README.md |
 | 00 | 5-02-bi/00.jpg | 数据应用与可视化层 | 5-02-bi/README.md |
 | 00 | 3-03-scheduling/00.jpg | 工作流调度 | 3-03-scheduling/README.md |
-| 00 | 6-01-governance/00.jpg | 元数据、质量与安全 | 6-01-governance/README.md、6-01-governance/dg-dqc/README.md、6-01-governance/dg-safe/README.md |
+| 00 | governance/00.jpg | 元数据、质量与安全 | 6-01-dg-meta/README.md、6-02-dg-dqc/README.md、6-03-dg-safe/README.md |
 | 00 | ops/00.jpg | 资源管理与可观测 | ops/README.md |
 | 00 | 7-02-ai/00.jpg | AI 与机器学习 | 7-02-ai/README.md |
 

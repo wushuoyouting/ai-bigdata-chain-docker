@@ -1,6 +1,6 @@
-# Apache Atlas
+# OpenMetadata
 
-> **一句话结论**：Apache Atlas用于Hadoop 生态元数据与分类。本目录提供四册草案，命令尚未实测。
+> **一句话结论**：OpenMetadata用于元数据、目录与协作。本目录提供四册草案，命令尚未实测。
 
 > **本文解决什么**：说明组件定位、版本基线与目录约定。
 >
@@ -14,12 +14,12 @@
 
 | 项 | 取值 |
 | --- | --- |
-| 组件 | Apache Atlas |
+| 组件 | OpenMetadata |
 | 归属域 | 元数据管理 |
 | 形态 | docker |
 | 版本 | 待确认 |
-| 制品 | apache/atlas:待确认 |
-| 目录 | 6-01-governance/dg-meta/atlas |
+| 制品 | openmetadata/server:待确认 |
+| 目录 | 6-01-dg-meta/openmetadata |
 
 本组件在文章架构中属于元数据管理。
 
@@ -33,11 +33,11 @@
 
 ## 三、边界
 
-Atlas 与 Hadoop 生态关系紧密。血缘来自采集与钩子。
+OpenMetadata 通过采集器对接数据库与湖表。采集是只读旁路。
 
-Atlas 不替代数据质量工具。
+OpenMetadata 不参与查询提交。
 
 ## 四、文章对应章节
 
-文章把本组件列入元数据管理。Hadoop 生态元数据与分类。相邻组件按职责协作，不按名称混用。
+文章把本组件列入元数据管理。元数据、目录与协作。相邻组件按职责协作，不按名称混用。
 

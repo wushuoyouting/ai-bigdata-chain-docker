@@ -8,7 +8,9 @@
 >
 > **读完能做什么**：区分 Ranger 与 Kerberos，按场景查云 IAM 参考。
 
-![元数据、质量与安全](../../0-03-images/governance/00.jpg)
+dg 是 Data Governance 的缩写。
+
+![元数据、质量与安全](../0-03-images/governance/00.jpg)
 
 ---
 

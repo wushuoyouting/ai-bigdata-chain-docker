@@ -28,7 +28,7 @@
 
 ## 二、组件参考表
 
-| 组件 | 主要用途 | 本仓处理 |
+| 组件 | 主要用途 | 本仓介绍 |
 | --- | --- | --- |
 | SeaTunnel | 批量与流式数据集成 | 已有目录 |
 | Filebeat | 日志文件采集进 Kafka | 已建目录，链路经 Kafka 转 Doris |
@@ -36,6 +36,7 @@
 | Fluent Bit | 日志采集与 Doris Stream Load | 只写参考 |
 | Logstash | 日志处理与转发 | 只写参考 |
 | DataX | 定时批量同步 | 只写参考 |
+| Sqoop | 关系型数据库批量入仓 | 只写参考 |
 | Flink CDC | 捕获数据库变化 | 只写参考 |
 | Debezium | 捕获数据库变更事件 | 只写参考 |
 | Canal | MySQL 变更订阅 | 只写参考 |
@@ -43,19 +44,24 @@
 | Apache NiFi | 数据流管理 | 只写参考 |
 | Kafka Connect | Kafka 外部系统连接 | 只写参考 |
 
-## 三、按数据去向的分工
+## 三、按来源与处理方式的分工
 
-| 数据去向 | 首选采集器 | 本仓组件 |
-| --- | --- | --- |
-| HDFS | Flume | 2-01-messaging/flume |
-| Doris | Filebeat 或 Fluent Bit | 2-02-integration/filebeat |
-| S3 兼容对象存储 | Fluentd | 2-02-integration/fluentd |
+| 数据来源 | 实时接入组件 | 离线接入组件 | 说明 |
+| --- | --- | --- | --- |
+| 业务表 Binlog | Debezium、Canal、Flink CDC | DataX、Sqoop | 表结构明确，变更走实时，整表走离线 |
+| 日志文件 | Filebeat、Fluent Bit、Logstash | Fluentd | 半结构化文本，采集后归档或入仓 |
+| 埋点事件 | Kafka、Flume | DataX | 事件先入消息总线，批量再入仓 |
+| 文件与对象 | SeaTunnel、Flume | SeaTunnel、DataX | 结构化与非结构化文件均可入湖 |
 
-多去向并存的形态是 Filebeat 采集进 Kafka，各消费端分别落 Doris、HDFS 与对象存储。Filebeat 无内置 Doris 输出，Doris 侧用 Routine Load 消费 topic。Filebeat 的 S3 是输入端不是输出端，Flume 无 S3 sink，写对象存储只用 Fluentd。
+多去向并存的形态是 Filebeat 采集进 Kafka，各消费端分别落 Doris、HDFS 与对象存储。Filebeat 无内置 Doris 输出，Doris 侧用 Routine Load 消费 topic。写对象存储用 Fluentd。
 
-## 四、本机选择
+## 四、增量采集工具说明
 
-SeaTunnel 承接批量与流式数据集成。Filebeat 与 Fluentd 各承担一条日志链路，均为单容器样例组件。其余采集组件需要时再按具体场景扩展。
+Debezium 基于 Kafka Connect。它读取数据库日志，把变更写成事件写入 Kafka。它支持多类数据库，适合多源统一入 Kafka。
+
+Canal 出自阿里，主要面向 MySQL Binlog。DataX 与 Sqoop 承担批量同步。Flink CDC 直连 Flink 作业。
+
+Debezium 与 Canal 均未部署，只写参考。选型先看自有生态兼容性，再看社区活跃度与易用性。
 
 ## 五、本篇小结
 
@@ -63,6 +69,6 @@ SeaTunnel 承接批量与流式数据集成。Filebeat 与 Fluentd 各承担一�
 
 ② 全量、增量与 CDC 是三种常见方式。
 
-③ 采集器按数据去向分工：HDFS 用 Flume，Doris 用 Filebeat，对象存储用 Fluentd。
+③ 采集器按数据来源与处理方式分工。
 
-④ SeaTunnel、Filebeat 与 Fluentd 已建目录，其余写参考表。
+④ SeaTunnel、Filebeat 与 Fluentd 已介绍，其余只写参考。
