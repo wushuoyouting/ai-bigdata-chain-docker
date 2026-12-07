@@ -213,6 +213,8 @@ cd "$(git rev-parse --show-toplevel)"
 
 提交前用 git status 核对暂存范围。确认没有把排除内容带进仓库。
 
+更新 0-01-code-wiki 后运行 python3 scripts/sync-wiki.py，再提交。
+
 ## 七、支持本项目
 
 本仓库面向个人学习场景。已有教程来自本机实测，新增组件为未实测草案。组件目录按六章教程结构持续补齐。

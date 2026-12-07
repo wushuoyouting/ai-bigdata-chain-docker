@@ -139,3 +139,16 @@ docker network inspect whd-net \
     ├── C-交付物-验收与交接.md
     └── D-原文完整映射与细则.md
 ```
+
+## 5. Wiki 发布
+
+本目录同步发布到 GitHub Wiki。
+
+更新任一文件后执行：
+
+```bash
+python3 scripts/sync-wiki.py
+```
+
+脚本会把 README 转为 Home 页，扁平化子目录页面，生成侧边栏并推送。
+脚本先把 Wiki 仓库克隆到临时目录，不污染工作树。
