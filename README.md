@@ -78,7 +78,7 @@ cd "$(git rev-parse --show-toplevel)"
 | 数据治理 | governance | [dg-meta](governance/dg-meta)、[dg-dqc](governance/dg-dqc)、[dg-safe](governance/dg-safe) |
 | 运维可观测 | ops | [yarn](ops/yarn)、[kubernetes](ops/kubernetes)、[zookeeper](ops/zookeeper)、[etcd](ops/etcd)、[prometheus](ops/prometheus)、[grafana](ops/grafana)、[opentelemetry](ops/opentelemetry) |
 | 图片资源 | images | [图片清单](images/README.md) |
-| 选型参考 | references | [stable-combinations](references/stable-combinations)、[向量检索选型](references/vector-search/向量检索选型.md)、[大数据架构模式](references/大数据架构模式.md)、[数仓分层](references/数仓分层.md)、[组件覆盖率](references/组件覆盖率.md) |
+| 选型参考 | references | [stable-combinations](references/stable-combinations)、[向量检索选型](references/vector-search/向量检索选型.md)、[大数据架构模式](references/大数据架构模式.md)、[数仓分层](references/数仓分层.md)、[组件覆盖率](references/组件覆盖率.md)、[云厂商技术栈对照](references/云厂商技术栈对照.md) |
 
 ## 五、文档结构
 
